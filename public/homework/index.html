@@ -702,7 +702,7 @@ const LESSON_4A = [
 ];
 const LESSON_4B = [
  {name:`Vocabulary`, review:`Vocabulary: colours and common adjectives`, ex:[
-  {t:`1a. Complete the colours with the missing vowels.`, ea:`الألوان: red, blue, green, yellow, black, white, brown, orange. والناقص حروف العلة.`, ins:`Write the colour.`, wide:1, items:[{x:1,p:[`My car is bl_ _e → blue (example)`]}].concat([[`Her umbrella is bl__ck.`,`black`],[`His bag is br__wn.`,`brown`],[`Gabriel's T-shirt is r__d.`,`red`],[`The board is wh__t__.`,`white`],[`Their house is gr____n.`,`green`],[`Amelia's coat is y__ll__w.`,`yellow`],[`His cap is __r__ng__.`,`orange`]].map(r=>({p:[r[0]+` → `,[r[1]]],e:`The colour is ${r[1]}. Colours: red, blue, green, yellow, black, white, brown, orange.`})))},
+  {t:`1a. Complete the colours with the missing vowels.`, ea:`الألوان: red, blue, green, yellow, black, white, brown, orange. والناقص حروف العلة.`, ins:`Write the colour.`, wide:1, items:[{x:1,p:[`My car is bl_ _e → blue (example)`]}].concat([[`Her umbrella is bl__ck.`,`black|a`],[`His bag is br__wn.`,`brown|o`],[`Gabriel's T-shirt is r__d.`,`red|e`],[`The board is wh__t__.`,`white|ie|i e`],[`Their house is gr____n.`,`green|ee`],[`Amelia's coat is y__ll__w.`,`yellow|eo|e o`],[`His cap is __r__ng__.`,`orange|oae|o a e`]].map(r=>({p:[r[0]+` → `,[r[1]]],e:`The colour is ${r[1]}. Colours: red, blue, green, yellow, black, white, brown, orange.`})))},
   {t:`1b. Complete the sentences with the opposite of the bold word.`, ea:`عكس الصفة: big ↔ small، fast ↔ slow، cheap ↔ expensive، new ↔ old، long ↔ short.`, ins:`Write the opposite adjective.`, wide:1, items:[{x:1,p:[`Our house isn't small. It's big. (example)`]}].concat([[`My car isn't FAST.`,`slow`],[`Yulia's phone isn't CHEAP.`,`expensive`],[`His laptop isn't NEW.`,`old`],[`Tim's name isn't LONG.`,`short`],[`Their teacher isn't BAD.`,`good`],[`My car isn't CLEAN.`,`dirty`],[`My cat isn't UGLY.`,`beautiful`],[`This exercise isn't EASY.`,`difficult`]].map(r=>({p:[r[0]+` It's `,[r[1]],`.`],e:`The opposite is ${r[1].split(`|`)[0]}. big ↔ small, fast ↔ slow, cheap ↔ expensive, new ↔ old, long ↔ short, good ↔ bad, clean ↔ dirty, beautiful ↔ ugly, easy ↔ difficult.`})))},
   {t:`1c. Complete the words.`, ea:`اختاري الصفة التي تصف الصورة.`, ins:`Look at the picture and complete the sentence.`, wide:1, items:[
    {x:1,p:[{img:`th`},`\nThat house is very old! (example)`]},
@@ -1118,16 +1118,16 @@ const LESSON_5A = [
   {t:`1b. What do they have for dinner? Complete the words.`, ea:`أكملي الكلمة بالحروف الناقصة بحسب الصورة.`, ins:`Look at the picture and complete the words.`, wide:1, items:[
    {x:1,p:[{img:`dn1`},`\n1  f_i_s_h → fish (example)`]},
    {x:1,p:[`2  s_a_l_a_d → salad (example)`]},
-   {p:[`3  t__a → `,[`tea`]]},
-   {p:[{img:`dn2`},`\n4  p____a → `,[`pasta`]]},
-   {p:[`5  v____________s → `,[`vegetables`]]},
-   {p:[`6  m___k → `,[`milk`]]},
-   {p:[{img:`dn3`},`\n7  m___t → `,[`meat`]]},
-   {p:[`8  p_________s → `,[`potatoes`]]},
-   {p:[`9  w____r → `,[`water`]]},
-   {p:[{img:`dn4`},`\n10  a s_________h → `,[`a sandwich|sandwich`]]},
-   {p:[`11  ch_________e → `,[`chocolate`]]},
-   {p:[`12  or____e j____e → `,[`orange juice`]]}
+   {p:[`3  t__a → `,[`tea|e`]]},
+   {p:[{img:`dn2`},`\n4  p____a → `,[`pasta|ast`]]},
+   {p:[`5  v____________s → `,[`vegetables|egetable`]]},
+   {p:[`6  m___k → `,[`milk|il`]]},
+   {p:[{img:`dn3`},`\n7  m___t → `,[`meat|ea`]]},
+   {p:[`8  p_________s → `,[`potatoes|otatoe`]]},
+   {p:[`9  w____r → `,[`water|ate`]]},
+   {p:[{img:`dn4`},`\n10  a s_________h → `,[`a sandwich|sandwich|andwic`]]},
+   {p:[`11  ch_________e → `,[`chocolate|ocolat`]]},
+   {p:[`12  or____e j____e → `,[`orange juice|anguic|ang uic`]]}
   ].map(x=>(x.x||(x.e=`The word is ${x.p.find(q=>Array.isArray(q))[0].split(`|`)[0]}.`),x))}
  ]},
  {name:`Pronunciation`, review:`Pronunciation: word stress, /dʒ/ and /g/`, ex:[
@@ -1959,7 +1959,7 @@ const FT1={id:`FT1`,lv:1,cls:`u1`,title:`File Test 1`,ar:`اختبار الوح�
  ]},
  {name:`Vocabulary`, review:`Vocabulary: numbers and days of the week`, ex:[
   {t:`3. Write the words.`, ins:`Example: 3 → three`, ea:`الأرقام: one, two, three, four, five, six, seven, eight, nine, ten.`, items:[[`2`,`two`],[`7`,`seven`],[`4`,`four`],[`8`,`eight`]].map(r=>TQ.f(`${r[0]} → ___`,[r[1]]))},
-  {t:`4. Write the days of the week in order.`, ins:`Example: Sunday`, ea:`أيام الأسبوع بالترتيب: Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday.`, items:[[`M______day`,`Monday`],[`______esday`,`Tuesday`],[`We______day`,`Wednesday`],[`Thu______`,`Thursday`],[`F______`,`Friday`],[`S__t____day`,`Saturday`]].map(r=>TQ.f(`${r[0]} → ___`,[r[1]]))}
+  {t:`4. Write the days of the week in order.`, ins:`Write the missing letters. Example: Sun<u>day</u>`, ea:`أيام الأسبوع بالترتيب: Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday.`, items:[{p:[`M`,[`on|Monday`],`day`]},{p:[[`Tu|Tuesday`],`esday`]},{p:[`We`,[`dnes|Wednesday`],`day`]},{p:[`Thu`,[`rsday|Thursday`]]},{p:[`F`,[`riday|Friday`]]},{p:[`S`,[`a`],`t`,[`ur`],`day`]}].map((it,i)=>(it.e=`The day is ${[`Monday`,`Tuesday`,`Wednesday`,`Thursday`,`Friday`,`Saturday`][i]}.`,it))}
  ]},
  {name:`Pronunciation`, review:`Pronunciation: vowel and consonant sounds`, ex:[
   {t:`5. Match the words with the same sound.`, ins:`Words: five, phone, please, seven, shower, six<span class="exl"><b>Example:</b> Mexic<b class="snd">o</b> → ph<b class="snd">o</b>ne</span>`, ea:`/iː/ في tree وplease، و/aɪ/ في bike وfive، و/ɪ/ في England وsix، و/ʃ/ في Russia وshower، و/s/ في city وseven.`, items:[[`tr[ee]`,`please`],[`b[i]ke`,`five`],[`[E]ngland`,`six`],[`Ru[ss]ia`,`shower`],[`[c]ity`,`seven`]].map(r=>TQ.mcS(`${r[0]} →`,[`five`,`please`,`seven`,`shower`,`six`],[`five`,`please`,`seven`,`shower`,`six`].indexOf(r[1])))}
