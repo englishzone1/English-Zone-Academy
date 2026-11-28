@@ -90,7 +90,21 @@ export const driveId = (s: string) => {
 };
 export const drivePreview = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
 
+// ما تراه المعلمة من المنهج (تتحكم فيه الإدارة). غير محدد = كل شيء ظاهر
+export interface TeacherAccess {
+  stages: boolean[];
+  extras: Record<string, boolean>;
+}
+
 export const curriculumService = {
+  async getTeacherAccess(id: string): Promise<TeacherAccess | null> {
+    const s = await getDoc(doc(db, 'curricula', id));
+    return s.exists() ? ((s.data() as any).teacherAccess as TeacherAccess) || null : null;
+  },
+  async saveTeacherAccess(id: string, acc: TeacherAccess): Promise<void> {
+    await setDoc(doc(db, 'curricula', id), { teacherAccess: acc }, { merge: true });
+  },
+
   async get(id: string): Promise<CurriculumDoc | null> {
     const s = await getDoc(doc(db, 'curricula', id));
     if (!s.exists()) return null;

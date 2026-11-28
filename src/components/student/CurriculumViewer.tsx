@@ -1,21 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
-import { curriculumService, CurriculumDoc, drivePreview, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra } from '../../services/curriculumService';
+import { curriculumService, CurriculumDoc, drivePreview, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
   // مرحلة الطالبة الحالية (1..3): ما بعدها يظهر مقفلًا
   stage?: number;
   isAr: boolean;
+  // للمعلمة: ما سمحت به الإدارة فقط (المراحل والملحقات)
+  access?: TeacherAccess | null;
 }
 
 // منهج الطالبة: مراحل ← وحدات ← كتاب وصوتيات وفيديوهات، تُفتح داخل الموقع
-export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage = 1, isAr }) => {
+export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage = 1, isAr, access }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const [cur, setCur] = useState<CurriculumDoc | null>(null);
   const [err, setErr] = useState('');
-  const [stage, setStage] = useState(Math.max(0, myStage - 1));
+  const stageOk = (i: number) => !access || access.stages?.[i] !== false;
+  const extraOk = (k: string) => !access || access.extras?.[k] !== false;
+  const firstOk = access ? Math.max(0, (access.stages || []).findIndex((x) => x !== false)) : Math.max(0, Math.min(2, myStage - 1));
+  const [stage, setStage] = useState(firstOk);
   const [unit, setUnit] = useState<number | null>(null);
   const [player, setPlayerRaw] = useState<{ kind: 'audio' | 'video' | 'book'; id: string; label: string; num?: string } | null>(null);
   // الصوت يُشغَّل مباشرة في الموقع؛ إن تعذّر نعود لمشغّل Drive
@@ -37,6 +42,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   if (err) return <p className="text-sm text-gray-500 text-center py-6">{tr('The curriculum is not available yet.', 'المنهج غير متاح بعد.')}</p>;
   if (!cur) return <p className="text-sm text-gray-400 text-center py-6">{tr('Loading…', 'جارٍ التحميل…')}</p>;
 
+  const anyStage = cur.stages.some((_, i) => stageOk(i));
+  const extrasShown = (CURRICULUM_EXTRAS[cur.id] || []).filter((x) => extraOk(x.key));
+  if (!anyStage && !extrasShown.length) return <p className="text-sm text-gray-500 text-center py-6">{tr('The administration has not shared the curriculum with you yet.', 'لم تُتِح الإدارة المنهج لكِ بعد.')}</p>;
   const st = cur.stages[Math.min(stage, cur.stages.length - 1)];
   const locked = stage + 1 > myStage;
   const books = CURRICULUM_BOOKS[cur.id];
@@ -47,11 +55,11 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
     <div className="space-y-5">
       <h3 className="font-bold text-lg text-[#0A192F]">{isAr ? cur.titleAr : cur.titleEn}</h3>
 
-      {(CURRICULUM_EXTRAS[cur.id] || []).length > 0 && (
+      {extrasShown.length > 0 && (
         <div className="p-4 rounded-2xl bg-[#F4F8F9] border border-[#0e4d5c]/20 space-y-3">
           <p className="font-bold text-sm text-[#0A192F]">📚 {tr('Supplements and extra practice', 'ملحقات وتمارين إضافية')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {CURRICULUM_EXTRAS[cur.id].map((x) => (
+            {extrasShown.map((x) => (
               <button
                 key={x.key}
                 onClick={() => { setPlayer(null); setReading(null); setExtra(extra?.key === x.key ? null : x); }}
@@ -76,8 +84,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
         </div>
       )}
 
+      {anyStage && (<>
       <div className="grid grid-cols-3 gap-2">
-        {cur.stages.map((s, i) => (
+        {cur.stages.map((s, i) => !stageOk(i) ? null : (
           <button
             key={s.key}
             onClick={() => { setStage(i); setUnit(null); setPlayer(null); setReading(null); }}
@@ -277,6 +286,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       )}
       </>
       )}
+      </>)}
     </div>
   );
 };

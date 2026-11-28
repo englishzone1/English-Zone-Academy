@@ -56,6 +56,7 @@ import { AdminVisitors } from '../../components/admin/AdminVisitors';
 import { autoAwardHomeworkStars } from '../../services/autoStars';
 import { CURRENCIES } from '../../hooks/useAcademySettings';
 import { useUnreadMessages } from '../../hooks/useUnreadMessages';
+import { CurriculumStaffView } from '../../components/common/CurriculumStaffView';
 import { AdminWorkshops } from '../../components/admin/AdminWorkshops';
 import { AdminReferrals } from '../../components/admin/AdminReferrals';
 import { AdminVoiceRooms } from '../../components/admin/AdminVoiceRooms';
@@ -83,6 +84,7 @@ type TabId =
   | 'blog'
   | 'messages'
   | 'workshops'
+  | 'curriculum_view'
   | 'referrals'
   | 'voicerooms'
   | 'challenge'
@@ -725,6 +727,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     { id: 'pricing', labelEn: 'Tuition & Stages', labelAr: 'الأسعار والمراحل' },
     { id: 'english_club', labelEn: 'English Club Config', labelAr: 'إعدادات نادي الإنجليزية' },
     { id: 'stars_audit', labelEn: 'Stars Audit Ledger', labelAr: 'سجل تدقيق النجوم' },
+    { id: 'curriculum_view', labelEn: 'Curriculum', labelAr: 'المنهج' },
     { id: 'workshops', labelEn: 'Workshops & Certificates', labelAr: 'الورش والشهادات' },
     { id: 'referrals', labelEn: 'Referrals & Rewards', labelAr: 'الدعوات والمكافآت' },
     { id: 'voicerooms', labelEn: 'Voice rooms', labelAr: 'الغرف الصوتية' },
@@ -1123,6 +1126,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         {activeTab === 'curricula' && <AdminCurricula isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'chats' && firebaseUser && (
           <ChatHub key={chatInitial || 'hub'} me={{ uid: firebaseUser.uid, name: adminName, role: 'admin' }} isAr={isAr} initial={chatInitial} />
+        )}
+        {activeTab === 'curriculum_view' && (
+          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+            <CurriculumStaffView isAr={isAr} role="admin" onNotice={(msg) => notify(msg, 4000)} />
+          </div>
         )}
         {activeTab === 'workshops' && <AdminWorkshops isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'referrals' && <AdminReferrals isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}

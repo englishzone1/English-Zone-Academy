@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { LogOut, Users, Star, MessageSquare, Globe2, BookOpenCheck, UserRound, Mic, PenLine, MessagesSquare } from 'lucide-react';
+import { LogOut, Users, Star, MessageSquare, Globe2, BookOpenCheck, UserRound, Mic, PenLine, MessagesSquare, BookOpen } from 'lucide-react';
+import { CurriculumStaffView } from '../../components/common/CurriculumStaffView';
 import { useLanguage } from '../../context/LanguageContext';
 import { autoAwardHomeworkStars } from '../../services/autoStars';
 import { useAuth } from '../../context/AuthContext';
@@ -20,7 +21,7 @@ interface TeacherDashboardProps {
   navigate: (route: string) => void;
 }
 
-type Tab = 'students' | 'results' | 'ledger' | 'messages' | 'chats' | 'community' | 'profile';
+type Tab = 'students' | 'results' | 'curriculum' | 'ledger' | 'messages' | 'chats' | 'community' | 'profile';
 
 // لوحة المعلم: طلاب مجموعاته فقط، بدون صلاحيات الإدارة
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) => {
@@ -48,6 +49,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
   const tabs: { id: Tab; ar: string; en: string; icon: any }[] = [
     { id: 'students', ar: 'طلابي', en: 'My students', icon: Users },
     { id: 'results', ar: 'نتائج الواجبات', en: 'Homework results', icon: BookOpenCheck },
+    { id: 'curriculum', ar: 'المنهج', en: 'Curriculum', icon: BookOpen },
     { id: 'ledger', ar: 'سجل النجوم', en: 'Stars ledger', icon: Star },
     { id: 'messages', ar: 'رسائل الطلاب', en: 'Messages', icon: MessageSquare },
     { id: 'chats', ar: 'المحادثات', en: 'Chats', icon: MessagesSquare },
@@ -149,6 +151,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
 
         {tab === 'students' && <AdminStudentsManager onNotice={notify} teacherMode />}
         {tab === 'results' && <AdminHomeworkResults onNotice={notify} teacherMode />}
+        {tab === 'curriculum' && (
+          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+            <CurriculumStaffView isAr={isAr} role="teacher" />
+          </div>
+        )}
         {tab === 'ledger' && <AdminStarsLedger onNotice={notify} teacherMode />}
         {tab === 'messages' && <AdminMessagesManager onNotice={notify} teacherMode />}
         {tab === 'profile' && firebaseUser && (
