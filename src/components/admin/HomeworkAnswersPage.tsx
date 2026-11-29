@@ -296,7 +296,7 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
                   <p className="text-xs text-gray-700" dir="ltr">
                     {a.idx + 1}. {a.task}
                   </p>
-                  <audio controls src={a.data} className="w-full h-10" />
+                  <RecPlayer data={a.data} name={`recording-${a.idx + 1}`} isAr={isAr} />
                 </div>
               ))}
               {staff && (
@@ -438,3 +438,42 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
     </div>
   );
 };
+
+// تشغيل تسجيل الطالبة على الهاتف أيضًا: الهواتف لا تشغّل الصوت المحفوظ كنص (data:) جيدًا،
+// فنحوّله إلى ملف داخل المتصفح (blob). ومعه زر تنزيل احتياطي.
+const RecPlayer: React.FC<{ data: string; name: string; isAr: boolean }> = ({ data, name, isAr }) => {
+  const [url, setUrl] = useState('');
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let u = '';
+    try {
+      const m = data.match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+      if (m) {
+        const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        u = URL.createObjectURL(new Blob([arr], { type: (m[1] || 'audio/webm').split(';')[0] }));
+      } else u = data;
+    } catch {
+      u = data;
+    }
+    setUrl(u);
+    return () => {
+      if (u.startsWith('blob:')) URL.revokeObjectURL(u);
+    };
+  }, [data]);
+  const ext = /mp4|aac|m4a/.test(data.slice(0, 40)) ? 'm4a' : /ogg/.test(data.slice(0, 40)) ? 'ogg' : 'webm';
+  if (!url) return null;
+  return (
+    <div className="space-y-1">
+      <audio controls preload="metadata" src={url} onError={() => setFailed(true)} className="w-full h-10" />
+      <div className="flex items-center gap-2 text-[11px]">
+        <a href={url} download={`${name}.${ext}`} className="font-bold text-[#AA820A] underline">
+          {isAr ? 'تنزيل التسجيل' : 'Download recording'}
+        </a>
+        {failed && <span className="text-red-600">{isAr ? 'إن لم يعمل التشغيل هنا، نزّليه وافتحيه.' : 'If it does not play here, download and open it.'}</span>}
+      </div>
+    </div>
+  );
+};
+
