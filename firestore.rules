@@ -485,6 +485,18 @@ service cloud.firestore {
     }
 
     // المناهج: تظهر فقط للطالبة التي اختارت لها الإدارة هذا المنهج
+    // تقدّم الطالب في المقررات التفاعلية (نجوم بوابة الصف الرابع…): المستند ${uid}_${courseId}
+    match /course_progress/{docId} {
+      allow get: if isAdmin() || isTeacher() || (isSignedIn() && docId.matches(request.auth.uid + '_.+'));
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() && docId.matches(request.auth.uid + '_.+')
+        && request.resource.data.keys().hasOnly(['studentId', 'courseId', 'stars', 'updatedAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.courseId is string && request.resource.data.courseId.size() <= 40
+        && request.resource.data.stars is int && request.resource.data.stars >= 0 && request.resource.data.stars <= 100000;
+      allow delete: if isAdmin();
+    }
+
     match /curricula/{curriculumId} {
       allow get: if isAdmin() || isTeacherDoc() || (isSignedIn() && myProfile().get('curriculumId', '') == curriculumId);
       allow list: if isAdmin();

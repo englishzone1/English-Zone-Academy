@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الطالب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a playful night-at-the-cinema storybook for a 4th grader and the parent beside them.
+IDEA: each unit is a film poster lit on a dark stage; lessons open like scenes.
+PICTURE: hand-drawn SVG scene per unit, a guiding owl, emoji picture cards for every word.
+COLOUR and TYPE: deep indigo stage, warm spotlight gold, one candy accent per unit; Baloo Bhaijaan 2 for Arabic, Fredoka/Andika for English.
+LAYOUT: one column up to 760px, poster grid for units, sticky tab ribbon in lessons.
+*/
+:root{
+  --stage:#140c34; --stage2:#231552; --gold:#FFC94D; --gold2:#FF9F1C;
+  --paper:#FFF9EE; --card:#FFFFFF; --ink:#2A1F55; --ink-soft:#5B5085; --muted:#8C83AE;
+  --ok:#22B573; --bad:#FF5A5F; --line:#ECE4F7; --u:#FF6B6B; --u2:#FFE1E1;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;line-height:1.7;overflow-x:clip;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255,201,77,.32), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 40%, rgba(124,77,255,.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 80%, rgba(255,94,160,.28), transparent 70%),
+    linear-gradient(180deg,var(--stage2) 0%,var(--stage) 55%,#0c0724 100%);
+  background-attachment:fixed;}
+.en{direction:ltr;unicode-bidi:isolate;font-family:'Fredoka','Andika',sans-serif}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.2)}}
+.sheet{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 16px 56px}
+.view{display:none;animation:rise .45s ease both}.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 0;margin-bottom:8px;
+  background:linear-gradient(180deg,rgba(20,12,52,.95),rgba(20,12,52,.75) 70%,transparent);backdrop-filter:blur(6px)}
+.brand{font-weight:800;font-size:1.15rem;margin-inline-end:auto;display:flex;align-items:center;gap:8px;color:var(--gold)}
+.brand svg{width:34px;height:34px}
+.pill{border:0;border-radius:999px;padding:6px 14px;min-height:40px;font:600 .95rem 'Baloo Bhaijaan 2',sans-serif;cursor:pointer;
+  background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;gap:6px}
+.pill:hover{background:rgba(255,255,255,.18)}
+.pill[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.stars{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--ink)}
+.stars b{font-family:'Fredoka';font-size:1.05rem}
+
+h1{font-weight:800;font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;text-align:center;margin:.4rem 0 .3rem;text-wrap:balance;
+  color:#fff;text-shadow:0 0 24px rgba(255,201,77,.45)}
+.sub{text-align:center;color:#D8D0FF;margin:0 0 1.6rem}
+
+/* login */
+#view-login .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82vh;gap:4px}
+.owl-hero{width:min(210px,52vw);filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.login-card{background:var(--paper);color:var(--ink);border-radius:28px;padding:26px 22px;width:100%;max-width:400px;text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 6px rgba(255,201,77,.25)}
+.login-card h1{color:var(--ink);text-shadow:none;margin-top:0}
+.login-card p{color:var(--ink-soft);margin:0 0 14px}
+input[type=text]{width:100%;padding:12px 14px;font:600 1.1rem 'Baloo Bhaijaan 2',sans-serif;border:3px solid var(--line);border-radius:16px;
+  text-align:center;background:#fff;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--u)}
+.err{color:var(--bad);font-size:.9rem;min-height:1.3rem;margin:6px 0 0}
+.btn{border:0;border-radius:18px;padding:12px 18px;min-height:48px;font:700 1.08rem 'Baloo Bhaijaan 2',sans-serif;cursor:pointer;
+  background:var(--u);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn.block{width:100%;margin-top:12px}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--ink)}
+.btn.ghost{background:#EFEAFB;color:var(--ink)}
+.btn.ok{background:var(--ok)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* posters */
+.course{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;width:100%;border:0;cursor:pointer;text-align:start;
+  background:linear-gradient(135deg,#7C4DFF,#FF5EA0);color:#fff;border-radius:26px;padding:18px;font-family:inherit;
+  box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.course .big{font:700 3.4rem/1 'Fredoka';background:rgba(255,255,255,.18);border-radius:22px;aspect-ratio:1;display:grid;place-items:center}
+.course h2{margin:0;font-size:1.35rem;line-height:1.3}.course p{margin:4px 0 0;opacity:.9}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.poster{border:0;padding:0;cursor:pointer;border-radius:24px;overflow:hidden;background:var(--paper);color:var(--ink);text-align:start;font-family:inherit;
+  box-shadow:0 18px 36px rgba(0,0,0,.4);transition:transform .2s}
+.poster:hover{transform:translateY(-4px) rotate(-.4deg)}
+.poster svg{display:block;width:100%;height:auto}
+.poster .cap{padding:10px 14px 14px;border-top:6px solid var(--c)}
+.poster .num{font:700 .85rem 'Fredoka';color:var(--c);letter-spacing:.02em}
+.poster .t{font-weight:800;font-size:1.05rem;line-height:1.3}
+.poster .t .en{display:block;font-weight:600;color:var(--ink-soft);font-size:.95rem}
+.poster .meta{font-size:.85rem;color:var(--muted)}
+
+.back{background:none;border:0;color:#D8D0FF;font:600 1rem 'Baloo Bhaijaan 2';cursor:pointer;padding:6px 0;min-height:44px}
+.back:hover{color:#fff}
+.unit-hero{border-radius:26px;overflow:hidden;margin-bottom:16px;box-shadow:0 18px 40px rgba(0,0,0,.4);position:relative}
+.unit-hero svg{display:block;width:100%;height:auto;max-height:240px}
+.lesson-list{display:flex;flex-direction:column;gap:12px}
+.lcard{display:flex;align-items:center;gap:14px;width:100%;border:0;cursor:pointer;background:var(--paper);color:var(--ink);border-radius:20px;
+  padding:14px 16px;text-align:start;font:600 1.05rem 'Baloo Bhaijaan 2';box-shadow:0 10px 22px rgba(0,0,0,.3);transition:transform .15s}
+.lcard:hover{transform:translateX(-4px)}
+.lcard .n{flex:none;width:46px;height:46px;border-radius:14px;background:var(--u);color:#fff;display:grid;place-items:center;font:700 1.3rem 'Fredoka'}
+.lcard .arr{margin-inline-start:auto;color:var(--u);font-size:1.5rem}
+
+/* lesson */
+.lesson-head{background:var(--u);border-radius:26px;padding:18px 18px 16px;margin-bottom:14px;position:relative;overflow:hidden;
+  box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.lesson-head::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
+.lesson-head h2{margin:0;font-size:clamp(1.2rem,4vw,1.6rem);line-height:1.3;color:#fff;position:relative}
+.lesson-head .k{font:600 .9rem 'Baloo Bhaijaan 2';color:rgba(255,255,255,.85)}
+.advice{background:#E9F7FF;color:#164563;border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:.95rem;border-inline-start:6px solid #2E9BDA}
+.advice b{display:block;color:#1676B0;font-size:.9rem}
+.tabs{position:sticky;top:60px;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:8px 2px 10px;margin:0 -2px 10px;scrollbar-width:none;
+  background:linear-gradient(180deg,rgba(20,12,52,.92) 70%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;font:600 .95rem 'Baloo Bhaijaan 2';cursor:pointer;
+  background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.tab.active{background:var(--paper);color:var(--ink);box-shadow:0 0 0 3px var(--u)}
+.box{background:var(--paper);color:var(--ink);border-radius:24px;padding:18px 16px;box-shadow:0 14px 30px rgba(0,0,0,.35);margin-bottom:16px}
+.box-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.1rem;color:var(--u);margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--ink-soft);margin-bottom:8px;gap:8px}
+.score{background:#FFF1C9;color:#8A5A00;border-radius:999px;padding:2px 12px;font-weight:700}
+.bar{height:8px;border-radius:99px;background:#EEE8FA;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--u);transition:width .3s}
+
+/* speak button */
+.say{flex:none;border:0;width:44px;height:44px;border-radius:50%;cursor:pointer;background:var(--u2);color:var(--u);display:inline-grid;place-items:center;font-size:1.15rem;
+  transition:transform .15s}
+.say:hover{transform:scale(1.08)}.say.on{background:var(--u);color:#fff;animation:pulse .8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}0%{box-shadow:0 0 0 0 var(--u)}}
+.say svg{width:22px;height:22px}
+
+/* learn */
+.intro{display:flex;gap:12px;align-items:flex-start}
+.intro svg{flex:none;width:70px}
+.bubble{background:#fff;border:3px solid var(--u2);border-radius:20px;padding:10px 14px;font-size:1.02rem;position:relative}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.wcard{border:0;cursor:pointer;background:#fff;border-radius:20px;padding:12px 8px 10px;text-align:center;font-family:inherit;color:var(--ink);
+  box-shadow:0 4px 0 var(--u2),0 0 0 2px var(--u2) inset;transition:transform .15s}
+.wcard:hover{transform:translateY(-3px)}
+.wcard.speaking{box-shadow:0 0 0 3px var(--u) inset}
+.pic{font-size:2.7rem;line-height:1.15;height:3.3rem;display:grid;place-items:center}
+.pic .badge{font:700 1.15rem 'Fredoka';background:var(--u);color:#fff;border-radius:14px;padding:4px 10px;line-height:1.3}
+.wcard .w{font:600 1.2rem 'Fredoka';direction:ltr;display:block;line-height:1.3;margin-top:4px}
+.wcard .a{font-size:.95rem;color:var(--ink-soft)}
+.note{border-radius:18px;background:#fff;padding:12px 14px;margin-bottom:10px;border-inline-start:6px solid var(--u)}
+.note h4{margin:0 0 4px;font-size:1.05rem}
+.note p{margin:0 0 6px;color:var(--ink-soft)}
+.ex{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}
+.ex:first-of-type{border-top:0}
+.ex .en{font-size:1.08rem;flex:1}
+.ex .say{width:38px;height:38px}
+table.conj{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:1rem}
+table.conj th{font-size:.85rem;color:var(--ink-soft);font-weight:600;text-align:center}
+table.conj td{background:#fff;padding:6px 8px;text-align:center}
+table.conj td:first-child{border-radius:0 12px 12px 0}table.conj td:last-child{border-radius:12px 0 0 12px}
+table.conj .en{font-size:1.08rem}
+table.conj td.past .en{color:var(--u);font-weight:600}
+.tbtn{border:0;background:none;cursor:pointer;font:inherit;color:inherit;padding:4px 6px;border-radius:8px}
+.tbtn:hover{background:var(--u2)}
+.para{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s}
+.para.reading{background:#FFF3C4}
+.para p{margin:0;font:500 1.12rem/1.6 'Andika','Fredoka',sans-serif;direction:ltr;text-align:left;flex:1}
+.go{display:flex;justify-content:center;margin-top:6px}
+
+/* quizzes */
+.q-ar{font-size:1.5rem;font-weight:800;margin:4px 0 0;text-align:center}
+.q-en{font:600 1.45rem 'Fredoka';direction:ltr;text-align:center;margin:4px 0}
+.hint{color:var(--muted);direction:ltr;font:600 1.25rem 'Fredoka';letter-spacing:.12em;text-align:center;margin:2px 0 10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.box input[type=text]{direction:ltr;font-family:'Fredoka';font-size:1.25rem}
+.fb{min-height:1.6rem;font-weight:800;font-size:1.05rem;text-align:center;margin:10px 0 0}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.mc-q{font:600 1.25rem/1.5 'Fredoka';text-align:center;margin:8px 0 14px;direction:ltr}
+.mc-q.ar{direction:rtl;font-family:'Baloo Bhaijaan 2'}
+.mc-q .blank{display:inline-block;min-width:70px;border-bottom:3px dashed var(--u);color:var(--u)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:0;border-radius:16px;padding:12px 8px;min-height:54px;cursor:pointer;background:#fff;color:var(--ink);font:600 1.15rem 'Fredoka';
+  box-shadow:0 4px 0 #E1D8F3,0 0 0 2px #E1D8F3 inset;direction:ltr;transition:transform .1s}
+.opt:hover{transform:translateY(-2px)}
+.opt.correct{background:var(--ok);color:#fff;box-shadow:0 4px 0 #168A56}
+.opt.incorrect{background:var(--bad);color:#fff;box-shadow:0 4px 0 #C23A3E;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* fishing */
+.pond-box{border-radius:24px;padding:16px;margin-bottom:16px;color:var(--ink);overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#BDF3FF 0%,#5FC8F0 55%,#2B8FD6 100%);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.pond-box .top{color:#0F4C75}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;direction:ltr;margin:10px 0 16px}
+.slot{min-width:2.1rem;height:2.7rem;border-radius:10px;background:rgba(255,255,255,.75);display:grid;place-items:center;font:700 1.5rem 'Fredoka';color:var(--ink);
+  border-bottom:4px solid #0F4C75}
+.slot.space{background:none;border:0;min-width:.8rem}
+.pond{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;direction:ltr;padding-bottom:8px}
+.fish{position:relative;width:3.4rem;height:2.4rem;border:0;cursor:pointer;background:none;font:700 1.35rem 'Fredoka';color:#fff;animation:swim 2.4s ease-in-out infinite}
+.fish::before{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--fc,#FF8A3D);box-shadow:inset -6px -4px 0 rgba(0,0,0,.12)}
+.fish::after{content:"";position:absolute;right:-12px;top:50%;transform:translateY(-50%);border:12px solid transparent;border-left:16px solid var(--fc,#FF8A3D);border-right:0}
+.fish span{position:relative;z-index:1}
+.fish:nth-child(odd){animation-delay:.5s}.fish:nth-child(3n){animation-delay:1s}
+.fish[disabled]{opacity:0;pointer-events:none;transition:opacity .3s}
+.fish.wrong{animation:shake .35s}
+@keyframes swim{50%{transform:translateY(-6px) rotate(-3deg)}}
+
+/* order */
+.oslot{background:#fff;border:2px dashed #D9CEF0;border-radius:14px;padding:10px 12px;min-height:48px;margin-bottom:8px;font-size:1rem}
+.oslot.filled{border-style:solid;border-color:var(--ok);background:#E9FFF4}
+.oitem{display:block;width:100%;border:0;cursor:pointer;background:var(--u);color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;
+  font:600 1rem 'Baloo Bhaijaan 2';text-align:start;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.oitem[disabled]{display:none}.oitem.wrong{animation:shake .35s;background:var(--bad)}
+
+/* draw */
+.draw-word{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:10px 12px;margin-bottom:10px}
+.draw-word .pic{font-size:2.6rem;height:auto}
+.draw-word .w{font:600 1.5rem 'Fredoka';direction:ltr}
+.draw-word .a{color:var(--ink-soft)}
+.seg{display:flex;background:#EEE8FA;border-radius:16px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;border-radius:12px;min-height:44px;font:700 .98rem 'Baloo Bhaijaan 2';cursor:pointer;background:none;color:var(--ink-soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.board{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 3px var(--u2) inset;touch-action:none}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.board .ink{cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 2px #DDD4F2}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sz{width:42px;height:42px;border-radius:12px;border:0;background:#EEE8FA;cursor:pointer;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{background:var(--ink)}.sz.on i{background:#fff}
+.tool{border:0;border-radius:12px;min-height:42px;padding:0 12px;background:#EEE8FA;color:var(--ink);font:700 .95rem 'Baloo Bhaijaan 2';cursor:pointer}
+.tool.on{background:var(--ink);color:#fff}
+.sp{flex:1}
+
+/* fx */
+.fx{position:fixed;pointer-events:none;z-index:99;font-size:1.8rem;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:16px;z-index:100;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);font-weight:600;max-width:92vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}.course{grid-template-columns:80px minmax(0,1fr)}.course .big{font-size:2.4rem}
+  .tabs{top:56px}.brand span{display:none}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div class="sheet">
+
+  <div class="topbar">
+    <div class="brand" id="brand"><span>بوابة الطالب</span></div>
+    <button class="pill" id="slow-btn" aria-pressed="false" title="نطق بطيء">🐢 بطيء</button>
+    <button class="pill" id="sound-btn" aria-pressed="true" title="أصوات المكافأة">🔔</button>
+    <div class="pill stars" aria-live="polite">⭐ <b id="star-count">0</b></div>
+  </div>
+
+  <div id="view-login" class="view active">
+    <div class="wrap">
+      <div id="owl-hero"></div>
+      <div class="login-card">
+        <h1>بوابة الطالب</h1>
+        <p>أهلًا يا بطل! اكتب اسمك وادخل لدروسك</p>
+        <input type="text" id="student-name-input" placeholder="اسم الطالب" autocomplete="off">
+        <p class="err" id="login-error"></p>
+        <button class="btn block gold" id="login-btn">يلا ندخل! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-courses" class="view">
+    <h1>دروس الطالب</h1>
+    <p class="sub" id="greeting"></p>
+    <div id="courses-list"></div>
+  </div>
+
+  <div id="view-units" class="view">
+    <button class="back" id="courses-back-btn">→ رجوع لدروس الطالب</button>
+    <h1 id="course-title"></h1>
+    <p class="sub">اختر الوحدة التي تريد أن تتعلمها</p>
+    <div class="posters" id="units-list"></div>
+  </div>
+
+  <div id="view-unit" class="view">
+    <button class="back" id="units-back-btn">→ رجوع للوحدات</button>
+    <div class="unit-hero" id="unit-hero"></div>
+    <h1 id="unit-title"></h1>
+    <p class="sub">كل درس يبدأ بالشرح، وبعدين التمارين والرسم</p>
+    <div class="lesson-list" id="lesson-list"></div>
+  </div>
+
+  <div id="view-lesson" class="view">
+    <button class="back" id="back-btn">→ رجوع للوحدة</button>
+    <div class="lesson-head"><div class="k" id="lesson-unit"></div><h2 id="lesson-title"></h2></div>
+    <div class="advice"><b>💡 نصيحة لولي الأمر</b><span id="lesson-advice"></span></div>
+    <div class="tabs" id="tab-bar" role="tablist"></div>
+    <div id="section-content"></div>
+  </div>
+
+</div>
+<script>
+{
+const unit2 = {
+  id: 2,
+  title: "الوحدة الثانية",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: Helping the Community",
+      advice: "لا تجمعي كل كلمات الدرس مع بعض. ابدئي بتبويب «المفردات الأساسية» (الأفعال الست) لحاله لين يثبت، وبعدين انتقلي لتبويب «مفردات إضافية»، وبعدين «الصفات». تصريف الماضي خليه بجلسة منفصلة، وفعل أو فعلين باليوم بس.",
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"clean",ar:"ينظف"},{en:"plant",ar:"يزرع"},{en:"collect",ar:"يجمع"},
+          {en:"help",ar:"يساعد"},{en:"feed",ar:"يطعم"},{en:"volunteer",ar:"يتطوع"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"community",ar:"مجتمع"},{en:"trash",ar:"قمامة"},{en:"streets",ar:"شوارع"},
+          {en:"trees",ar:"أشجار"},{en:"dogs",ar:"كلاب"},{en:"cats",ar:"قطط"},
+          {en:"both",ar:"كلا"},{en:"neighbors",ar:"جيران"},{en:"clothes",ar:"ملابس"},
+          {en:"people",ar:"أشخاص/ناس"},{en:"food",ar:"طعام"},{en:"community park",ar:"حديقة مجتمعية"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"happy",ar:"سعيد"},{en:"great",ar:"عظيم/رائع"},{en:"nice",ar:"جميل/لطيف"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"clean",ar:"ينظف",past:"cleaned"},{en:"help",ar:"يساعد",past:"helped"},
+          {en:"plant",ar:"يزرع",past:"planted"},{en:"volunteer",ar:"يتطوع",past:"volunteered"},
+          {en:"collect",ar:"يجمع",past:"collected"},{en:"need",ar:"يحتاج",past:"needed"},
+          {en:"feed",ar:"يطعم",past:"fed"},{en:"give",ar:"يعطي",past:"gave"},
+          {en:"make",ar:"يجعل",past:"made"},{en:"do",ar:"يفعل",past:"did"},{en:"feel",ar:"يشعر",past:"felt"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Adam cleans ___ from the streets and plants trees in the park.", options:["trash","cars","cats","dogs"], answer:0 },
+          { q:"He also feeds ___ and cats.", options:["cars","dogs","trees","food"], answer:1 },
+          { q:"Adam's sister helps their ___.", options:["neighbors","factories","forest","roads"], answer:0 },
+          { q:"Amira collects ___ and gives them to people who need them.", options:["clothes","cotton","trees","cars"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: Community Problems and Solutions",
+      advice: "كلمات هذا الدرس أسماء ملموسة وسهلة بالصور، بس فيه أفعال شاذة أكتر بتصريف الماضي (know, throw, take, have). ركزي فعل أو اثنين بالأسبوع بدل حفظهم كلهم دفعة وحدة، واستخدمي تبويب الجمل حتى يتعرف على الكلمة جوا سياق مش لحالها بس.",
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"problems",ar:"مشكلات"},{en:"solutions",ar:"حلول"},{en:"traffic",ar:"حركة المرور"},
+          {en:"school bus",ar:"أتوبيس المدرسة"},{en:"cars",ar:"سيارات"},{en:"road",ar:"طريق"},
+          {en:"instead",ar:"بدلاً من"},{en:"trash",ar:"قمامة"},{en:"bins",ar:"صناديق قمامة"},
+          {en:"ground",ar:"أرض"},{en:"everywhere",ar:"كل مكان"},{en:"especially",ar:"خصوصًا"},
+          {en:"quickly",ar:"بسرعة"},{en:"anymore",ar:"بعد الآن"},{en:"schools",ar:"مدارس"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"fewer",ar:"أقل"},{en:"dirty",ar:"قذر/متسخ"},{en:"new",ar:"جديد"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"discuss",ar:"يناقش",past:"discussed"},{en:"fix",ar:"يصلح",past:"fixed"},
+          {en:"solve",ar:"يحل",past:"solved"},{en:"look",ar:"يبدو",past:"looked"},
+          {en:"move",ar:"يتحرك",past:"moved"},{en:"have",ar:"يمتلك",past:"had"},
+          {en:"take",ar:"يأخذ",past:"took"},{en:"know",ar:"يعرف",past:"knew"},
+          {en:"put",ar:"يضع",past:"put"},{en:"throw",ar:"يرمي",past:"threw"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Ali and Mona are talking about problems in their ___.", options:["community","traffic","school","park"], answer:0 },
+          { q:"The first problem is ___, especially near schools in the morning.", options:["trash","traffic","schools","roads"], answer:1 },
+          { q:"Ali suggests using the school ___ instead of cars to reduce traffic.", options:["bus","road","park","factory"], answer:0 },
+          { q:"Ali and his neighbors solved it by putting new ___ everywhere.", options:["bins","trees","cars","schools"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: Egypt: My Culture",
+      advice: "هذا أثقل درس بالوحدة. لا تفتحي كل التبويبات بنفس الجلسة — يوم لأماكن/مهن، يوم لملابس/ثقافة، يوم للصفات والأفعال، ويوم لوحده للقواعد والبادئات لأنها مهارة مختلفة تمامًا عن الحفظ. تبويب النطق (f/v) بسيط وممكن يصير كمراجعة سريعة بين الجلسات.",
+      sections: [
+        { type:"vocab", title:"أماكن ومهن", words:[
+          {en:"regions",ar:"مناطق"},{en:"north",ar:"شمال"},{en:"south",ar:"جنوب"},
+          {en:"farmers",ar:"مزارعون"},{en:"rice",ar:"أرز"},{en:"cotton",ar:"قطن"},
+          {en:"factories",ar:"مصانع"},{en:"crafts",ar:"حرف يدوية"},{en:"sugarcane",ar:"قصب السكر"},
+          {en:"harvest",ar:"موسم حصاد"},{en:"pottery",ar:"فخار"},{en:"carpets",ar:"سجاد"},
+          {en:"Upper Egypt",ar:"صعيد مصر"},{en:"the Delta",ar:"الدلتا"}
+        ]},
+        { type:"vocab", title:"ثقافة وملابس", words:[
+          {en:"traditions",ar:"تقاليد"},{en:"culture",ar:"ثقافة"},{en:"decorations",ar:"زخارف"},
+          {en:"songs",ar:"أغاني"},{en:"stories",ar:"قصص"},{en:"designs",ar:"تصاميم"},
+          {en:"galabeyas",ar:"جلاليب"},{en:"pants",ar:"بناطيل"},{en:"shirts",ar:"قمصان"},
+          {en:"dresses",ar:"فساتين"},{en:"outfits",ar:"ملابس/أزياء"},{en:"events",ar:"أحداث/مناسبات"},
+          {en:"turbans",ar:"عمائم"},{en:"differences",ar:"اختلافات"},{en:"Spring Festival",ar:"مهرجان الربيع"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"special",ar:"مميز/خاص"},{en:"colorful",ar:"مُلوّن"},{en:"traditional",ar:"تقليدي"},
+          {en:"bright",ar:"زاهٍ"},{en:"modern",ar:"حديث/عصري"},{en:"stylish",ar:"أنيق"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"celebrate",ar:"يحتفل",past:"celebrated"},{en:"work",ar:"يعمل",past:"worked"},
+          {en:"share",ar:"يشارك",past:"shared"},{en:"weave",ar:"ينسج",past:"wove"},
+          {en:"sing",ar:"يغني",past:"sang"},{en:"wear",ar:"يرتدي",past:"wore"}
+        ]},
+        { type:"mc", title:"القواعد (المضارع البسيط)", items:[
+          { q:"Cars ___ move quickly in the morning.", options:["don't","doesn't","isn't","aren't"], answer:0 },
+          { q:"She ___ need to use cars every day.", options:["don't","doesn't","isn't","aren't"], answer:1 },
+          { q:"___ you know how to solve this problem?", options:["Do","Does","Is","Are"], answer:0 },
+          { q:"___ Mona go to school by bus?", options:["Do","Does","Is","Are"], answer:1 },
+          { q:"I like coffee, but I ___ like tea.", options:["doesn't","isn't","don't","aren't"], answer:2 },
+          { q:"Do you ___ to school every day?", options:["go","going","went","goes"], answer:0 },
+          { q:"He doesn't ___ French.", options:["speaking","speak","speaks","spoke"], answer:1 }
+        ]},
+        { type:"prefix", title:"البادئات (dis / il / ir)", words:[
+          {en:"like",ar:"يحب",prefix:"dis",answer:"dislike"},
+          {en:"appear",ar:"يظهر",prefix:"dis",answer:"disappear"},
+          {en:"honest",ar:"أمين",prefix:"dis",answer:"dishonest"},
+          {en:"legal",ar:"قانوني",prefix:"il",answer:"illegal"},
+          {en:"logical",ar:"منطقي",prefix:"il",answer:"illogical"},
+          {en:"regular",ar:"منتظم",prefix:"ir",answer:"irregular"},
+          {en:"responsible",ar:"مسؤول",prefix:"ir",answer:"irresponsible"},
+          {en:"relevant",ar:"مناسب/له علاقة",prefix:"ir",answer:"irrelevant"}
+        ]},
+        { type:"mc", title:"تمارين البادئات", items:[
+          { q:"What he says is ___; it doesn't make sense.", options:["dislike","disappear","logical","illogical"], answer:3 },
+          { q:"He is ___. He always tells lies.", options:["honest","dishonest","responsible","irrelevant"], answer:1 },
+          { q:"The students are ___ (responsible). Their classroom isn't clean.", options:["responsible","irresponsible","disresponsible","unresponsible"], answer:1 },
+          { q:"Driving too fast is ___ (legal).", options:["legal","dislegal","illegal","irlegal"], answer:2 },
+          { q:"The rabbit ___ (appeared) into the hat. We couldn't see it.", options:["appeared","disappeared","irappeared","illappeared"], answer:1 }
+        ]},
+        { type:"mc", title:"النطق (f / v)", items:[
+          { q:"أي كلمة صوتها الأول مختلف؟ factory – van – flag – frog", options:["factory","van","flag","frog"], answer:1 },
+          { q:"أي كلمة صوتها الأول مختلف؟ violin – vest – view – forest", options:["violin","vest","view","forest"], answer:3 },
+          { q:"أي كلمة صوتها الأول مختلف؟ forest – frog – vest – flag", options:["forest","frog","vest","flag"], answer:2 }
+        ]},
+        { type:"mc", title:"جمل الفهم", items:[
+          { q:"The Delta and Upper Egypt are two special ___.", options:["regions","streets","buildings","rivers"], answer:0 },
+          { q:"They make pottery and ___ carpets.", options:["sing","grow","weave","wear"], answer:2 },
+          { q:"Egyptians are ___ of their culture.", options:["stylish","colorful","bright","proud"], answer:3 }
+        ]}
+      ]
+    },
+    {
+      id: 4,
+      title: "الدرسان الرابع والخامس: Diary Entry & Poster",
+      advice: "هذا الجزء مش بس مفردات، فيه مهارة كتابة مذكرة بأربع خطوات ثابتة. دربيه يحفظ ترتيب الخطوات الأربعة زي قصة قصيرة (تبويب «ترتيب خطوات الكتابة») قبل أي شي، وبعدين المفردات، وبعدين جرّبوا يطبقوا نفس الخطوات على موضوع بسيط من يومه.",
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"diary",ar:"مذكرة"},{en:"history",ar:"تاريخ"},{en:"neighborhood",ar:"حي"},
+          {en:"houses",ar:"منازل"},{en:"safely",ar:"بأمان"},{en:"stalls",ar:"أكشاك"},
+          {en:"buildings",ar:"مبانٍ"},{en:"photos",ar:"صور"},{en:"plastic",ar:"بلاستيك"},
+          {en:"supermarket",ar:"سوبر ماركت"},{en:"train station",ar:"محطة قطار"},{en:"air pollution",ar:"تلوث الهواء"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"old",ar:"قديم"},{en:"wooden",ar:"خشبي"},{en:"rich",ar:"غني"},
+          {en:"different",ar:"مختلف"},{en:"fresh",ar:"طازج"},{en:"tall",ar:"طويل"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"play",ar:"يلعب",past:"played"},{en:"stop",ar:"يوقف",past:"stopped"},
+          {en:"walk",ar:"يمشي",past:"walked"},{en:"cycle",ar:"يركب دراجة",past:"cycled"},
+          {en:"use",ar:"يستخدم",past:"used"},{en:"tell",ar:"يخبر",past:"told"},
+          {en:"sell",ar:"يبيع",past:"sold"},{en:"see",ar:"يرى",past:"saw"},
+          {en:"show",ar:"يعرض",past:"showed"},{en:"build",ar:"يبني",past:"built"}
+        ]},
+        { type:"order", title:"ترتيب خطوات كتابة المذكرة", items:[
+          "ابدأ بالتاريخ (Start with the date)",
+          "اكتب تحية (Write a greeting)",
+          "أضف تفاصيل: مع من تحدثت، وماذا سمعت، وكيف شعرت (Add details)",
+          "انهِ بعبارة ختامية (End with a closing)"
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"We waited for the train at the train ___.", options:["stall","station","street","store"], answer:1 },
+          { q:"I live in a quiet ___.", options:["neighborhood","story","photo","history"], answer:0 },
+          { q:"Walk or ___ to school to stop air pollution.", options:["sell","show","see","cycle"], answer:3 }
+        ]}
+      ]
+    }
+  ]
+};
+
+const unit3 = {
+  id: 3,
+  title: "الوحدة الثالثة: Animals in Our World",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: Let's Meet the Animals!",
+      advice: "ركزي بالبداية على المفردات الأساسية (أسماء الحيوانات الست) لحالها عن طريق الصور، وبعدين انتقلي للمفردات الإضافية على مراحل — فيها كلمات كتير (18 كلمة) فما تعطيها كلها بجلسة وحدة. تصريف الماضي فيه أفعال شاذة كتير (saw, drank, ran, slept, ate, caught)، فركزي فعل أو اثنين باليوم.",
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"lion",ar:"أسد"},{en:"monkey",ar:"قرد"},{en:"elephant",ar:"فيل"},
+          {en:"giraffe",ar:"زرافة"},{en:"zebra",ar:"حمار وحشي"},{en:"bear",ar:"دب"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"animals",ar:"حيوانات"},{en:"visitors",ar:"زائرون"},{en:"water",ar:"ماء"},
+          {en:"sometimes",ar:"أحيانًا"},{en:"trees",ar:"أشجار"},{en:"leaves",ar:"أوراق شجر"},
+          {en:"too",ar:"أيضًا"},{en:"body",ar:"جسم/جسد"},{en:"sure",ar:"بالتأكيد"},
+          {en:"groups",ar:"مجموعات"},{en:"fur",ar:"فرو"},{en:"claws",ar:"مخالب"},
+          {en:"trunk",ar:"خرطوم"},{en:"tail",ar:"ذيل"},{en:"coat",ar:"معطف"},
+          {en:"forest park",ar:"حديقة الغابة"},{en:"forest guide",ar:"مرشد الغابة"},{en:"TV program",ar:"برنامج تلفزيوني"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"interesting",ar:"شيق"},{en:"amazing",ar:"مدهش"},{en:"tall",ar:"طويل/عالٍ"},
+          {en:"striped",ar:"مخطط"},{en:"spotted",ar:"منقط"},{en:"thick",ar:"سميك"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"work",ar:"يعمل",past:"worked"},{en:"watch",ar:"يشاهد",past:"watched"},
+          {en:"climb",ar:"يتسلق",past:"climbed"},{en:"hunt",ar:"يصطاد",past:"hunted"},
+          {en:"visit",ar:"يزور",past:"visited"},{en:"spray",ar:"يرش",past:"sprayed"},
+          {en:"see",ar:"يرى",past:"saw"},{en:"drink",ar:"يشرب",past:"drank"},
+          {en:"run",ar:"يجري",past:"ran"},{en:"sleep",ar:"ينام",past:"slept"},
+          {en:"eat",ar:"يأكل",past:"ate"},{en:"catch",ar:"يمسك/يصطاد",past:"caught"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Nadia's dad works as a forest ___.", options:["officer","guide","vet","owner"], answer:1 },
+          { q:"Visitors see elephants drinking ___ and monkeys climbing trees.", options:["water","leaves","fur","claws"], answer:0 },
+          { q:"Lions often hunt at night and sleep during the ___.", options:["morning","day","evening","week"], answer:1 },
+          { q:"The giraffe has a spotted ___. It eats leaves from tall trees.", options:["coat","tail","trunk","claws"], answer:0 },
+          { q:"The bear has thick fur and sharp ___. It catches fish.", options:["tail","claws","trunk","coat"], answer:1 },
+          { q:"The elephant uses its ___ to spray water on its body.", options:["tail","claws","trunk","fur"], answer:2 },
+          { q:"The zebra has a striped coat. It runs in ___.", options:["groups","cages","zoos","forests"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: Taking Care of Animals",
+      advice: "هذا الدرس فيه مقارنة بين حيوانات حدائق الحيوان والحيوانات الأليفة والبرية — خليها تتوضح بالترتيب: الأقفاص والحدائق أولًا، بعدين الحيوانات البرية، وبعدين الأليفة. هيك يفهم السياق قبل ما يحفظ الكلمة لحالها.",
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"attention",ar:"انتباه/اهتمام"},{en:"homes",ar:"أوطان"},{en:"owners",ar:"ملاّك"},
+          {en:"help",ar:"مساعدة"},{en:"zoos",ar:"حدائق حيوان"},{en:"vets",ar:"أطباء بيطريون"},
+          {en:"pets",ar:"حيوانات أليفة"},{en:"places",ar:"أماكن"},{en:"world",ar:"عالَم"},
+          {en:"spaces",ar:"مساحات"},{en:"cities",ar:"مدن"},{en:"exercise",ar:"تمارين"},
+          {en:"cages",ar:"أقفاص"},{en:"acts",ar:"أفعال/تصرفات"},{en:"ways",ar:"طُرُق"},
+          {en:"kindness",ar:"لطف"},{en:"health",ar:"صحة"},{en:"birds",ar:"طيور"},
+          {en:"forest officers",ar:"ضباط الغابات"},{en:"dogs",ar:"كلاب"},{en:"rabbits",ar:"أرانب"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"special",ar:"مميز/خاص"},{en:"clean",ar:"نظيف"},{en:"simple",ar:"بسيط"},
+          {en:"safe",ar:"آمن"},{en:"wild",ar:"بري"},{en:"fresh",ar:"طازج"},
+          {en:"healthier",ar:"أكثر صحة"},{en:"different",ar:"مختلف"},{en:"better",ar:"أفضل"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"need",ar:"يحتاج",past:"needed"},{en:"reach",ar:"يصل",past:"reached"},
+          {en:"check",ar:"يفحص",past:"checked"},{en:"create",ar:"ينشئ",past:"created"},
+          {en:"protect",ar:"يحمي",past:"protected"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Animals need our help to stay healthy and ___.", options:["safe","wild","special","clean"], answer:0 },
+          { q:"Elephants need bigger ___ than monkeys to move around.", options:["cages","spaces","homes","zoos"], answer:1 },
+          { q:"Giraffes need taller trees to ___ their food.", options:["reach","check","create","protect"], answer:0 },
+          { q:"Their homes are getting smaller because of new ___.", options:["cities","forests","zoos","cages"], answer:0 },
+          { q:"Rabbits eat fresh vegetables, and they are ___ than other animals.", options:["safer","healthier","cleaner","better"], answer:1 },
+          { q:"Birds need cleaner ___ than other animals.", options:["homes","cages","spaces","places"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: Story Time: The Old Lion and The Fox",
+      advice: "هذا درس قصة، فالأهم إنه يفهم تسلسل الأحداث قبل حفظ أي كلمة. استخدمي تبويب «ترتيب أحداث القصة» الأول، وخليه يحكي القصة بكلماته قبل ما ينتقل للمفردات والتعريفات. قواعد صيغة المقارنة (taller, safer, healthier, bigger) محتاجة جلسة منفصلة لأنها قاعدة إملائية فيها استثناءات.",
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"trick",ar:"خدعة"},{en:"entrance",ar:"مدخل"},{en:"mistakes",ar:"أخطاء"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"old",ar:"عجوز"},{en:"weak",ar:"ضعيف"},{en:"wise",ar:"حكيم"},
+          {en:"sick",ar:"مريض"},{en:"clever",ar:"ذكي"},{en:"dear",ar:"عزيز"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"laugh",ar:"يضحك",past:"laughed"},{en:"die",ar:"يموت",past:"died"},
+          {en:"reply",ar:"يرد",past:"replied"},{en:"hear",ar:"يسمع",past:"heard"},
+          {en:"stand",ar:"يقف",past:"stood"},{en:"think",ar:"يفكر",past:"thought"}
+        ]},
+        { type:"order", title:"ترتيب أحداث القصة", items:[
+          "كان هناك أسد عجوز ضعيف جدًا لم يعد قادرًا على الصيد، ففكر في خدعة ذكية.",
+          "دخل الأسد كهفه وتظاهر بالمرض الشديد، ونادى الحيوانات حتى تزوره.",
+          "دخلت حيوانات كثيرة الكهف واحدًا تلو الآخر، لكن لم يخرج أحد منها!",
+          "اقترب ثعلب حكيم ورأى آثار أقدام كثيرة تدخل الكهف لكن لا يخرج أحد.",
+          "رفض الثعلب الحكيم الدخول، وهرب ساخرًا من خدعة الأسد."
+        ]},
+        { type:"mc", title:"تعريفات", items:[
+          { q:"a small, quick animal with a fluffy tail and red-brown fur", options:["a fox","a cave","footprints","hunt"], answer:0 },
+          { q:"a large hole in a mountain where animals can live", options:["a fox","a cave","footprints","mistakes"], answer:1 },
+          { q:"marks left by feet", options:["a trick","an entrance","footprints","a cave"], answer:2 },
+          { q:"to look for and catch animals for food", options:["hunt","reply","pretended","lay down"], answer:0 },
+          { q:"acted like something is true when it wasn't", options:["hunt","pretended","lay down","replied"], answer:1 }
+        ]},
+        { type:"mc", title:"القواعد (صفات المقارنة)", items:[
+          { q:"A giraffe is ___ than a zebra. (tall)", options:["tall","taller","tallier","more tall"], answer:1 },
+          { q:"The zoo is ___ than the forest. (safe)", options:["safer","safeer","more safe","safier"], answer:0 },
+          { q:"Rabbits are ___ than other animals. (healthy)", options:["healthyer","healthier","more healthy","healthiest"], answer:1 },
+          { q:"Bears are ___ than dogs. (big)", options:["biger","bigger","more big","bigest"], answer:1 }
+        ]},
+        { type:"mc", title:"النطق (fr / dr / pl)", items:[
+          { q:"أي كلمة مزيج حروفها الأول مختلف؟ plane – plate – plant – frown", options:["plane","plate","plant","frown"], answer:3 },
+          { q:"أي كلمة مزيج حروفها الأول مختلف؟ draw – plane – drum – drink", options:["draw","plane","drum","drink"], answer:1 },
+          { q:"أي كلمة مزيج حروفها الأول مختلف؟ drum – frown – fruit – frog", options:["drum","frown","fruit","frog"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 4,
+      title: "الدرسان الرابع والخامس: Research Report & Collage",
+      advice: "فيه أسماء حيوانات مهددة بالانقراض (النمر العربي، أطوم البحر الأحمر) مع أرقام وحقائق — هاي كلمات بعيدة عن حياته اليومية فاربطيها بصور حقيقية. تبويب «خطوات كتابة التقرير» مهم يحفظه بالترتيب لأنه هيكل الكتابة المطلوب بالاختبار، مش بس المفردات.",
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"reason",ar:"سبب"},{en:"species",ar:"أنواع/فصائل"},{en:"facts",ar:"حقائق"},
+          {en:"people",ar:"أشخاص/ناس"},{en:"pollution",ar:"تلوث"},{en:"areas",ar:"مناطق"},
+          {en:"sea animals",ar:"حيوانات بحرية"},{en:"sea grass",ar:"عشب البحر"},{en:"fishing nets",ar:"شباك صيد"},
+          {en:"the Middle East",ar:"الشرق الأوسط"},{en:"the Red Sea Dugong",ar:"أطوم البحر الأحمر"},{en:"the Arabian Leopard",ar:"النمر العربي"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"endangered",ar:"مهدَّد بالانقراض"},{en:"gentle",ar:"لطيف"},{en:"important",ar:"مهم/هام"},
+          {en:"less",ar:"أقل"},{en:"beautiful",ar:"جميل"},{en:"amazing",ar:"رائع"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"call",ar:"يُسمى/يُدعى",past:"called"},{en:"remain",ar:"يبقى",past:"remained"},
+          {en:"disappear",ar:"يختفي",past:"disappeared"},{en:"act",ar:"يتصرف",past:"acted"},
+          {en:"build",ar:"يبني",past:"built"},{en:"teach",ar:"يُعلّم",past:"taught"},
+          {en:"can",ar:"يستطيع/يمكن",past:"could"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Many animals around the world are in danger of disappearing ___.", options:["forever","today","sometimes","quickly"], answer:0 },
+          { q:"The Arabian Leopard is one of the most ___ animals in Egypt.", options:["important","endangered","gentle","amazing"], answer:1 },
+          { q:"These animals are in danger because people build houses in their ___.", options:["habitats","zoos","cages","cities"], answer:0 },
+          { q:"The Red Sea Dugong eats sea ___.", options:["fish","grass","nets","leaves"], answer:1 },
+          { q:"They are in danger because of pollution and fishing ___.", options:["nets","boats","areas","homes"], answer:0 }
+        ]},
+        { type:"order", title:"خطوات كتابة التقرير", items:[
+          "عنوان واضح (a clear title)",
+          "مقدمة (an introduction)",
+          "حقائق ومعلومات (facts and information)",
+          "أمثلة (examples)",
+          "حلول (solutions)",
+          "خاتمة (a conclusion)"
+        ]},
+        { type:"order", title:"خطوات عمل الكولاج", items:[
+          "ابحث عن صور لحيوانات مهددة بالانقراض وقصّها (Find and cut out photos)",
+          "ألصقها معًا، ويُسمح بتداخل الصور (Glue them together)"
+        ]}
+      ]
+    }
+  ]
+};
+const unit1 = {
+  id: 1,
+  title: "الوحدة الأولى: The Five Senses",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: What are the Five Senses?",
+      advice: "ابدئي بالحواس الخمس مع لمس الجزء من الجسم: قولي see وأشيري للعين، hear وأشيري للأذن… الطفل يحفظ بالحركة أسرع. المفردات الإضافية قسّميها على يومين، والأفعال الشاذة (knew, heard, saw, sang) خليها لجلسة منفصلة.",
+      explain: {
+        intro: "عندنا خمس حواس تساعدنا نفهم العالم من حولنا. كل حاسة لها جزء من الجسم نستعمله.",
+        notes: [
+          { t: "الحواس وأجزاء الجسم", x: "نستعمل with my + جزء الجسم:", ex: ["I see with my eyes.", "I hear with my ears.", "I smell with my nose.", "I taste with my tongue.", "I touch with my hands."] },
+          { t: "الحواس تحمينا", x: "الحواس تساعدنا نبقى بأمان، مثل شم الدخان من الحريق.", ex: ["Senses help us stay safe.", "I can smell smoke from a fire."] }
+        ],
+        reading: { title: "Let's Talk About Our Senses", paras: [
+          "Ms. Mona: Good morning, children! What a beautiful day in the school garden.",
+          "Sami: Good morning, Ms. Mona! What will we learn today?",
+          "Ms. Mona: Today, we'll learn about our amazing senses.",
+          "Salma: What are senses, Ms. Mona?",
+          "Ms. Mona: Senses help us understand the world around us, like sight, hearing, and smell.",
+          "Sami: I can hear birds singing!",
+          "Ms. Mona: Yes! That's your sense of hearing. What else can we use?",
+          "Salma: I can smell the flowers and see the colorful butterflies!",
+          "Ms. Mona: Excellent, Salma! Those are your senses of smell and sight. Senses also help us stay safe."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"see",ar:"يرى"},{en:"hear",ar:"يسمع"},{en:"smell",ar:"يشم"},
+          {en:"taste",ar:"يتذوق"},{en:"touch",ar:"يلمس"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"students",ar:"طلاب"},{en:"children",ar:"أطفال"},{en:"school garden",ar:"حديقة المدرسة"},
+          {en:"senses",ar:"حواس"},{en:"sight",ar:"البصر"},{en:"hearing",ar:"السمع"},
+          {en:"birds",ar:"طيور"},{en:"flowers",ar:"زهور"},{en:"butterflies",ar:"فراشات"},
+          {en:"smoke",ar:"دخان"},{en:"fire",ar:"نار/حريق"},{en:"tongue",ar:"لسان"},
+          {en:"world",ar:"عالم"},{en:"question",ar:"سؤال"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"beautiful",ar:"جميل"},{en:"amazing",ar:"مدهش"},{en:"colorful",ar:"ملوّن"},
+          {en:"safe",ar:"آمن"},{en:"great",ar:"عظيم/رائع"},{en:"excellent",ar:"ممتاز"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"learn",ar:"يتعلم",past:"learned"},{en:"help",ar:"يساعد",past:"helped"},
+          {en:"use",ar:"يستخدم",past:"used"},{en:"smell",ar:"يشم",past:"smelled"},
+          {en:"talk",ar:"يتحدث",past:"talked"},{en:"know",ar:"يعرف",past:"knew"},
+          {en:"hear",ar:"يسمع",past:"heard"},{en:"see",ar:"يرى",past:"saw"},
+          {en:"sing",ar:"يغني",past:"sang"},{en:"understand",ar:"يفهم",past:"understood"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Senses help us understand the ___ around us.", options:["school","world","garden","fire"], answer:1 },
+          { q:"We use the sense of ___ to hear birds singing.", options:["hearing","sight","taste","touch"], answer:0 },
+          { q:"I can smell the flowers and see the colorful ___.", options:["smoke","questions","butterflies","tongues"], answer:2 },
+          { q:"Senses help us stay safe, like smelling ___ from a fire.", options:["flowers","birds","soup","smoke"], answer:3 },
+          { q:"I taste with my ___.", options:["eyes","ears","tongue","hands"], answer:2 },
+          { q:"I touch with my ___.", options:["nose","hands","ears","eyes"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: Healthy Habits",
+      advice: "اقرئي قصة سارة (My Healthy Day) معه أولاً واسأليه: إنت كمان بتعمل هيك؟ بعدين المفردات. قاعدة المضارع البسيط (إضافة s / es / ies) خليها بجلسة لحالها وتدربوا عليها بأفعال من يومه هو.",
+      explain: {
+        intro: "العادات الصحية تخلينا أقوياء. ونستخدم المضارع البسيط لنتكلم عن العادات اليومية والروتين.",
+        notes: [
+          { t: "المضارع البسيط مع I / You / We / They", x: "الفعل يبقى بدون إضافة.", ex: ["I wake up early at 7:00 a.m.", "Some children play sports after school."] },
+          { t: "مع He / She / It نضيف s", x: "مع المفرد الغائب نضيف s للفعل.", ex: ["Sarah drinks milk in the morning.", "like → likes", "drink → drinks"] },
+          { t: "متى نضيف es؟", x: "إذا انتهى الفعل بـ s, ss, sh, ch, x, o نضيف es.", ex: ["He brushes his teeth every day.", "catch → catches", "go → goes"] },
+          { t: "حرف ساكن + y", x: "نحذف y ونضيف ies. أما إذا قبل y حرف متحرك (a, e, i, o, u) نضيف s فقط.", ex: ["She carries her backpack every day.", "fly → flies", "play → plays"] },
+          { t: "has و have", x: "has مع he, she, it — و have مع I, you, we, they.", ex: ["She has a nice dog.", "I have flowers in my garden."] },
+          { t: "كلمات دالة", x: "هذه الكلمات تدل على المضارع البسيط:", ex: ["always – usually – often – sometimes – never", "every day – in the morning – at night – on the weekend"] }
+        ],
+        reading: { title: "My Healthy Day", paras: [
+          "Sarah is a healthy 10-year-old girl. She follows good habits every day to stay strong and healthy.",
+          "In the morning, Sarah wakes up early at 6:00 a.m. She brushes her teeth and washes her face. Next, she does some simple exercises in the garden.",
+          "For breakfast, Sarah eats healthy food. She drinks orange juice and eats eggs and brown bread. These foods give her energy for the day.",
+          "At school, Sarah drinks plenty of water between classes. She plays sports with her friends during break time.",
+          "In the evening, Sarah takes a shower and brushes her teeth again. She goes to bed early at 8:30 p.m. She sleeps for 9 hours every night."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"face",ar:"وجه"},{en:"teeth",ar:"أسنان"},{en:"body",ar:"جسم"},
+          {en:"breakfast",ar:"الإفطار"},{en:"dinner",ar:"العشاء"},{en:"orange juice",ar:"عصير برتقال"},
+          {en:"brown bread",ar:"خبز أسمر"},{en:"vegetables",ar:"خضروات"},{en:"fruits",ar:"فواكه"},
+          {en:"sweets",ar:"حلويات"},{en:"vitamins",ar:"فيتامينات"},{en:"energy",ar:"طاقة"},
+          {en:"sleep",ar:"النوم/ينام"},{en:"sports",ar:"رياضة"},{en:"habits",ar:"عادات"},
+          {en:"classes",ar:"حصص"},{en:"break time",ar:"الفسحة"},{en:"mind",ar:"عقل"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"healthy",ar:"صحي"},{en:"strong",ar:"قوي"},{en:"fresh",ar:"طازج"},
+          {en:"simple",ar:"بسيط"},{en:"important",ar:"مهم"},{en:"sharp",ar:"حاد/نشيط"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"follow",ar:"يتبع",past:"followed"},{en:"stay",ar:"يبقى",past:"stayed"},
+          {en:"brush",ar:"يفرّش",past:"brushed"},{en:"enjoy",ar:"يستمتع",past:"enjoyed"},
+          {en:"play",ar:"يلعب",past:"played"},{en:"wash",ar:"يغسل",past:"washed"},
+          {en:"wake up",ar:"يستيقظ",past:"woke up"},{en:"eat",ar:"يأكل",past:"ate"},
+          {en:"drink",ar:"يشرب",past:"drank"},{en:"grow",ar:"يزرع/ينمو",past:"grew"},
+          {en:"get",ar:"يحصل على",past:"got"},{en:"give",ar:"يعطي",past:"gave"}
+        ]},
+        { type:"mc", title:"القواعد (المضارع البسيط)", items:[
+          { q:"Sarah ___ milk in the morning.", options:["drink","drinks","drinking","drank"], answer:1 },
+          { q:"He ___ his teeth every day.", options:["brush","brushs","brushes","brushies"], answer:2 },
+          { q:"She ___ her backpack every day.", options:["carries","carrys","carry","carryes"], answer:0 },
+          { q:"I ___ up early at 7:00 a.m.", options:["wakes","waking","wakies","wake"], answer:3 },
+          { q:"She ___ a nice dog.", options:["have","has","haves","having"], answer:1 },
+          { q:"My friend ___ football every day.", options:["plaies","play","plays","playes"], answer:2 },
+          { q:"The children ___ TV on the weekend.", options:["watch","watches","watchs","watching"], answer:0 }
+        ]},
+        { type:"mc", title:"فهم القصة", items:[
+          { q:"Sarah wakes up early at ___.", options:["8:30 p.m.","6:00 a.m.","9:00 a.m.","7:00 p.m."], answer:1 },
+          { q:"For breakfast, she eats eggs and brown ___.", options:["bread","rice","soup","sweets"], answer:0 },
+          { q:"She plays sports with her friends during ___ time.", options:["dinner","class","break","sleep"], answer:2 },
+          { q:"She sleeps for ___ hours every night.", options:["6","8","10","9"], answer:3 },
+          { q:"Getting enough sleep helps her mind stay ___.", options:["sharp","sweet","weak","dirty"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: Story Time: Goha's Great Meal",
+      advice: "احكي قصة جحا كحكاية قبل النوم، وبعدين استخدمي تبويب «ترتيب أحداث القصة» حتى يحكيها هو بكلماته. عناصر القصة (الشخصيات، المكان والزمان، الأحداث) اربطيها بأي قصة بيحبها. تبويب النطق (الحروف القصيرة والطويلة) ممكن يكون لعبة سريعة.",
+      explain: {
+        intro: "كل قصة لها عناصر: الشخصيات، والمكان والزمان، والأحداث. والقصة اليوم عن جحا الذكي وصاحب المطعم الطماع.",
+        notes: [
+          { t: "عناصر القصة (Story elements)", x: "Characters: الأشخاص والحيوانات في القصة. Setting: زمان ومكان القصة. Plot: الأحداث.", ex: ["Characters: Goha and the restaurant owner.", "Setting: a market, one morning."] },
+          { t: "أحداث القصة (Plot)", x: "البداية ← المشكلة ← الوسط ← الذروة ← النهاية (حل المشكلة).", ex: ["Beginning – Problem – Middle – Climax – Ending"] },
+          { t: "مغزى القصة", x: "أن تكون لطيفًا أفضل من أن تكون طماعًا.", ex: ["Being kind is better than being greedy."] }
+        ],
+        reading: { title: "Goha's Great Meal", paras: [
+          "One morning, Goha was walking through the market. He was very hungry, but didn't have enough money to buy food. Suddenly, he smelled something wonderful. The yummy smell was coming from a restaurant's window.",
+          "Goha stopped and sat outside the restaurant. He closed his eyes and took a deep breath. \"Ah,\" he said. \"This wonderful smell makes me feel less hungry!\"",
+          "The restaurant owner saw Goha and asked, \"What are you doing?\" Goha said, \"I'm enjoying the smell of your delicious soup.\" The owner was greedy. He said, \"You can't smell the soup for free! You must pay for it!\"",
+          "Goha thought for a moment. Then, he took out a few coins from his pocket. He shook them in his hand, and they made a jingling sound. \"Here,\" said Goha. \"If you want money for the smell of your soup, then you can take the sound of my coins.\"",
+          "The owner laughed at Goha's clever answer. \"Come inside,\" he said. \"Let's share this soup. Good food tastes better when shared with others!\""
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"market",ar:"سوق"},{en:"money",ar:"نقود"},{en:"restaurant",ar:"مطعم"},
+          {en:"window",ar:"نافذة"},{en:"soup",ar:"شوربة/حساء"},{en:"coins",ar:"عملات معدنية"},
+          {en:"pocket",ar:"جيب"},{en:"smoke",ar:"دخان"},{en:"smell",ar:"رائحة"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"delicious",ar:"لذيذ"},{en:"yummy",ar:"شهي"},{en:"wonderful",ar:"رائع"},
+          {en:"clever",ar:"ذكي"},{en:"enough",ar:"كافٍ"},{en:"better",ar:"أفضل"},
+          {en:"hungry",ar:"جائع"},{en:"greedy",ar:"طمّاع"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"stop",ar:"يتوقف",past:"stopped"},{en:"close",ar:"يغلق",past:"closed"},
+          {en:"walk",ar:"يمشي",past:"walked"},{en:"ask",ar:"يسأل",past:"asked"},
+          {en:"want",ar:"يريد",past:"wanted"},{en:"laugh",ar:"يضحك",past:"laughed"},
+          {en:"sit",ar:"يجلس",past:"sat"},{en:"make",ar:"يصنع",past:"made"},
+          {en:"say",ar:"يقول",past:"said"},{en:"think",ar:"يفكر",past:"thought"},
+          {en:"shake",ar:"يهز",past:"shook"},{en:"pay",ar:"يدفع",past:"paid"}
+        ]},
+        { type:"order", title:"ترتيب أحداث القصة", items:[
+          "كان جحا يمشي في السوق جائعًا وليس معه نقود كافية.",
+          "شمّ رائحة شوربة لذيذة من نافذة مطعم، فجلس أمامه.",
+          "طلب صاحب المطعم الطماع من جحا أن يدفع ثمن الرائحة.",
+          "هزّ جحا العملات في يده وقال: خذ صوت النقود مقابل الرائحة.",
+          "ضحك صاحب المطعم ودعا جحا ليشاركه الشوربة."
+        ]},
+        { type:"mc", title:"تعريفات", items:[
+          { q:"someone who has something", options:["owner","share","hungry","greedy"], answer:0 },
+          { q:"a light, ringing sound", options:["greedy","jingling","owner","share"], answer:1 },
+          { q:"to give some of what you have to others", options:["hungry","owner","share","jingling"], answer:2 },
+          { q:"wanting to eat", options:["greedy","share","owner","hungry"], answer:3 },
+          { q:"always wanting more than what is needed", options:["greedy","hungry","clever","yummy"], answer:0 }
+        ]},
+        { type:"mc", title:"فهم القصة", items:[
+          { q:"Goha was walking through the ___.", options:["school","market","park","zoo"], answer:1 },
+          { q:"The yummy smell was coming from a restaurant's ___.", options:["pocket","door","window","kitchen"], answer:2 },
+          { q:"The restaurant owner was ___.", options:["greedy","kind","hungry","sad"], answer:0 },
+          { q:"Goha shook the ___ in his hand.", options:["keys","coins","stones","spoons"], answer:1 },
+          { q:"Good food tastes ___ when shared with others.", options:["worse","bad","better","salty"], answer:2 }
+        ]},
+        { type:"mc", title:"النطق (حروف قصيرة وطويلة)", items:[
+          { q:"أي كلمة فيها صوت a طويل؟ hat – cat – plate – rat", options:["hat","cat","plate","rat"], answer:2 },
+          { q:"أي كلمة فيها صوت o طويل؟ home – pot – hot – dot", options:["home","pot","hot","dot"], answer:0 },
+          { q:"أي كلمة فيها صوت e طويل؟ pen – bed – red – feed", options:["pen","bed","red","feed"], answer:3 },
+          { q:"أي كلمة فيها صوت a قصير؟ plate – cake – hat – name", options:["plate","cake","hat","name"], answer:2 }
+        ]}
+      ]
+    },
+    {
+      id: 4,
+      title: "الدرسان الرابع والخامس: Sequence Words & A Presentation",
+      advice: "كلمات الترتيب (First, Next, Then, After that, Finally) أسهل طريقة لتعليمها: خليه يحكيلك روتين صباحه بهالكلمات بالترتيب. بعدين تبويب «ترتيب الروتين اليومي». نصائح العرض التقديمي جربوها بعرض صغير قدام العيلة.",
+      explain: {
+        intro: "كلمات الترتيب تساعدنا نوضح ترتيب الأحداث: ماذا حدث في البداية والوسط والنهاية.",
+        notes: [
+          { t: "كلمات الترتيب (Sequence words)", x: "نستخدمها بهذا الترتيب:", ex: ["First, I wake up early at 6:00 a.m.", "Next, I have a healthy breakfast.", "Then, I go to school.", "After that, I do my homework.", "Finally, I go to bed at 9:00 p.m."] },
+          { t: "نصائح للعرض التقديمي", x: "تكلم بوضوح وببطء، واستخدم عناوين واضحة وصورًا، وخلّي النص بسيطًا، وتكلم من 3 إلى 5 دقائق.", ex: ["Speak clearly and slowly.", "Use clear headings.", "Add pictures.", "Keep the text simple."] }
+        ],
+        reading: { title: "My Healthy Life", paras: [
+          "Having a daily routine is important. Let me tell you about my healthy habits and how they help me stay strong.",
+          "Every day, I follow the same routine. First, I wake up early at 6:00 a.m. and brush my teeth. I wash my face and get dressed for school. Next, I have a healthy breakfast, including milk and fruit.",
+          "Then, I go to school, where I study and play with my friends. During break time, I eat a healthy snack and drink water. After school, I have lunch with my family.",
+          "After that, I do my homework and then play sports for one hour. In the evening, I take a shower and have dinner. Finally, I go to bed at 9:00 p.m. because sleeping early keeps me healthy."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"routine",ar:"روتين"},{en:"hour",ar:"ساعة"},{en:"life",ar:"حياة"},
+          {en:"snack",ar:"وجبة خفيفة"},{en:"lunch",ar:"الغداء"},{en:"friends",ar:"أصدقاء"},
+          {en:"presentation",ar:"عرض تقديمي"},{en:"clearly",ar:"بوضوح"},{en:"headings",ar:"عناوين"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"daily",ar:"يومي"},{en:"same",ar:"نفس"},{en:"simple",ar:"بسيط"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"have",ar:"يتناول/يمتلك",past:"had"},{en:"tell",ar:"يخبر",past:"told"},
+          {en:"keep",ar:"يحافظ",past:"kept"},{en:"let",ar:"يسمح",past:"let"},
+          {en:"go",ar:"يذهب",past:"went"},{en:"wake up",ar:"يستيقظ",past:"woke up"},
+          {en:"understand",ar:"يفهم",past:"understood"},{en:"speak",ar:"يتحدث",past:"spoke"}
+        ]},
+        { type:"order", title:"ترتيب الروتين اليومي", items:[
+          "First, I wake up early and brush my teeth.",
+          "Next, I have a healthy breakfast.",
+          "Then, I go to school.",
+          "After that, I do my homework.",
+          "Finally, I go to bed at 9:00 p.m."
+        ]},
+        { type:"mc", title:"كلمات الترتيب", items:[
+          { q:"___, I wake up early. (أول شيء)", options:["Finally","First","After that","Then"], answer:1 },
+          { q:"___, I go to bed at 9:00 p.m. (آخر شيء)", options:["First","Next","Finally","Then"], answer:2 },
+          { q:"During break time, I eat a healthy ___.", options:["snack","routine","hour","heading"], answer:0 },
+          { q:"After school, I have ___ with my family.", options:["breakfast","presentation","lunch","life"], answer:2 },
+          { q:"Speak ___ and slowly so your friends can understand you.", options:["clearly","daily","same","simple"], answer:0 }
+        ]}
+      ]
+    }
+  ]
+};
+
+const unit4 = {
+  id: 4,
+  title: "الوحدة الرابعة: Egypt, My Homeland",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: Places in Egypt",
+      advice: "اعرضي صور حقيقية للأماكن الستة (الأهرامات، النيل، برج القاهرة…) واسأليه: زرت شي منها؟ الربط بتجربة حقيقية بيثبّت الكلمة. الأفعال الشاذة (took, rode, went, bought) فعلين باليوم.",
+      explain: {
+        intro: "مصر فيها أماكن رائعة يزورها السياح من كل العالم. علي مرشد سياحي يحكي لجون عن هذه الأماكن.",
+        notes: [
+          { t: "ماذا نفعل في كل مكان؟", x: "", ex: ["Tourists take pictures at the Pyramids.", "They ride camels near the Pyramids.", "The Egyptian Museum has many treasures.", "We can buy gifts at Khan Al-Khalili."] },
+          { t: "عبارات مهمة", x: "Nice to meet you = سعيد بلقائك، Welcome to Egypt = مرحبًا بك في مصر، That sounds fun = يبدو ممتعًا.", ex: ["Nice to meet you!", "Welcome to Egypt!", "That sounds fun!"] }
+        ],
+        reading: { title: "Exploring Egypt with Ali", paras: [
+          "Ali: Hi, I'm Ali! I work as a tour guide in Egypt. Welcome to Egypt!",
+          "John: Nice to meet you, Ali! I'm John. This is my first time in Egypt.",
+          "Ali: You will like it here! The Pyramids are very nice. Tourists take many pictures here.",
+          "John: Great! Can I ride a camel, too?",
+          "Ali: Yes! Many people ride camels near the Pyramids. It's fun!",
+          "John: What can we visit after the Pyramids?",
+          "Ali: Next, we can visit the Egyptian Museum. It has many treasures to see, and history too!",
+          "John: I love history! Are there more places to visit?",
+          "Ali: Yes! We can go to Khan Al-Khalili to buy some gifts."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"Pyramids",ar:"الأهرامات"},{en:"Nile River",ar:"نهر النيل"},{en:"Cairo Tower",ar:"برج القاهرة"},
+          {en:"Egyptian Museum",ar:"المتحف المصري"},{en:"Siwa Oasis",ar:"واحة سيوة"},{en:"Khan Al-Khalili",ar:"خان الخليلي"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"places",ar:"أماكن"},{en:"tour guide",ar:"مرشد سياحي"},{en:"tourists",ar:"سياح"},
+          {en:"pictures",ar:"صور"},{en:"camel",ar:"جمل"},{en:"people",ar:"ناس"},
+          {en:"treasures",ar:"كنوز"},{en:"gifts",ar:"هدايا"},{en:"history",ar:"تاريخ"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"near",ar:"قريب"},{en:"first",ar:"أول"},{en:"nice",ar:"جميل/لطيف"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"visit",ar:"يزور",past:"visited"},{en:"like",ar:"يحب",past:"liked"},
+          {en:"love",ar:"يحب جدًا",past:"loved"},{en:"take",ar:"يأخذ",past:"took"},
+          {en:"ride",ar:"يركب",past:"rode"},{en:"have",ar:"يمتلك",past:"had"},
+          {en:"go",ar:"يذهب",past:"went"},{en:"buy",ar:"يشتري",past:"bought"},
+          {en:"see",ar:"يرى",past:"saw"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Ali works as a tour ___ in Egypt.", options:["doctor","guide","teacher","driver"], answer:1 },
+          { q:"Tourists take many ___ at the Pyramids.", options:["pictures","camels","rivers","towers"], answer:0 },
+          { q:"Many people ride ___ near the Pyramids.", options:["cars","bikes","camels","boats"], answer:2 },
+          { q:"The Egyptian Museum has many ___.", options:["stores","rocks","camels","treasures"], answer:3 },
+          { q:"We can go to Khan Al-Khalili to buy ___.", options:["gifts","houses","trees","camels"], answer:0 },
+          { q:"The Nile is a very long ___.", options:["tower","river","road","bazaar"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: My City",
+      advice: "حروف الجر (in, on, under, next to, between, behind, in front of) أحلى شي تتعلم بالحركة: حطي لعبة على/تحت/جنب الطاولة واسأليه Where is the car? بعدين ارجعي للأماكن في المدينة.",
+      explain: {
+        intro: "مدينتنا فيها أماكن مهمة تساعد الناس كل يوم. وحروف الجر تبيّن مكان الأشياء.",
+        notes: [
+          { t: "أماكن في المدينة", x: "", ex: ["Students learn at the school.", "Doctors and nurses help sick people at the hospital.", "People send letters and packages at the post office.", "We read or borrow books at the library."] },
+          { t: "حروف الجر للمكان", x: "in = في، on = على، under = تحت، next to = بجانب، between = بين، behind = خلف، in front of = أمام", ex: ["The toy car is on the table.", "The cat is between the boxes.", "The ball is in the box.", "The dog is behind the house."] }
+        ],
+        reading: { title: "The Places We Go in Our City", paras: [
+          "Our city has many important places that help people every day. One important place is the school. Students go there to learn and meet friends. Teachers help them, and the library has many books to read or borrow.",
+          "Another important place is the hospital. Doctors and nurses help sick people feel better. Next to the hospital is the post office, where people send letters and packages to stay connected.",
+          "The shopping mall has many stores and restaurants. People buy things and eat there. Behind it is a museum with treasures that teach us about our history."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"hospital",ar:"مستشفى"},{en:"school",ar:"مدرسة"},{en:"library",ar:"مكتبة"},
+          {en:"shopping mall",ar:"مركز تسوق"},{en:"museum",ar:"متحف"},{en:"post office",ar:"مكتب البريد"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"city",ar:"مدينة"},{en:"nurses",ar:"ممرضات"},{en:"teachers",ar:"معلمون"},
+          {en:"students",ar:"طلاب"},{en:"friends",ar:"أصدقاء"},{en:"restaurants",ar:"مطاعم"},
+          {en:"stores",ar:"متاجر"},{en:"letters",ar:"خطابات"},{en:"packages",ar:"طرود"},
+          {en:"things",ar:"أشياء"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"important",ar:"مهم"},{en:"sick",ar:"مريض"},{en:"great",ar:"رائع"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"help",ar:"يساعد",past:"helped"},{en:"learn",ar:"يتعلم",past:"learned"},
+          {en:"borrow",ar:"يستعير",past:"borrowed"},{en:"live",ar:"يعيش",past:"lived"},
+          {en:"read",ar:"يقرأ",past:"read"},{en:"meet",ar:"يقابل",past:"met"},
+          {en:"feel",ar:"يشعر",past:"felt"},{en:"send",ar:"يرسل",past:"sent"},
+          {en:"eat",ar:"يأكل",past:"ate"},{en:"teach",ar:"يُعلّم",past:"taught"}
+        ]},
+        { type:"mc", title:"حروف الجر", items:[
+          { q:"The toy car is ___ the table. (على)", options:["under","on","behind","between"], answer:1 },
+          { q:"The cat is ___ the boxes. (بين)", options:["between","in","on","next to"], answer:0 },
+          { q:"The ball is ___ the box. (في)", options:["behind","on","in","under"], answer:2 },
+          { q:"The post office is ___ the hospital. (بجانب)", options:["in","under","on","next to"], answer:3 },
+          { q:"The museum is ___ the shopping mall. (خلف)", options:["behind","in front of","on","in"], answer:0 },
+          { q:"The bus stopped ___ the museum gate. (أمام)", options:["under","between","in front of","in"], answer:2 }
+        ]},
+        { type:"mc", title:"فهم النص", items:[
+          { q:"Students go to the ___ to learn and meet friends.", options:["hospital","school","post office","mall"], answer:1 },
+          { q:"The library has many ___ to read or borrow.", options:["books","packages","stores","letters"], answer:0 },
+          { q:"Doctors and nurses help ___ people.", options:["happy","great","sick","important"], answer:2 },
+          { q:"People send letters and ___ at the post office.", options:["books","treasures","food","packages"], answer:3 },
+          { q:"The museum teaches us about our ___.", options:["history","city","stores","friends"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: The World of Big Numbers",
+      advice: "الأرقام الكبيرة بتصير سهلة لما يعدّ الأصفار: hundred صفرين، thousand ثلاثة، million ستة، billion تسعة. اكتبيها على ورقة وخليه يقرأها. تبويب نطق p و b: خليه يحط إيده قدام تمه ويحس بالهوا مع p.",
+      explain: {
+        intro: "المليار يساوي ألف مليون! كل رقم له قيمة حسب مكانه في العدد.",
+        notes: [
+          { t: "الأعداد الكبيرة", x: "عدّ الأصفار:", ex: ["100 = one hundred", "1,000 = one thousand", "10,000 = ten thousand", "100,000 = one hundred thousand", "1,000,000 = one million", "1,000,000,000 = one billion"] },
+          { t: "معلومة", x: "في سنة 1980 وصل عدد سكان الصين إلى حوالي مليار نسمة.", ex: ["A billion is a thousand million."] },
+          { t: "النطق: p و b", x: "p حرف مهموس: نضم الشفتين ونخرج هواء بدون صوت. b حرف مجهور: نضم الشفتين ونستخدم صوتنا.", ex: ["pond – peak – pan – pear", "bat – bear – bin – beak"] }
+        ]
+      },
+      sections: [
+        { type:"vocab", title:"الأعداد الكبيرة", words:[
+          {en:"hundred",ar:"مئة (100)",pic:"100"},{en:"thousand",ar:"ألف (1,000)",pic:"1,000"},
+          {en:"ten thousand",ar:"عشرة آلاف",pic:"10,000"},{en:"hundred thousand",ar:"مئة ألف",pic:"100,000"},
+          {en:"million",ar:"مليون",pic:"1M"},{en:"ten million",ar:"عشرة ملايين",pic:"10M"},
+          {en:"hundred million",ar:"مئة مليون",pic:"100M"},{en:"billion",ar:"مليار",pic:"1B"}
+        ]},
+        { type:"mc", title:"تمارين الأعداد", items:[
+          { q:"1,000,000 = one ___", options:["thousand","million","billion","hundred"], answer:1 },
+          { q:"A billion is a thousand ___.", options:["million","hundred","thousand","ten"], answer:0 },
+          { q:"100 = one ___", options:["thousand","million","hundred","billion"], answer:2 },
+          { q:"10,000 = ten ___", options:["hundred","million","billion","thousand"], answer:3 },
+          { q:"In 1980, the population of China reached about one ___.", options:["billion","thousand","hundred","ten"], answer:0 }
+        ]},
+        { type:"mc", title:"النطق (p / b)", items:[
+          { q:"أي كلمة صوتها الأول مختلف؟ pan – pat – bear – pin", options:["pan","pat","bear","pin"], answer:2 },
+          { q:"أي كلمة صوتها الأول مختلف؟ pond – bin – ban – beak", options:["pond","bin","ban","beak"], answer:0 },
+          { q:"أي كلمة صوتها الأول مختلف؟ pear – peak – pen – bat", options:["pear","peak","pen","bat"], answer:3 },
+          { q:"أي كلمة صوتها الأول مختلف؟ bin – pot – bear – bond", options:["bin","pot","bear","bond"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 4,
+      title: "الدرسان الرابع والخامس: A Blog & A Leaflet",
+      advice: "هون مهارة كتابة: مدونة (blog) ونشرة إعلانية (leaflet). اقرئي مدونة طارق عن جبل سانت كاترين وخليه يلاقي فيها: العنوان، اسم الكاتب، التاريخ. بعدين تبويب «أجزاء النشرة» بالترتيب، وجربوا تعملوا نشرة عن مكان زرتوه.",
+      explain: {
+        intro: "المدونة (blog) نكتب فيها عن مكان زرناه، والنشرة (leaflet) ندعو فيها الناس لزيارة مكان.",
+        notes: [
+          { t: "المدونة الجيدة فيها:", x: "عنوان واضح، اسم الكاتب، التاريخ، صور، تفاصيل شيقة، وكلمات وصفية (كيف يبدو المكان وأصواته وروائحه).", ex: ["a clear title", "a writer's name", "a date", "pictures", "interesting details"] },
+          { t: "أجزاء النشرة (Leaflet)", x: "العنوان الرئيسي هو العنوان الكبير في الأعلى، والعنوان الفرعي أصغر، والصورة، والوصف التفصيلي، والدعوة للفعل.", ex: ["Welcome to the Siwa Oasis!", "Places to see – Local food – What to wear?", "Book now!"] }
+        ],
+        reading: { title: "A Visit to St. Catherine Mountain — By Tarek", paras: [
+          "Many tourists visit St. Catherine Mountain in South Sinai, Egypt. They wake up early to climb, and wear warm clothes because it's cold.",
+          "Along the way, they see colorful rocks and small plants, and some take pictures. At the top, they visit the old monastery and learn about its history.",
+          "St. Catherine is a popular place for nature, adventure, and fun with friends and family. People can learn about history and enjoy the natural world."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"mountain",ar:"جبل"},{en:"Salt Lake",ar:"البحيرة المالحة"},{en:"south",ar:"جنوب"},
+          {en:"dates",ar:"تمر/بلح"},{en:"olive oil",ar:"زيت زيتون"},{en:"jacket",ar:"جاكيت"},
+          {en:"palm trees",ar:"أشجار نخيل"},{en:"rocks",ar:"صخور"},{en:"sunset",ar:"غروب الشمس"},
+          {en:"monastery",ar:"دير"},{en:"nature",ar:"الطبيعة"},{en:"adventure",ar:"مغامرة"},
+          {en:"fun",ar:"متعة"},{en:"world",ar:"عالم"},{en:"price",ar:"سعر"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"excellent",ar:"ممتاز"},{en:"colorful",ar:"ملوّن"},{en:"local",ar:"محلي"},
+          {en:"warm",ar:"دافئ"},{en:"popular",ar:"مشهور"},{en:"natural",ar:"طبيعي"},
+          {en:"sweet",ar:"حلو"},{en:"fresh",ar:"طازج"},{en:"early",ar:"مبكر"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"climb",ar:"يتسلق",past:"climbed"},{en:"enjoy",ar:"يستمتع",past:"enjoyed"},
+          {en:"book",ar:"يحجز",past:"booked"},{en:"swim",ar:"يسبح",past:"swam"},
+          {en:"wear",ar:"يرتدي",past:"wore"},{en:"bring",ar:"يُحضر",past:"brought"}
+        ]},
+        { type:"order", title:"أجزاء النشرة بالترتيب", items:[
+          "العنوان الرئيسي في الأعلى (main heading)",
+          "العناوين الفرعية (sub-headings)",
+          "صورة أو رسمة (image)",
+          "وصف تفصيلي (detailed description)",
+          "دعوة للفعل: احجز الآن! (call to action)"
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"Many tourists visit St. Catherine Mountain in South ___.", options:["Cairo","Sinai","Siwa","Nile"], answer:1 },
+          { q:"They wear warm clothes because it's ___.", options:["cold","hot","sweet","fresh"], answer:0 },
+          { q:"At the top, they visit the old ___.", options:["mall","museum","monastery","market"], answer:2 },
+          { q:"In Siwa, you can swim in the Salt ___.", options:["River","Sea","Mountain","Lake"], answer:3 },
+          { q:"At night it's cold in the desert, so bring a ___.", options:["jacket","date","rock","price"], answer:0 }
+        ]}
+      ]
+    }
+  ]
+};
+
+const unit5 = {
+  id: 5,
+  title: "الوحدة الخامسة: A Day at Work",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: Different Jobs",
+      advice: "العبوا لعبة «مين أنا؟»: إنتِ تلبسي شي (معطف أبيض، قبعة…) وهو يحزر المهنة بالإنجليزي. هيك يربط المهنة بالزي (coat, helmet, uniform) وبالشغل اللي بتعمله.",
+      explain: {
+        intro: "لكل مهنة زي خاص وعمل مهم. الطلاب لبسوا أزياء مهن مختلفة وتكلموا عنها.",
+        notes: [
+          { t: "المهنة والزي والعمل", x: "", ex: ["A doctor wears a white coat. She helps sick people.", "An engineer wears a yellow helmet. He designs new buildings.", "A nurse wears a blue uniform. She cares for patients.", "A firefighter stops fires and saves people.", "A police officer wears a white uniform and a cap."] },
+          { t: "نسأل عن العمل", x: "What do you do at your job? = ماذا تفعل في عملك؟", ex: ["What do you do at your job?", "I help sick people and check their health."] },
+          { t: "a أو an", x: "نستخدم an قبل الكلمة التي تبدأ بحرف متحرك (a, e, i, o, u).", ex: ["a doctor – a nurse – a teacher", "an engineer – an artist"] }
+        ],
+        reading: { title: "When I grow up...", paras: [
+          "Ms. Hala: Good morning, dear students! Let's talk about your costumes.",
+          "Sara: I'm a doctor. I wear a white coat.",
+          "Ms. Hala: What do you do at your job?",
+          "Sara: I help sick people and check their health.",
+          "Ali: I'm an engineer. I wear a yellow helmet. I design new buildings.",
+          "Talia: I'm a nurse. I wear a blue uniform. I help the doctors and care for the patients."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"doctor",ar:"طبيب"},{en:"nurse",ar:"ممرضة"},{en:"teacher",ar:"معلم"},
+          {en:"engineer",ar:"مهندس"},{en:"firefighter",ar:"رجل إطفاء"},{en:"police officer",ar:"ضابط شرطة"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"jobs",ar:"وظائف/مهن"},{en:"costumes",ar:"أزياء تنكرية"},{en:"coat",ar:"معطف/بالطو"},
+          {en:"helmet",ar:"خوذة"},{en:"vest",ar:"سترة"},{en:"uniform",ar:"زي رسمي"},
+          {en:"cap",ar:"قبعة"},{en:"buildings",ar:"مبانٍ"},{en:"patients",ar:"مرضى"},
+          {en:"sick people",ar:"المرضى"},{en:"fires",ar:"حرائق"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"white",ar:"أبيض"},{en:"blue",ar:"أزرق"},{en:"yellow",ar:"أصفر"},
+          {en:"new",ar:"جديد"},{en:"helpful",ar:"مفيد/متعاون"},{en:"important",ar:"مهم"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"design",ar:"يصمم",past:"designed"},{en:"check",ar:"يفحص",past:"checked"},
+          {en:"stop",ar:"يوقف",past:"stopped"},{en:"save",ar:"ينقذ",past:"saved"},
+          {en:"wear",ar:"يرتدي",past:"wore"},{en:"do",ar:"يفعل",past:"did"},
+          {en:"make",ar:"يصنع",past:"made"}
+        ]},
+        { type:"mc", title:"جمل", items:[
+          { q:"A doctor wears a white ___.", options:["helmet","coat","vest","cap"], answer:1 },
+          { q:"An engineer wears a yellow ___.", options:["helmet","coat","dress","uniform"], answer:0 },
+          { q:"A firefighter stops fires and ___ people.", options:["designs","checks","saves","wears"], answer:2 },
+          { q:"A nurse helps doctors and cares for ___.", options:["buildings","fires","costumes","patients"], answer:3 },
+          { q:"An engineer ___ new buildings.", options:["designs","saves","stops","checks"], answer:0 },
+          { q:"I'm ___ engineer.", options:["a","an","the","is"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: Jobs I Love",
+      advice: "أربع مهن مميزة (موجّهة، مصور حياة برية، محرّكة دمى، ممثل أداء صوتي). اسأليه أي مهنة بيحبها أكتر وليش. قاعدة صفة التفضيل (the tallest, the nicest, the happiest, the biggest) فيها أربع حالات، كل حالة يوم.",
+      explain: {
+        intro: "نتعرف على أربع مهن رائعة، ونتعلم صفة التفضيل (الأكثر/الأفضل) لنقارن بين أكثر من شيئين.",
+        notes: [
+          { t: "صفة التفضيل: the + صفة + est", x: "نضيف est لآخر معظم الصفات.", ex: ["tall → the tallest", "This tree is the tallest tree in the park."] },
+          { t: "الصفة المنتهية بـ e", x: "نضيف st فقط.", ex: ["nice → the nicest", "Mona is the nicest friend I have."] },
+          { t: "حرف ساكن + y", x: "نحوّل y إلى i ونضيف est.", ex: ["happy → the happiest", "heavy → the heaviest", "Nora is the happiest girl in the class."] },
+          { t: "متحرك + ساكن", x: "نضاعف الحرف الأخير ثم نضيف est.", ex: ["big → the biggest", "I find the biggest lions."] }
+        ],
+        reading: { title: "Four Amazing Jobs", paras: [
+          "Noha is a mentor. She does very kind and helpful work! She helps young students learn and grow. \"I help shy students become brave,\" she says.",
+          "Amr is a wildlife photographer. He has an interesting job! He takes pictures of wild animals. \"I find the biggest lions and the smallest birds,\" he says.",
+          "Salma works with puppets. She has a great job! She uses puppets to tell stories. \"I love seeing their big smiles and hearing their loud laughs.\"",
+          "Adel is a voice-over actor. He has an exciting job! He makes voices for cartoons. \"I can make high voices and low voices,\" he says."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"mentor",ar:"موجّه/مرشد"},{en:"marks",ar:"درجات"},{en:"puppets",ar:"دمى/عرائس"},
+          {en:"shows",ar:"عروض"},{en:"voice",ar:"صوت"},{en:"laughs",ar:"ضحكات"},
+          {en:"characters",ar:"شخصيات"},{en:"smiles",ar:"ابتسامات"},{en:"wild animals",ar:"حيوانات برية"},
+          {en:"cartoon",ar:"رسوم متحركة"},{en:"voice-over actor",ar:"ممثل أداء صوتي"},{en:"photographer",ar:"مصوّر"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"faraway",ar:"بعيد"},{en:"interesting",ar:"شيّق"},{en:"young",ar:"صغير السن"},
+          {en:"shy",ar:"خجول"},{en:"brave",ar:"شجاع"},{en:"high",ar:"عالٍ"},
+          {en:"low",ar:"منخفض"},{en:"slow",ar:"بطيء"},{en:"loud",ar:"عالي الصوت"},
+          {en:"large",ar:"كبير"},{en:"amazing",ar:"مذهل"},{en:"great",ar:"رائع"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"learn",ar:"يتعلم",past:"learned"},{en:"love",ar:"يحب",past:"loved"},
+          {en:"use",ar:"يستخدم",past:"used"},{en:"enjoy",ar:"يستمتع",past:"enjoyed"},
+          {en:"talk",ar:"يتحدث",past:"talked"},{en:"get",ar:"يحصل",past:"got"},
+          {en:"grow",ar:"ينمو",past:"grew"},{en:"become",ar:"يصبح",past:"became"},
+          {en:"find",ar:"يجد",past:"found"},{en:"make",ar:"يصنع",past:"made"}
+        ]},
+        { type:"mc", title:"القواعد (صفة التفضيل)", items:[
+          { q:"This tree is the ___ tree in the park. (tall)", options:["taller","tallest","tallist","most tall"], answer:1 },
+          { q:"Mona is the ___ friend I have. (nice)", options:["nicest","niceest","nicer","most nice"], answer:0 },
+          { q:"Nora is the ___ girl in the class. (happy)", options:["happyest","happier","happiest","most happy"], answer:2 },
+          { q:"I find the ___ lions. (big)", options:["bigest","bigger","most big","biggest"], answer:3 },
+          { q:"The elephant is the ___ animal in the zoo. (heavy)", options:["heaviest","heavyest","heavier","most heavy"], answer:0 },
+          { q:"Aswan is the ___ city in Upper Egypt. (hot)", options:["hotest","hottest","hoter","most hot"], answer:1 }
+        ]},
+        { type:"mc", title:"فهم النص", items:[
+          { q:"Noha is a ___. She helps young students.", options:["mentor","nurse","doctor","pilot"], answer:0 },
+          { q:"Amr takes pictures of ___ animals.", options:["small","wild","sick","shy"], answer:1 },
+          { q:"Salma uses ___ to tell stories.", options:["cartoons","voices","puppets","marks"], answer:2 },
+          { q:"Adel makes ___ for cartoons.", options:["puppets","pictures","shows","voices"], answer:3 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: Story Time: The Last House",
+      advice: "قصة النجار سامي فيها درس قيّم: «اعمل دائمًا بأفضل ما عندك». احكيها، واسأليه: ليش وجه سامي احمرّ؟ بعدين ترتيب الأحداث. نطق الـ e الصامتة (kit/kite) لعبة حلوة: اكتبي كلمة وأضيفي e وشوفوا كيف يتغير الصوت.",
+      explain: {
+        intro: "سامي نجار ماهر بنى بيوتًا قوية سنوات طويلة. لكن في آخر بيت لم يعمل بإتقان… فماذا حدث؟",
+        notes: [
+          { t: "مغزى القصة", x: "اعمل دائمًا بأفضل ما عندك، مهما كنت متعبًا أو مشغولًا.", ex: ["Always give your best."] },
+          { t: "تعريفات", x: "wooden: مصنوع من الخشب. skilled: ماهر جدًا. fit: بالمقاس الصحيح. promise: تعِد أنك ستفعل الشيء بالتأكيد.", ex: ["wooden chairs", "a skilled carpenter"] },
+          { t: "النطق: e الصامتة", x: "عندما تأتي e في آخر الكلمة بعد حرف ساكن، لا تُنطق، لكنها تجعل الحرف المتحرك قبلها طويلًا.", ex: ["face – gate (long a)", "nine – slide (long i)", "rope – stone (long o)", "flute – cube (long u)"] }
+        ],
+        reading: { title: "The Last House", paras: [
+          "Sami was a skilled carpenter who lived in a quiet village. For many years, he built strong houses and beautiful furniture. People admired his work, and some traveled from far away just to see his wooden chairs and tables.",
+          "After a lifetime of hard work, Sami grew tired. He decided it was time to rest. But before he could retire, the village king came to him with a request. \"Please build one last house,\" the king said.",
+          "Sami agreed, but his heart was not in it. He used weak wood. He didn't check the windows or the doors. The windows didn't fit. The doors were crooked.",
+          "When the house was finished, Sami gave the keys to the king. The king smiled kindly and said, \"This house is for you, Sami. It's a gift for all your wonderful work over the years.\"",
+          "Sami stood in shock. His face turned red with regret. From that day on, Sami promised to always give his best. He slowly repaired the house, board by board, and made it strong and beautiful again."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات الأساسية", words:[
+          {en:"carpenter",ar:"نجّار"},{en:"gift",ar:"هدية"},{en:"furniture",ar:"أثاث"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"village",ar:"قرية"},{en:"houses",ar:"منازل"},{en:"king",ar:"ملك"},
+          {en:"wood",ar:"خشب"},{en:"nail",ar:"مسمار"},{en:"tables",ar:"طاولات"},
+          {en:"windows",ar:"نوافذ"},{en:"keys",ar:"مفاتيح"},{en:"board",ar:"لوح خشب"},
+          {en:"request",ar:"طلب"},{en:"shock",ar:"صدمة"},{en:"regret",ar:"ندم"},
+          {en:"lifetime",ar:"العمر كله"},{en:"nothing",ar:"لا شيء"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"strong",ar:"قوي"},{en:"weak",ar:"ضعيف"},{en:"quiet",ar:"هادئ"},
+          {en:"tired",ar:"متعب"},{en:"careful",ar:"حريص"},{en:"crooked",ar:"معوج"},
+          {en:"busy",ar:"مشغول"},{en:"final",ar:"أخير"},{en:"usual",ar:"معتاد"},
+          {en:"poor",ar:"رديء"},{en:"hard",ar:"شاق"},{en:"far",ar:"بعيد"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"admire",ar:"يُعجب بـ",past:"admired"},{en:"decide",ar:"يقرر",past:"decided"},
+          {en:"rest",ar:"يرتاح",past:"rested"},{en:"retire",ar:"يتقاعد",past:"retired"},
+          {en:"agree",ar:"يوافق",past:"agreed"},{en:"finish",ar:"ينهي",past:"finished"},
+          {en:"repair",ar:"يصلح",past:"repaired"},{en:"remember",ar:"يتذكر",past:"remembered"},
+          {en:"build",ar:"يبني",past:"built"},{en:"come",ar:"يأتي",past:"came"},
+          {en:"give",ar:"يعطي",past:"gave"},{en:"stand",ar:"يقف",past:"stood"},
+          {en:"can",ar:"يستطيع",past:"could"},{en:"is",ar:"يكون",past:"was"}
+        ]},
+        { type:"order", title:"ترتيب أحداث القصة", items:[
+          "كان سامي نجارًا ماهرًا بنى بيوتًا قوية وأثاثًا جميلًا.",
+          "تعب سامي وقرر أن يرتاح، فطلب منه الملك أن يبني بيتًا أخيرًا.",
+          "بنى سامي البيت بخشب ضعيف ولم يفحص النوافذ والأبواب.",
+          "أعطاه الملك مفاتيح البيت وقال: هذا البيت هدية لك!",
+          "ندم سامي ووعد أن يعطي دائمًا أفضل ما عنده، وأصلح البيت."
+        ]},
+        { type:"mc", title:"تعريفات وفهم", items:[
+          { q:"made of wood", options:["wooden","skilled","fit","crooked"], answer:0 },
+          { q:"very good at doing something", options:["tired","skilled","weak","final"], answer:1 },
+          { q:"to be the right size", options:["promise","agree","fit","rest"], answer:2 },
+          { q:"Sami was a skilled ___.", options:["king","doctor","engineer","carpenter"], answer:3 },
+          { q:"The king gave the house to Sami as a ___.", options:["gift","request","regret","nail"], answer:0 }
+        ]},
+        { type:"mc", title:"النطق (e الصامتة)", items:[
+          { q:"أي كلمة فيها حرف متحرك طويل (e صامتة)؟", options:["kit","kite","sit","hit"], answer:1 },
+          { q:"أي كلمة فيها حرف متحرك طويل (e صامتة)؟", options:["rope","hop","pot","dog"], answer:0 },
+          { q:"أي كلمة فيها حرف متحرك طويل (e صامتة)؟", options:["cat","hat","cap","cake"], answer:3 },
+          { q:"أي كلمة فيها حرف متحرك طويل (e صامتة)؟", options:["cub","cut","cube","bus"], answer:2 }
+        ]}
+      ]
+    },
+    {
+      id: 4,
+      title: "الدرسان الرابع والخامس: Non-Fiction & Origami Art",
+      advice: "الفقرة غير الخيالية (non-fiction) يعني كل المعلومات صحيحة. اقرئي «Heroes Who Fight Fires» واسأليه: هل في شي مخترع؟ وبعدين اعملوا أوريغامي حقيقي لمهنة (ورق ملون + مقص + أقلام) — نشاط يدوي بيثبت الكلمات.",
+      explain: {
+        intro: "الكتابة غير الخيالية تحكي معلومات حقيقية. والأوريغامي فن ياباني لطي الورق.",
+        notes: [
+          { t: "الفقرة غير الخيالية فيها:", x: "جملة افتتاحية، تفاصيل كلها صحيحة، صفات، جملة ختامية. واسأل نفسك: هل المعلومات صحيحة؟ هل اخترعت شيئًا؟", ex: ["My neighbor, Omar, is a firefighter at our local fire station.", "He wears a thick protective uniform.", "The work is dangerous, but he's proud to be a firefighter."] },
+          { t: "لعمل أوريغامي تحتاج:", x: "مربعات ورق ملون، مقص، أقلام تلوين، صمغ، مسطرة.", ex: ["colored paper squares", "scissors", "markers", "glue", "a ruler"] }
+        ],
+        reading: { title: "Heroes Who Fight Fires", paras: [
+          "My neighbor, Omar, is a firefighter at our local fire station. He wears a thick protective uniform with bright yellow stripes and a heavy helmet to keep him safe.",
+          "Every day at the station, he checks his equipment and keeps the big red fire truck ready. When the alarm rings, he quickly puts on his equipment and rides the truck with his team to help people in danger.",
+          "He uses special tools like water hoses, ladders, and oxygen tanks to fight fires and save people. The work is dangerous, but he's proud to be a firefighter because he likes helping others and making a difference."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"المفردات", words:[
+          {en:"heroes",ar:"أبطال"},{en:"fire station",ar:"محطة إطفاء"},{en:"fire truck",ar:"سيارة إطفاء"},
+          {en:"equipment",ar:"معدات"},{en:"alarms",ar:"أجهزة إنذار"},{en:"danger",ar:"خطر"},
+          {en:"tools",ar:"أدوات"},{en:"water hoses",ar:"خراطيم مياه"},{en:"ladders",ar:"سلالم"},
+          {en:"oxygen tanks",ar:"أسطوانات أكسجين"},{en:"stripes",ar:"خطوط"}
+        ]},
+        { type:"vocab", title:"أدوات الأوريغامي", words:[
+          {en:"paper folding",ar:"طي الورق"},{en:"Japanese art",ar:"فن ياباني"},{en:"squares",ar:"مربعات"},
+          {en:"scissors",ar:"مقص"},{en:"markers",ar:"أقلام تلوين"},{en:"glue",ar:"صمغ"},
+          {en:"ruler",ar:"مسطرة"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"local",ar:"محلي"},{en:"thick",ar:"سميك"},{en:"protective",ar:"واقٍ"},
+          {en:"bright",ar:"زاهٍ"},{en:"right",ar:"صحيح/مناسب"},{en:"colored",ar:"ملوّن"}
+        ]},
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"fight",ar:"يكافح",past:"fought"},{en:"ring",ar:"يرن",past:"rang"},
+          {en:"ride",ar:"يركب",past:"rode"},{en:"check",ar:"يفحص",past:"checked"},
+          {en:"keep",ar:"يحافظ",past:"kept"},{en:"save",ar:"ينقذ",past:"saved"}
+        ]},
+        { type:"order", title:"خطوات عمل الأوريغامي", items:[
+          "اختر مهنة مثل طبيب أو معلم أو ممرضة (Choose a job)",
+          "اختر ورقًا ملونًا للزي (Pick colored paper)",
+          "اتبع تعليمات الطي (Follow the folding instructions)",
+          "أضف تفاصيل بالأقلام مثل نظارة أو ساعة (Add details using markers)"
+        ]},
+        { type:"order", title:"ترتيب الفقرة غير الخيالية", items:[
+          "جملة افتتاحية (an introductory sentence)",
+          "تفاصيل كلها صحيحة (true details)",
+          "صفات (adjectives)",
+          "جملة ختامية (a closing sentence)"
+        ]},
+        { type:"mc", title:"فهم النص", items:[
+          { q:"Omar is a firefighter at our local fire ___.", options:["truck","station","alarm","hose"], answer:1 },
+          { q:"He wears a thick ___ uniform.", options:["protective","weak","faded","sweet"], answer:0 },
+          { q:"When the alarm ___, he puts on his equipment.", options:["rides","fights","rings","saves"], answer:2 },
+          { q:"He uses water hoses, ladders, and oxygen ___.", options:["trucks","squares","markers","tanks"], answer:3 },
+          { q:"Origami is the Japanese art of paper ___.", options:["folding","cutting","glue","drawing"], answer:0 }
+        ]}
+      ]
+    }
+  ]
+};
+
+const unit6 = {
+  id: 6,
+  title: "الوحدة السادسة: The Hundred Dresses",
+  lessons: [
+    {
+      id: 1,
+      title: "الدرس الأول: Story Map & Vocabulary",
+      advice: "قبل القصة، عرّفيه على الشخصيات: واندا (البنت الهادئة)، بيجي ومادي، والمعلمة مس ميسون. اسأليه: كيف بتحس لو حدا ضحك عليك؟ هيك يفهم مغزى القصة قبل الكلمات.",
+      explain: {
+        intro: "قصة عن بنت اسمها واندا كانت تلبس نفس الفستان كل يوم، وزميلاتها يضايقنها. لاحقًا تفوز بمسابقة رسم بمئة رسمة لفساتين جميلة!",
+        notes: [
+          { t: "الشخصيات (Characters)", x: "واندا، بيجي، مادي، والمعلمة مس ميسون.", ex: ["Wanda – Peggy – Maddie – Miss Mason"] },
+          { t: "المكان (Setting)", x: "المدرسة.", ex: ["The school"] },
+          { t: "مغزى القصة", x: "اللطف أهم من المظهر. يجب ألا نحكم على الآخرين من مظهرهم.", ex: ["Kindness matters more than appearance.", "We shouldn't judge others by their appearance."] }
+        ],
+        reading: { title: "Story Map", paras: [
+          "The story is about a girl named Wanda who wears the same dress to school every day. Her classmates annoy her.",
+          "Later, she wins a drawing competition with one hundred beautiful dress drawings. Her classmates feel sorry and learn to be kind to others."
+        ]}
+      },
+      sections: [
+        { type:"vocab", title:"مفردات القصة", words:[
+          {en:"dress",ar:"فستان"},{en:"closet",ar:"خزانة ملابس"},{en:"playground",ar:"ساحة اللعب"},
+          {en:"competition",ar:"مسابقة"},{en:"drawings",ar:"رسومات"},{en:"medal",ar:"ميدالية"},
+          {en:"sign",ar:"يوقّع"},{en:"letter",ar:"خطاب/رسالة"},{en:"announce",ar:"يُعلن"},
+          {en:"winner",ar:"فائز"}
+        ]},
+        { type:"vocab", title:"مفردات إضافية", words:[
+          {en:"despite",ar:"على الرغم من"},{en:"hundred",ar:"مئة"},{en:"especially",ar:"خصوصًا"},
+          {en:"friendship",ar:"صداقة"},{en:"surprise",ar:"مفاجأة"},{en:"designs",ar:"تصاميم"},
+          {en:"clothes",ar:"ملابس"},{en:"dreams",ar:"أحلام"},{en:"experience",ar:"تجربة"},
+          {en:"bullying",ar:"تنمّر"},{en:"kindness",ar:"لطف"},{en:"unkindness",ar:"قسوة"}
+        ]},
+        { type:"vocab", title:"الصفات", words:[
+          {en:"quiet",ar:"هادئ"},{en:"beautiful",ar:"جميل"},{en:"amazing",ar:"مدهش"},
+          {en:"annual",ar:"سنوي"},{en:"terrible",ar:"فظيع"},{en:"faded",ar:"باهت"},
+          {en:"sorry",ar:"آسف"},{en:"several",ar:"عدة"},{en:"afraid",ar:"خائف"}
+        ]},
+        { type:"mc", title:"خريطة القصة", items:[
+          { q:"Who wore the same dress every day?", options:["Peggy","Wanda","Maddie","Miss Mason"], answer:1 },
+          { q:"Who is the teacher?", options:["Miss Mason","Wanda","Peggy","Maddie"], answer:0 },
+          { q:"What is the setting of the story?", options:["the zoo","the market","the school","the hospital"], answer:2 },
+          { q:"Kindness matters more than ___.", options:["dresses","drawings","medals","appearance"], answer:3 },
+          { q:"Wanda won a drawing ___.", options:["competition","closet","letter","playground"], answer:0 }
+        ]}
+      ]
+    },
+    {
+      id: 2,
+      title: "الدرس الثاني: Story Scenes",
+      advice: "القصة ثلاث مشاهد: البداية، الوسط، النهاية. اقرئي مشهد واحد بكل جلسة، واطلبي منه يرسم المشهد بلوح الرسم بعد ما يسمعه. ترتيب الأحداث آخر شي.",
+      explain: {
+        intro: "نقرأ القصة كاملة في ثلاثة مشاهد. اضغط 🔊 لتسمع كل فقرة.",
+        notes: [
+          { t: "البداية (Beginning)", x: "واندا بنت هادئة تلبس نفس الفستان الباهت، وتقول إن عندها مئة فستان في البيت.", ex: [] },
+          { t: "الوسط (Middle)", x: "مسابقة الرسم السنوية: مئة رسمة فساتين رسمتها واندا! فازت لكنها كانت غائبة.", ex: [] },
+          { t: "النهاية (End)", x: "انتقلت واندا لمدينة كبيرة. بيجي ومادي ندمتا وكتبتا لها رسالة اعتذار.", ex: [] }
+        ],
+        reading: { title: "The Hundred Dresses", paras: [
+          "In a small school, there was a girl named Wanda. She was a quiet girl who sat in the back of the classroom. Wanda always wore the same faded blue dress every day. Despite this, Wanda told everyone she had a hundred beautiful dresses at home, all lined up in her closet.",
+          "The popular girls at school, especially Peggy and Maddie, annoyed Wanda every morning. One day, in the playground, Peggy said, \"Hey, Wanda, tell us about your hundred dresses!\" The other girls laughed. Maddie didn't like it, but she stayed quiet. She was afraid of losing Peggy's friendship.",
+          "One day, Miss Mason, the teacher, announced the annual drawing competition. To everyone's surprise, the walls were covered with a hundred beautiful drawings of dresses. Wanda drew and signed all the drawings. She won the competition, but she wasn't there to receive her medal.",
+          "Wanda was absent for several days. Miss Mason read a letter from Wanda's dad: Wanda's family moved to the big city, where they wouldn't face unkindness.",
+          "Peggy and Maddie felt terrible. They realized that Wanda's hundred dresses were her drawings, her dreams on paper. They wrote her a letter: \"Wanda, your drawings are beautiful and amazing. We are sorry for our behavior and hope that you're happy at your new school.\""
+        ]}
+      },
+      sections: [
+        { type:"order", title:"ترتيب أحداث القصة", items:[
+          "واندا تلبس نفس الفستان الباهت كل يوم وتقول إن عندها مئة فستان.",
+          "بيجي والبنات يضايقن واندا في ساحة اللعب، ومادي تسكت.",
+          "المعلمة تعلن مسابقة الرسم، وواندا تفوز بمئة رسمة فساتين.",
+          "واندا غائبة، وعائلتها انتقلت إلى المدينة الكبيرة.",
+          "بيجي ومادي تندمان وتكتبان لواندا رسالة اعتذار."
+        ]},
+        { type:"mc", title:"فهم القصة", items:[
+          { q:"Wanda sat in the ___ of the classroom.", options:["front","back","middle","door"], answer:1 },
+          { q:"Wanda wore the same faded ___ dress every day.", options:["blue","red","yellow","green"], answer:0 },
+          { q:"Maddie stayed quiet because she was afraid of losing Peggy's ___.", options:["medal","dress","friendship","letter"], answer:2 },
+          { q:"The walls were covered with a hundred beautiful ___.", options:["letters","medals","closets","drawings"], answer:3 },
+          { q:"Peggy and Maddie wrote Wanda an apology ___.", options:["letter","dress","drawing","medal"], answer:0 },
+          { q:"Wanda's family moved to the big ___.", options:["school","city","village","playground"], answer:1 }
+        ]}
+      ]
+    },
+    {
+      id: 3,
+      title: "الدرس الثالث: Verbs & Definitions",
+      advice: "هالدرس مراجعة للأفعال والتعريفات. التعريفات بالإنجليزي صعبة شوي، فاقرئي التعريف بصوت عالي (زر 🔊) وخليه يختار الكلمة. الأفعال الشاذة (wore, told, chose, drew, won, meant) قسميها على أيام.",
+      explain: {
+        intro: "نراجع أفعال القصة في الماضي، وتعريفات الكلمات المهمة.",
+        notes: [
+          { t: "تعريفات مهمة", x: "faded: باهت اللون لأنه قديم. popular: معروف عند ناس كثير. annoying: يضايقك. absent: غائب. notice: تلاحظ. behavior: طريقة التصرف. expensive: غالي. bullying: إيذاء الآخرين أو إخافتهم. apologize: تقول أنا آسف.", ex: ["faded – popular – annoying – absent", "notice – behavior – expensive – bullying – apologize"] },
+          { t: "عبارات مهمة", x: "stayed quiet = ظل صامتًا، in the back of = في مؤخرة، lined up = مصطفة، speak up = يتكلم بصراحة، covered with = مغطى بـ، wrote back = رد بالكتابة.", ex: ["She stayed quiet.", "The walls were covered with drawings."] }
+        ]
+      },
+      sections: [
+        { type:"conjugate", title:"تصريف الأفعال", words:[
+          {en:"laugh",ar:"يضحك",past:"laughed"},{en:"matter",ar:"يهم",past:"mattered"},
+          {en:"annoy",ar:"يضايق",past:"annoyed"},{en:"receive",ar:"يستلم",past:"received"},
+          {en:"talk",ar:"يتحدث",past:"talked"},{en:"promise",ar:"يعد",past:"promised"},
+          {en:"face",ar:"يواجه",past:"faced"},{en:"realize",ar:"يدرك",past:"realized"},
+          {en:"change",ar:"يغيّر",past:"changed"},{en:"sit",ar:"يجلس",past:"sat"},
+          {en:"wear",ar:"يرتدي",past:"wore"},{en:"tell",ar:"يخبر",past:"told"},
+          {en:"say",ar:"يقول",past:"said"},{en:"choose",ar:"يختار",past:"chose"},
+          {en:"draw",ar:"يرسم",past:"drew"},{en:"win",ar:"يفوز",past:"won"},
+          {en:"read",ar:"يقرأ",past:"read"},{en:"mean",ar:"يقصد",past:"meant"}
+        ]},
+        { type:"mc", title:"تعريفات", items:[
+          { q:"light in color because it is old or used", options:["popular","faded","absent","expensive"], answer:1 },
+          { q:"known by many people", options:["popular","annoying","quiet","sorry"], answer:0 },
+          { q:"not in a place", options:["notice","behavior","absent","faded"], answer:2 },
+          { q:"the way someone acts", options:["bullying","notice","expensive","behavior"], answer:3 },
+          { q:"costs a lot of money", options:["expensive","popular","annual","terrible"], answer:0 },
+          { q:"hurting or scaring other people", options:["kindness","bullying","friendship","surprise"], answer:1 },
+          { q:"to say \"I'm sorry\" when you do something wrong", options:["announce","notice","apologize","receive"], answer:2 }
+        ]}
+      ]
+    }
+  ]
+};
+const EXPLAIN = {
+  "2-1": {
+    intro: "نساعد مجتمعنا بأعمال بسيطة: ننظف الشوارع، نزرع الأشجار، نطعم الحيوانات، ونساعد الجيران.",
+    notes: [
+      { t: "الأفعال الست الأساسية", x: "كل فعل عمل نساعد به مجتمعنا:", ex: ["Adam cleans trash from the streets.", "He plants trees in the park.", "He feeds dogs and cats.", "Amira collects clothes for people who need them.", "We help our neighbors.", "I volunteer in my community."] },
+      { t: "الماضي بإضافة ed", x: "أغلب الأفعال نضيف لها ed في الماضي. وبعض الأفعال شاذة لها شكل خاص.", ex: ["clean → cleaned", "help → helped", "feed → fed", "give → gave", "feel → felt"] }
+    ],
+    reading: { title: "Helping the Community", paras: [
+      "Adam cleans trash from the streets and plants trees in the community park. He also feeds dogs and cats.",
+      "Adam's sister helps their neighbors. Amira collects clothes and gives them to people who need them. They feel happy when they help!"
+    ]}
+  },
+  "2-2": {
+    intro: "علي ومنى يتكلمان عن مشكلات في مجتمعهما وحلولها: زحمة المرور والقمامة.",
+    notes: [
+      { t: "المشكلة والحل", x: "", ex: ["Problem: traffic near schools in the morning.", "Solution: use the school bus instead of cars.", "Problem: trash on the ground everywhere.", "Solution: put new bins everywhere."] },
+      { t: "أفعال شاذة في الماضي", x: "هذه الأفعال لا نضيف لها ed:", ex: ["have → had", "take → took", "know → knew", "put → put", "throw → threw"] }
+    ],
+    reading: { title: "Community Problems and Solutions", paras: [
+      "Ali and Mona are talking about problems in their community.",
+      "The first problem is traffic, especially near schools in the morning. Ali suggests using the school bus instead of cars, so there are fewer cars on the road.",
+      "The second problem was dirty streets. People threw trash on the ground. Ali and his neighbors solved it by putting new bins everywhere. The streets don't look dirty anymore!"
+    ]}
+  },
+  "2-3": {
+    intro: "مصر فيها مناطق مختلفة مثل الدلتا وصعيد مصر، ولكل منطقة تقاليد وملابس وحرف خاصة. وفي هذا الدرس قواعد مهمة.",
+    notes: [
+      { t: "النفي في المضارع البسيط", x: "don't مع I, you, we, they — و doesn't مع he, she, it. وبعدهما الفعل بدون s.", ex: ["Cars don't move quickly in the morning.", "She doesn't need to use cars every day.", "He doesn't speak French."] },
+      { t: "السؤال في المضارع البسيط", x: "Do مع I, you, we, they — و Does مع he, she, it.", ex: ["Do you know how to solve this problem?", "Does Mona go to school by bus?"] },
+      { t: "البادئات dis / il / ir", x: "نضيفها في أول الكلمة فتعطي المعنى العكسي. il قبل الكلمات التي تبدأ بـ l، و ir قبل التي تبدأ بـ r.", ex: ["like → dislike", "honest → dishonest", "legal → illegal", "logical → illogical", "regular → irregular", "responsible → irresponsible"] },
+      { t: "النطق: f و v", x: "f بدون صوت (هواء فقط)، و v بصوت. نضع الأسنان العليا على الشفة السفلى في الحالتين.", ex: ["factory – flag – frog – forest", "van – violin – vest – view"] }
+    ],
+    reading: { title: "Egypt: My Culture", paras: [
+      "The Delta and Upper Egypt are two special regions. In the Delta in the north, farmers grow rice and cotton.",
+      "In Upper Egypt in the south, people grow sugarcane. They make pottery and weave carpets.",
+      "People wear colorful traditional outfits like galabeyas and turbans at special events. Egyptians are proud of their culture!"
+    ]}
+  },
+  "2-4": {
+    intro: "نكتب مذكرة (diary) عن يوم مميز، ونصمم ملصقًا (poster) لحماية البيئة.",
+    notes: [
+      { t: "خطوات كتابة المذكرة", x: "١- التاريخ ٢- التحية ٣- التفاصيل (مع من تكلمت، ماذا سمعت، كيف شعرت) ٤- عبارة ختامية.", ex: ["Monday, October 5th", "Dear Diary,", "Today I talked with my grandpa about the history of our neighborhood...", "See you tomorrow!"] },
+      { t: "الملصق (Poster)", x: "عبارة قصيرة واضحة وصورة ملونة.", ex: ["Walk or cycle to school to stop air pollution!"] }
+    ]
+  },
+  "3-1": {
+    intro: "نادية أبوها يعمل مرشدًا في حديقة الغابة. هيا نتعرف على الحيوانات وماذا تفعل!",
+    notes: [
+      { t: "كل حيوان وما يميزه", x: "", ex: ["The elephant uses its trunk to spray water.", "The giraffe has a spotted coat. It eats leaves from tall trees.", "The zebra has a striped coat. It runs in groups.", "The bear has thick fur and sharp claws. It catches fish.", "Lions hunt at night and sleep during the day.", "Monkeys climb trees."] },
+      { t: "أفعال شاذة في الماضي", x: "", ex: ["see → saw", "drink → drank", "run → ran", "sleep → slept", "eat → ate", "catch → caught"] }
+    ],
+    reading: { title: "Let's Meet the Animals!", paras: [
+      "Nadia's dad works as a forest guide in a forest park. Visitors see elephants drinking water and monkeys climbing trees.",
+      "Lions often hunt at night and sleep during the day. The giraffe has a spotted coat. It eats leaves from tall trees.",
+      "The bear has thick fur and sharp claws. It catches fish. The zebra has a striped coat. It runs in groups."
+    ]}
+  },
+  "3-2": {
+    intro: "الحيوانات تحتاج مساعدتنا لتبقى صحية وآمنة: في حدائق الحيوان، وفي البرية، وفي البيت.",
+    notes: [
+      { t: "حيوانات الحديقة", x: "الحيوانات الكبيرة تحتاج مساحات أكبر.", ex: ["Elephants need bigger spaces than monkeys.", "Giraffes need taller trees to reach their food."] },
+      { t: "الحيوانات البرية", x: "بيوتها تصغر بسبب المدن الجديدة، وضباط الغابات يحمونها.", ex: ["Their homes are getting smaller because of new cities."] },
+      { t: "الحيوانات الأليفة", x: "الطبيب البيطري يفحص صحتها.", ex: ["Vets check the health of pets.", "Birds need cleaner cages."] }
+    ]
+  },
+  "3-3": {
+    intro: "قصة الأسد العجوز والثعلب الحكيم: أسد ضعيف فكّر بخدعة، لكن الثعلب كان أذكى!",
+    notes: [
+      { t: "مغزى القصة", x: "الحكيم يتعلم من أخطاء الآخرين.", ex: ["A wise person learns from the mistakes of others."] },
+      { t: "صفة المقارنة: er + than", x: "نضيف er للصفة القصيرة ثم than. الصفة المنتهية بـ e نضيف r فقط. حرف ساكن + y نحوّلها إلى ier. متحرك + ساكن نضاعف الحرف الأخير.", ex: ["tall → taller: A giraffe is taller than a zebra.", "safe → safer", "healthy → healthier", "big → bigger: Bears are bigger than dogs."] },
+      { t: "النطق: fr / dr / pl", x: "", ex: ["frog – fruit – frown", "draw – drum – drink", "plane – plate – plant"] }
+    ],
+    reading: { title: "The Old Lion and The Fox", paras: [
+      "There was an old lion. He was very weak and couldn't hunt anymore, so he thought of a clever trick.",
+      "The lion went into his cave and pretended to be very sick. He called the animals to visit him.",
+      "Many animals went into the cave, one by one, but nobody came out!",
+      "A wise fox came near. He saw many footprints going into the cave, but none coming out.",
+      "The wise fox did not go in. He laughed at the lion's trick and ran away."
+    ]}
+  },
+  "3-4": {
+    intro: "حيوانات كثيرة في خطر الانقراض، مثل النمر العربي وأطوم البحر الأحمر. نكتب تقريرًا بحثيًا ونصنع كولاجًا.",
+    notes: [
+      { t: "لماذا هي في خطر؟", x: "", ex: ["People build houses in their habitats.", "Pollution and fishing nets hurt sea animals."] },
+      { t: "خطوات كتابة التقرير", x: "عنوان واضح ← مقدمة ← حقائق ومعلومات ← أمثلة ← حلول ← خاتمة.", ex: ["a clear title", "an introduction", "facts", "examples", "solutions", "a conclusion"] }
+    ],
+    reading: { title: "Endangered Animals", paras: [
+      "Many animals around the world are in danger of disappearing forever.",
+      "The Arabian Leopard is one of the most endangered animals in Egypt. It is in danger because people build houses in its habitats.",
+      "The Red Sea Dugong is a gentle sea animal. It eats sea grass. It is in danger because of pollution and fishing nets."
+    ]}
+  }
+};
+/* ============================================================
+   COURSE + EXTRAS
+   ============================================================ */
+unit2.title = "الوحدة الثانية: My Community";
+unit2.lessons.forEach(l => { l.explain = EXPLAIN["2-" + l.id]; });
+unit3.lessons.forEach(l => { l.explain = EXPLAIN["3-" + l.id]; });
+unit6.lessons[1].drawWords = [
+  {en:"a hundred dresses",ar:"ارسم فساتين واندا",pic:"👗"},
+  {en:"the playground",ar:"ارسم ساحة اللعب",pic:"🛝"},
+  {en:"a gold medal",ar:"ارسم الميدالية",pic:"🏅"},
+  {en:"an apology letter",ar:"ارسم رسالة الاعتذار",pic:"💌"}
+];
+const courses = [
+  { id: "en4", title: "اللغة الإنجليزية — الصف الرابع الابتدائي", units: [unit1, unit2, unit3, unit4, unit5, unit6] }
+];
+const UNIT_COLORS = {1:["#FF6B6B","#FFE3E3"],2:["#13B5A6","#D3F7F2"],3:["#F59E0B","#FFF0CF"],4:["#E36414","#FFE6D3"],5:["#3F7CF4","#DDE8FF"],6:["#E64A9C","#FFE0F0"]};
+
+const PICS = {
+  see:"👀",hear:"👂",smell:"👃",taste:"👅",touch:"✋",students:"🧑‍🎓",children:"🧒",garden:"🌷","school garden":"🏡",senses:"🖐️",sight:"👁️",hearing:"🎧",
+  birds:"🐦",flowers:"🌸",butterflies:"🦋",smoke:"💨",fire:"🔥",tongue:"👅",world:"🌍",question:"❓",beautiful:"🌺",amazing:"🤩",colorful:"🌈",safe:"🛡️",
+  great:"🌟",excellent:"🏆",face:"🙂",teeth:"🦷",body:"🧍",breakfast:"🍳",dinner:"🍽️","orange juice":"🧃","brown bread":"🍞",vegetables:"🥦",fruits:"🍎",
+  sweets:"🍬",vitamins:"💊",energy:"⚡",sleep:"😴",sports:"⚽",habits:"🪥",classes:"📚","break time":"🔔",mind:"🧠",healthy:"💪",strong:"🏋️",fresh:"🥬",
+  simple:"🙂",important:"❗",sharp:"🔪",market:"🏪",money:"💵",restaurant:"🍲",window:"🪟",soup:"🍜",coins:"🪙",pocket:"👖",delicious:"😋",yummy:"🤤",
+  wonderful:"✨",clever:"💡",enough:"👌",better:"👍",hungry:"🍽️",greedy:"🤑",routine:"🗓️",hour:"⏰",life:"🌱",snack:"🍪",lunch:"🥪",friends:"👫",
+  presentation:"📊",clearly:"🗣️",headings:"🔠",daily:"📅",same:"🟰",
+  clean:"🧹",plant:"🌱",collect:"🧺",help:"🤝",feed:"🥣",volunteer:"🙋",community:"🏘️",trash:"🗑️",streets:"🛣️",trees:"🌳",dogs:"🐕",cats:"🐈",both:"✌️",
+  neighbors:"🏠",clothes:"👕",people:"👨‍👩‍👧",food:"🍲","community park":"🏞️",happy:"😊",nice:"😍",problems:"⚠️",solutions:"💡",traffic:"🚦",
+  "school bus":"🚌",cars:"🚗",road:"🛣️",instead:"🔄",bins:"🗑️",ground:"🟫",everywhere:"🗺️",especially:"⭐",quickly:"⚡",anymore:"🚫",schools:"🏫",
+  fewer:"➖",dirty:"🦠",new:"🆕",regions:"🗺️",north:"⬆️",south:"⬇️",farmers:"👨‍🌾",rice:"🍚",cotton:"☁️",factories:"🏭",crafts:"🧶",sugarcane:"🎋",
+  harvest:"🌾",pottery:"🏺",carpets:"🧶","Upper Egypt":"🏜️","the Delta":"🌾",traditions:"🎎",culture:"🎭",decorations:"🎀",songs:"🎵",stories:"📖",
+  designs:"✏️",galabeyas:"👘",pants:"👖",shirts:"👕",dresses:"👗",outfits:"🧥",events:"🎉",turbans:"👳",differences:"↔️","Spring Festival":"🌼",
+  special:"💎",traditional:"🏺",bright:"☀️",modern:"🏙️",stylish:"🕶️",diary:"📔",history:"📜",neighborhood:"🏘️",houses:"🏠",safely:"🦺",stalls:"⛺",
+  buildings:"🏢",photos:"📷",plastic:"🧴",supermarket:"🛒","train station":"🚉","air pollution":"🏭",old:"👴",wooden:"🪵",rich:"💰",different:"🔀",tall:"🦒",
+  lion:"🦁",monkey:"🐒",elephant:"🐘",giraffe:"🦒",zebra:"🦓",bear:"🐻",animals:"🐾",visitors:"🧑‍🤝‍🧑",water:"💧",sometimes:"🔁",leaves:"🍃",too:"➕",
+  sure:"✅",groups:"👥",fur:"🧸",claws:"🐾",trunk:"🐘",tail:"🐒",coat:"🧥","forest park":"🌲","forest guide":"🧭","TV program":"📺",interesting:"🤔",
+  striped:"🦓",spotted:"🐆",thick:"📏",attention:"👀",homes:"🏡",owners:"🙋",zoos:"🦁",vets:"🩺",pets:"🐶",places:"📍",spaces:"↔️",cities:"🏙️",
+  exercise:"🤸",cages:"🔒",acts:"🤲",ways:"🛤️",kindness:"💗",health:"❤️",rabbits:"🐇","forest officers":"👮",wild:"🐺",healthier:"🥗",trick:"🎩",
+  entrance:"🚪",mistakes:"❌",weak:"🥀",wise:"🦉",sick:"🤒",dear:"💌",reason:"❔",species:"🧬",facts:"📌",pollution:"🏭",areas:"🗺️","sea animals":"🐬",
+  "sea grass":"🌿","fishing nets":"🎣","the Middle East":"🌍","the Red Sea Dugong":"🐋","the Arabian Leopard":"🐆",endangered:"⚠️",gentle:"🕊️",less:"➖",
+  Pyramids:"🔺","Nile River":"🌊","Cairo Tower":"🗼","Egyptian Museum":"🏛️","Siwa Oasis":"🌴","Khan Al-Khalili":"🏮","tour guide":"🧭",tourists:"🧳",
+  pictures:"📸",camel:"🐪",treasures:"💎",gifts:"🎁",near:"📍",first:"🥇",hospital:"🏥",school:"🏫",library:"📚","shopping mall":"🛍️",museum:"🏛️",
+  "post office":"📮",city:"🌆",nurses:"👩‍⚕️",teachers:"👩‍🏫",restaurants:"🍽️",stores:"🏬",letters:"✉️",packages:"📦",things:"🧸",mountain:"⛰️",
+  "Salt Lake":"🏞️",dates:"🌴","olive oil":"🫒",jacket:"🧥","palm trees":"🌴",rocks:"🪨",sunset:"🌅",monastery:"⛪",nature:"🍃",adventure:"🧗",fun:"🎉",
+  price:"🏷️",local:"🏘️",warm:"🧣",popular:"🌟",natural:"🌿",sweet:"🍯",early:"🌄",doctor:"🧑‍⚕️",nurse:"👩‍⚕️",teacher:"🧑‍🏫",engineer:"👷",
+  firefighter:"🧑‍🚒","police officer":"👮",jobs:"💼",costumes:"🎭",helmet:"⛑️",vest:"🦺",uniform:"🥼",cap:"🧢",patients:"🛌","sick people":"🤒",fires:"🔥",
+  white:"⚪",blue:"🔵",yellow:"🟡",helpful:"🤝",mentor:"🧑‍🏫",marks:"💯",puppets:"🧸",shows:"🎪",voice:"🎙️",laughs:"😂",characters:"🎭",smiles:"😁",
+  "wild animals":"🐯",cartoon:"📺","voice-over actor":"🎙️",photographer:"📷",faraway:"🔭",young:"🧒",shy:"🙈",brave:"🦸",high:"⬆️",low:"⬇️",slow:"🐢",
+  loud:"📢",large:"🐘",carpenter:"🪚",gift:"🎁",furniture:"🪑",village:"🏡",king:"👑",wood:"🪵",nail:"🔩",tables:"🪑",windows:"🪟",keys:"🔑",board:"🪵",
+  request:"🙏",shock:"😲",regret:"😞",lifetime:"⏳",nothing:"🚫",quiet:"🤫",tired:"🥱",careful:"🧐",crooked:"〰️",busy:"🏃",final:"🏁",usual:"🔁",poor:"👎",
+  hard:"💪",far:"🔭",heroes:"🦸","fire station":"🚒","fire truck":"🚒",equipment:"🧰",alarms:"🚨",danger:"⚠️",tools:"🛠️","water hoses":"🧯",ladders:"🪜",
+  "oxygen tanks":"🫁",stripes:"〰️","paper folding":"📄","Japanese art":"🎎",squares:"🟥",scissors:"✂️",markers:"🖍️",glue:"🧴",ruler:"📏",protective:"🛡️",
+  right:"✅",colored:"🎨",dress:"👗",closet:"🚪",playground:"🛝",competition:"🏆",drawings:"🖼️",medal:"🏅",sign:"✍️",letter:"✉️",announce:"📣",winner:"🥇",
+  despite:"🤷",hundred:"💯",friendship:"🤝",surprise:"🎉",dreams:"💭",experience:"🧭",bullying:"😢",unkindness:"💔",annual:"📆",terrible:"😖",faded:"🌫️",
+  sorry:"🙏",several:"🔢",afraid:"😨"
+};
+function picOf(w){ if (w.pic) return w.pic; return PICS[w.en] || PICS[w.en.toLowerCase()] || null; }
+function picHTML(w){
+  const p = picOf(w);
+  if (!p) return `<span class="badge">${esc(w.en.slice(0,2))}</span>`;
+  if (/^[\d,MB.]+$/.test(p)) return `<span class="badge">${esc(p)}</span>`;
+  return esc(p);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ============================================================
+   DRAWINGS (SVG)
+   ============================================================ */
+const OWL = `<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<ellipse cx="60" cy="124" rx="34" ry="5" fill="rgba(0,0,0,.25)"/>
+<path d="M22 70c0-30 17-48 38-48s38 18 38 48-14 52-38 52-38-22-38-52z" fill="#7C4DFF"/>
+<path d="M36 82c0-16 10-26 24-26s24 10 24 26-9 32-24 32-24-16-24-32z" fill="#D9CCFF"/>
+<path d="M44 92q4 4 8 0M56 100q4 4 8 0M68 92q4 4 8 0" stroke="#9B82F5" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/>
+<circle cx="46" cy="55" r="7" fill="#2A1F55"/><circle cx="74" cy="55" r="7" fill="#2A1F55"/>
+<circle cx="48" cy="52" r="2.4" fill="#fff"/><circle cx="76" cy="52" r="2.4" fill="#fff"/>
+<path d="M54 66l6 8 6-8z" fill="#FFB020"/>
+<path d="M22 72q-10 18 4 34" stroke="#5E35D9" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M98 72q10 18-4 34" stroke="#5E35D9" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M30 30l30-14 30 14-30 12z" fill="#2A1F55"/><rect x="48" y="30" width="24" height="9" fill="#2A1F55"/>
+<path d="M88 30v16" stroke="#FFC94D" stroke-width="2.5"/><circle cx="88" cy="48" r="4" fill="#FFC94D"/>
+</svg>`;
+
+function scene(id){
+  const s = {
+1:`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A8A"/><stop offset="1" stop-color="#FFD9A0"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#g1)"/><circle cx="270" cy="40" r="22" fill="#FFF3B0" opacity=".9"/>
+<path d="M0 150q80-30 160 0t160 0v30H0z" fill="#7BD389"/><path d="M0 162q80-22 160 0t160 0v18H0z" fill="#5BBF73"/>
+<circle cx="120" cy="96" r="12" fill="#F4B183"/><circle cx="200" cy="96" r="12" fill="#F4B183"/>
+<circle cx="160" cy="92" r="44" fill="#FFCF9E"/><path d="M118 80q42-50 84 0q-10-34-42-36q-32 2-42 36z" fill="#5B3A29"/>
+<circle cx="145" cy="90" r="7" fill="#fff"/><circle cx="175" cy="90" r="7" fill="#fff"/><circle cx="146" cy="91" r="3.6" fill="#2A1F55"/><circle cx="176" cy="91" r="3.6" fill="#2A1F55"/>
+<path d="M160 96q-5 10 2 12" stroke="#D98A5F" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M146 114q14 12 28 0" stroke="#C2453F" stroke-width="4" fill="#fff" stroke-linecap="round"/><circle cx="136" cy="106" r="5" fill="#FF9AA2" opacity=".7"/><circle cx="184" cy="106" r="5" fill="#FF9AA2" opacity=".7"/>
+<g fill="#7C4DFF"><circle cx="58" cy="56" r="5"/><rect x="62" y="30" width="3" height="27"/><path d="M62 30q12 4 14 14q-6-6-14-6z"/></g>
+<g transform="translate(250 104)"><circle r="7" fill="#FFD23F"/><circle cx="0" cy="-12" r="8" fill="#FF6FB5"/><circle cx="12" cy="-2" r="8" fill="#FF6FB5"/><circle cx="-12" cy="-2" r="8" fill="#FF6FB5"/><circle cx="7" cy="11" r="8" fill="#FF6FB5"/><circle cx="-7" cy="11" r="8" fill="#FF6FB5"/><circle r="6" fill="#FFD23F"/><rect x="-1.5" y="16" width="3" height="30" fill="#3E8E4E"/></g>
+<g transform="translate(70 120)"><path d="M0 0q-14-14-18 0q4 12 18 0q14-14 18 0q-4 12-18 0" fill="#4FC3F7"/><path d="M0 -6v12" stroke="#2A1F55" stroke-width="2"/></g>`,
+2:`<defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EE7D0"/><stop offset="1" stop-color="#E0FFF8"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#g2)"/><circle cx="56" cy="40" r="20" fill="#FFD23F"/>
+<path d="M0 146h320v34H0z" fill="#7BD389"/><rect y="150" width="320" height="16" fill="#6C7A89"/><path d="M10 158h22M50 158h22M90 158h22M130 158h22M170 158h22M210 158h22M250 158h22M290 158h22" stroke="#fff" stroke-width="2.5"/>
+<g><rect x="30" y="98" width="56" height="50" fill="#FF8A65"/><path d="M24 100l34-28 34 28z" fill="#C2453F"/><rect x="50" y="122" width="14" height="26" fill="#6D4C41"/><rect x="36" y="106" width="12" height="12" fill="#FFF3B0"/><rect x="68" y="106" width="12" height="12" fill="#FFF3B0"/></g>
+<g><rect x="104" y="82" width="70" height="66" fill="#FFD166"/><path d="M98 84l43-34 43 34z" fill="#3F7CF4"/><rect x="132" y="120" width="16" height="28" fill="#6D4C41"/><rect x="112" y="94" width="14" height="14" fill="#fff"/><rect x="152" y="94" width="14" height="14" fill="#fff"/></g>
+<g><rect x="196" y="100" width="54" height="48" fill="#9C6ADE"/><path d="M190 102l33-26 33 26z" fill="#5E35D9"/><rect x="216" y="122" width="13" height="26" fill="#6D4C41"/></g>
+<g><rect x="279" y="110" width="7" height="38" fill="#8D6E63"/><circle cx="282" cy="96" r="22" fill="#2FA84F"/><circle cx="270" cy="106" r="14" fill="#38B85A"/></g>
+<g fill="#fff" opacity=".9"><ellipse cx="200" cy="34" rx="26" ry="9"/><ellipse cx="216" cy="28" rx="16" ry="10"/></g>`,
+3:`<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A45"/><stop offset=".6" stop-color="#FFC15E"/><stop offset="1" stop-color="#FFE29A"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#g3)"/><circle cx="160" cy="118" r="54" fill="#FFF1B8" opacity=".85"/>
+<path d="M0 140q60-14 120-4t200-6v50H0z" fill="#C98B2E"/><path d="M0 156q90-12 170 0t150-4v28H0z" fill="#A86E1F"/>
+<g fill="#3A2412"><rect x="250" y="80" width="6" height="64"/><ellipse cx="253" cy="78" rx="46" ry="10"/><path d="M253 100l-20-16M253 96l22-14"/></g>
+<path d="M253 100l-20-16M253 96l22-14" stroke="#3A2412" stroke-width="4"/>
+<g fill="#3A2412"><rect x="58" y="108" width="42" height="20" rx="8"/><rect x="62" y="126" width="5" height="22"/><rect x="72" y="126" width="5" height="22"/><rect x="84" y="126" width="5" height="22"/><rect x="94" y="126" width="5" height="22"/><path d="M90 112l14-58h8l-8 60z"/><ellipse cx="112" cy="54" rx="10" ry="6"/><path d="M108 48l2-8M114 48l2-8" stroke="#3A2412" stroke-width="2.5"/></g>
+<g transform="translate(176 126)"><circle r="16" fill="#E8890C"/><circle r="10" fill="#FFC15E"/><circle cx="-4" cy="-2" r="1.6" fill="#3A2412"/><circle cx="4" cy="-2" r="1.6" fill="#3A2412"/><path d="M-3 4q3 3 6 0" stroke="#3A2412" stroke-width="1.5" fill="none"/></g>
+<g fill="#3A2412" opacity=".8"><path d="M30 40q6-5 12 0q6-5 12 0"/><path d="M70 28q5-4 10 0q5-4 10 0"/></g>`,
+4:`<defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1C71"/><stop offset=".55" stop-color="#D76D77"/><stop offset="1" stop-color="#FFAF7B"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#g4)"/><circle cx="230" cy="96" r="26" fill="#FFE08A"/>
+<g fill="#fff"><circle cx="40" cy="20" r="1.4"/><circle cx="90" cy="34" r="1"/><circle cx="150" cy="16" r="1.3"/><circle cx="280" cy="26" r="1.2"/></g>
+<path d="M0 128h320v52H0z" fill="#E9B872"/>
+<path d="M40 128l52-62 52 62z" fill="#F2C27B"/><path d="M92 66l52 62H92z" fill="#C98B4B"/>
+<path d="M130 128l40-48 40 48z" fill="#F2C27B"/><path d="M170 80l40 48h-40z" fill="#C98B4B"/>
+<path d="M206 128l26-30 26 30z" fill="#F2C27B"/><path d="M232 98l26 30h-26z" fill="#C98B4B"/>
+<path d="M0 154q40-10 80 0t80 0 80 0 80 0v26H0z" fill="#2E9BDA"/><path d="M0 162q40-8 80 0t80 0 80 0 80 0" stroke="#9EE1FF" stroke-width="2" fill="none"/>
+<g><path d="M290 150q-4-40 2-70" stroke="#6D4C41" stroke-width="5" fill="none"/><path d="M292 80q-26-6-36 10q18-8 36-8q-10-16-30-14q18 2 30 12q8-20 28-16q-18 6-26 16q22-4 32 10q-16-10-34-10" fill="#2FA84F"/></g>`,
+5:`<defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F7CF4"/><stop offset="1" stop-color="#B8DAFF"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#g5)"/>
+<g fill="#2E5BB8" opacity=".55"><rect x="10" y="60" width="40" height="120"/><rect x="56" y="40" width="34" height="140"/><rect x="240" y="50" width="36" height="130"/><rect x="282" y="74" width="34" height="106"/></g>
+<g fill="#CFE3FF" opacity=".7"><rect x="18" y="70" width="8" height="8"/><rect x="34" y="70" width="8" height="8"/><rect x="64" y="52" width="8" height="8"/><rect x="76" y="52" width="8" height="8"/><rect x="250" y="62" width="8" height="8"/><rect x="264" y="62" width="8" height="8"/></g>
+<path d="M120 30v110M120 30h90M200 30v30" stroke="#FFB020" stroke-width="5" fill="none"/><rect x="190" y="60" width="20" height="14" fill="#FFB020"/>
+<path d="M0 150h320v30H0z" fill="#5A6B80"/>
+<g transform="translate(160 128)"><path d="M-46 0a46 40 0 0 1 92 0z" fill="#FFD23F"/><path d="M-6 -40h12v40h-12z" fill="#F4B400"/><rect x="-58" y="-2" width="116" height="10" rx="5" fill="#F4B400"/></g>
+<g transform="translate(66 150)"><rect x="-26" y="-22" width="52" height="22" rx="4" fill="#E53935"/><rect x="-26" y="-34" width="24" height="14" rx="3" fill="#E53935"/><circle cx="-14" cy="2" r="6" fill="#2A1F55"/><circle cx="14" cy="2" r="6" fill="#2A1F55"/><rect x="-22" y="-30" width="14" height="7" fill="#BDE6FF"/></g>
+<g transform="translate(258 140)"><circle r="14" fill="#fff"/><path d="M-6 0h12M0 -6v12" stroke="#E53935" stroke-width="4"/></g>`,
+6:`<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C850C0"/><stop offset="1" stop-color="#FFCC70"/></linearGradient>
+<path id="dr" d="M-8 -26h16l-2 8 14 34h-40l14-34z"/></defs>
+<rect width="320" height="180" fill="url(#g6)"/><rect x="14" y="14" width="292" height="122" rx="10" fill="#FFF6E6" opacity=".9"/>
+<g stroke="#C9A36B" stroke-width="2" fill="none"><path d="M40 36q120-12 240 0"/></g>
+<use href="#dr" x="54" y="82" fill="#FF5E7E"/><use href="#dr" x="100" y="78" fill="#3F7CF4"/><use href="#dr" x="146" y="82" fill="#22B573"/><use href="#dr" x="192" y="78" fill="#FFB020"/><use href="#dr" x="238" y="82" fill="#9C6ADE"/>
+<use href="#dr" x="76" y="124" fill="#13B5A6" transform="scale(1)"/><use href="#dr" x="168" y="124" fill="#E64A9C"/><use href="#dr" x="262" y="124" fill="#3F7CF4"/>
+<g fill="#fff"><path d="M30 156l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M290 150l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>
+<g transform="translate(160 160)"><circle r="12" fill="#FFC94D"/><path d="M-6 -20l6 10 6-10" stroke="#E53935" stroke-width="4" fill="none"/><text y="5" text-anchor="middle" font-size="12" font-family="Fredoka" fill="#8A5A00">1</text></g>`
+  }[id] || "";
+  return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">${s}</svg>`;
+}
+
+/* ============================================================
+   STORAGE, SOUND, SPEECH, FX
+   ============================================================ */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let stars = store.get("portal_stars", 0);
+let soundOn = store.get("portal_sound", true);
+let slowOn = store.get("portal_slow", false);
+const starEl = document.getElementById("star-count");
+starEl.textContent = stars;
+
+let actx = null;
+function tone(freqs, dur, type){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * dur * 0.8;
+      o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    });
+  } catch(e){}
+}
+const sfx = { good: () => tone([660, 880, 1175], 0.14), bad: () => tone([220, 180], 0.16, "triangle"), win: () => tone([523, 659, 784, 1047], 0.16) };
+
+function addStar(fromEl){
+  stars++; store.set("portal_stars", stars); starEl.textContent = stars;
+  sfx.good();
+  if (!fromEl) return;
+  const r = fromEl.getBoundingClientRect(), t = starEl.getBoundingClientRect();
+  const s = document.createElement("div"); s.className = "fx"; s.textContent = "⭐";
+  s.style.left = (r.left + r.width/2 - 14) + "px"; s.style.top = (r.top + r.height/2 - 14) + "px";
+  s.style.setProperty("--dx", (t.left - r.left - r.width/2) + "px"); s.style.setProperty("--dy", (t.top - r.top - r.height/2) + "px");
+  document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+}
+function confetti(){
+  sfx.win();
+  const cols = ["#FFC94D","#FF5EA0","#7C4DFF","#22B573","#3F7CF4","#FF8A3D"];
+  for (let i = 0; i < 40; i++){
+    const c = document.createElement("div"); c.className = "conf";
+    c.style.left = Math.random()*100 + "vw"; c.style.background = cols[i % cols.length];
+    c.style.animationDuration = (1.4 + Math.random()*1.4) + "s"; c.style.animationDelay = (Math.random()*0.4) + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+  }
+}
+let toastT;
+function toast(msg){
+  let t = document.querySelector(".toast"); if (!t){ t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200);
+}
+
+const synth = window.speechSynthesis;
+let voice = null;
+function pickVoice(){
+  if (!synth) return;
+  const vs = synth.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+  const pref = ["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Karen","Daniel","Google UK English Female"];
+  voice = pref.map(n => vs.find(v => v.name.indexOf(n) === 0)).find(Boolean) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+}
+if (synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+function cleanForSpeech(t){
+  return String(t).replace(/[؀-ۿݐ-ݿ]+/g, " ").replace(/_{2,}/g, " … ").replace(/\(\s*[…\s,]*\)/g, " ").replace(/\s+/g, " ").trim();
+}
+let speakingBtn = null;
+function speak(text, opts){
+  opts = opts || {};
+  const t = cleanForSpeech(text);
+  if (!t) { opts.onend && opts.onend(); return; }
+  if (!synth){ toast("النطق غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari."); return; }
+  synth.cancel();
+  if (speakingBtn){ speakingBtn.classList.remove("on"); speakingBtn = null; }
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "en-US"; if (voice) u.voice = voice;
+  u.rate = slowOn ? 0.55 : 0.85; u.pitch = 1.05;
+  if (opts.btn){ speakingBtn = opts.btn; opts.btn.classList.add("on"); }
+  u.onend = u.onerror = () => { if (opts.btn) opts.btn.classList.remove("on"); if (speakingBtn === opts.btn) speakingBtn = null; opts.onend && opts.onend(); };
+  synth.speak(u);
+}
+const SPK = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+function sayBtn(text, label){
+  const b = document.createElement("button"); b.className = "say"; b.type = "button"; b.innerHTML = SPK;
+  b.setAttribute("aria-label", label || "استمع"); b.title = "استمع";
+  b.addEventListener("click", e => { e.stopPropagation(); speak(typeof text === "function" ? text() : text, { btn: b }); });
+  return b;
+}
+
+/* top bar */
+document.getElementById("brand").insertAdjacentHTML("afterbegin", OWL);
+document.getElementById("owl-hero").innerHTML = OWL.replace("<svg ", '<svg class="owl-hero" ');
+const slowBtn = document.getElementById("slow-btn"), soundBtn = document.getElementById("sound-btn");
+slowBtn.setAttribute("aria-pressed", slowOn); soundBtn.setAttribute("aria-pressed", soundOn); soundBtn.textContent = soundOn ? "🔔" : "🔕";
+slowBtn.addEventListener("click", () => { slowOn = !slowOn; store.set("portal_slow", slowOn); slowBtn.setAttribute("aria-pressed", slowOn); toast(slowOn ? "النطق صار بطيئًا 🐢" : "النطق بالسرعة العادية"); });
+soundBtn.addEventListener("click", () => { soundOn = !soundOn; store.set("portal_sound", soundOn); soundBtn.setAttribute("aria-pressed", soundOn); soundBtn.textContent = soundOn ? "🔔" : "🔕"; });
+
+/* star field */
+(function(){
+  const sky = document.getElementById("sky");
+  let h = "";
+  for (let i = 0; i < 70; i++){
+    const s = (Math.random()*2 + 1).toFixed(1);
+    h += `<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;width:${s}px;height:${s}px;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*3).toFixed(2)}s"></i>`;
+  }
+  sky.innerHTML = h;
+})();
+
+/* ============================================================
+   VIEW SWITCHING
+   ============================================================ */
+let studentName = "";
+let currentCourse = null;
+let currentUnit = null;
+const views = {
+  login: document.getElementById("view-login"),
+  courses: document.getElementById("view-courses"),
+  units: document.getElementById("view-units"),
+  unit: document.getElementById("view-unit"),
+  lesson: document.getElementById("view-lesson")
+};
+function showView(name){
+  if (synth) synth.cancel();
+  Object.values(views).forEach(v => v.classList.remove("active")); views[name].classList.add("active");
+  window.scrollTo({ top: 0 });
+}
+function setUnitColor(u){
+  const c = UNIT_COLORS[u.id] || UNIT_COLORS[1];
+  document.documentElement.style.setProperty("--u", c[0]); document.documentElement.style.setProperty("--u2", c[1]);
+}
+
+const nameInput = document.getElementById("student-name-input");
+nameInput.value = store.get("portal_name", "");
+document.getElementById("login-btn").addEventListener("click", () => {
+  const val = nameInput.value.trim();
+  const errorEl = document.getElementById("login-error");
+  if (!val){ errorEl.textContent = "اكتب اسمك أولاً"; return; }
+  errorEl.textContent = "";
+  studentName = val; store.set("portal_name", val);
+  renderCoursesList();
+  showView("courses");
+  speak("Hello " + val.replace(/[؀-ۿ]/g, "") + "! Let's learn English!");
+});
+nameInput.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("login-btn").click(); });
+
+function renderCoursesList(){
+  document.getElementById("greeting").textContent = "أهلًا " + studentName + " 👋 جاهز للمغامرة؟";
+  const listEl = document.getElementById("courses-list");
+  listEl.innerHTML = "";
+  courses.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "course";
+    const nLessons = c.units.reduce((a, u) => a + u.lessons.length, 0);
+    btn.innerHTML = `<span class="big">ABC</span><span><h2>${esc(c.title)}</h2><p>${c.units.length} وحدات · ${nLessons} درسًا · الترم الأول</p></span>`;
+    btn.addEventListener("click", () => openCourse(c));
+    listEl.appendChild(btn);
+  });
+}
+function openCourse(c){
+  currentCourse = c;
+  document.getElementById("course-title").textContent = c.title;
+  renderUnitsList(c.units);
+  showView("units");
+}
+function splitTitle(t){ const i = t.indexOf(":"); return i < 0 ? [t, ""] : [t.slice(0, i), t.slice(i + 1).trim()]; }
+function renderUnitsList(unitList){
+  const listEl = document.getElementById("units-list");
+  listEl.innerHTML = "";
+  unitList.forEach(u => {
+    const btn = document.createElement("button");
+    btn.className = "poster";
+    btn.style.setProperty("--c", (UNIT_COLORS[u.id] || UNIT_COLORS[1])[0]);
+    const [ar, en] = splitTitle(u.title);
+    btn.innerHTML = scene(u.id) + `<div class="cap"><div class="num">UNIT ${u.id}</div><div class="t">${esc(ar)}<span class="en">${esc(en)}</span></div><div class="meta">${u.lessons.length} دروس</div></div>`;
+    btn.addEventListener("click", () => openUnit(u));
+    listEl.appendChild(btn);
+  });
+}
+function openUnit(u){
+  currentUnit = u; setUnitColor(u);
+  document.getElementById("unit-hero").innerHTML = scene(u.id);
+  document.getElementById("unit-title").textContent = u.title;
+  const listEl = document.getElementById("lesson-list");
+  listEl.innerHTML = "";
+  u.lessons.forEach((lesson, i) => {
+    const btn = document.createElement("button");
+    btn.className = "lcard";
+    btn.innerHTML = `<span class="n">${i + 1}</span><span>${esc(lesson.title)}</span><span class="arr">‹</span>`;
+    btn.addEventListener("click", () => openLesson(lesson));
+    listEl.appendChild(btn);
+  });
+  showView("unit");
+}
+document.getElementById("courses-back-btn").addEventListener("click", () => showView("courses"));
+document.getElementById("units-back-btn").addEventListener("click", () => showView("units"));
+document.getElementById("back-btn").addEventListener("click", () => showView("unit"));
+
+const TAB_ICON = { learn:"📖", vocab:"🔤", conjugate:"⏳", mc:"✅", prefix:"🧩", order:"🔢", draw:"🎨" };
+let currentTabs = [], currentTabBtns = [];
+function openLesson(lesson){
+  document.getElementById("lesson-title").textContent = lesson.title;
+  document.getElementById("lesson-unit").textContent = currentUnit.title;
+  document.getElementById("lesson-advice").textContent = lesson.advice;
+  const tabBar = document.getElementById("tab-bar");
+  const contentEl = document.getElementById("section-content");
+  tabBar.innerHTML = "";
+  currentTabs = [];
+  if (lesson.explain) currentTabs.push({ type:"learn", title:"الشرح" });
+  lesson.sections.forEach(s => currentTabs.push(s));
+  currentTabs.push({ type:"draw", title:"ارسم واكتب" });
+  currentTabBtns = currentTabs.map((section, i) => {
+    const tab = document.createElement("button");
+    tab.className = "tab" + (i === 0 ? " active" : ""); tab.setAttribute("role", "tab");
+    tab.textContent = (TAB_ICON[section.type] || "") + " " + section.title;
+    tab.addEventListener("click", () => selectTab(i, lesson));
+    tabBar.appendChild(tab);
+    return tab;
+  });
+  showView("lesson");
+  selectTab(0, lesson);
+}
+function selectTab(i, lesson){
+  if (synth) synth.cancel();
+  currentTabBtns.forEach(t => t.classList.remove("active"));
+  currentTabBtns[i].classList.add("active");
+  currentTabBtns[i].scrollIntoView({ block:"nearest", inline:"center", behavior:"smooth" });
+  renderSection(currentTabs[i], document.getElementById("section-content"), lesson, i);
+}
+function renderSection(section, container, lesson, idx){
+  container.innerHTML = "";
+  try {
+    if (section.type === "learn") container.appendChild(buildLearn(lesson, idx));
+    else if (section.type === "vocab"){
+      container.appendChild(buildSpellingQuiz(section.words));
+      container.appendChild(buildFishingGame(section.words));
+    }
+    else if (section.type === "conjugate") container.appendChild(buildConjugateQuiz(section.words));
+    else if (section.type === "mc") container.appendChild(buildMCQuiz(section.items, section.title));
+    else if (section.type === "prefix") container.appendChild(buildPrefixQuiz(section.words));
+    else if (section.type === "order") container.appendChild(buildOrderGame(section.items, section.title));
+    else if (section.type === "draw") container.appendChild(buildDrawPad(drawWordsFor(lesson)));
+  } catch(e){ console.error(e); container.textContent = "حدث خطأ في عرض هذا القسم."; }
+}
+
+/* ============================================================
+   GENERIC BUILDERS
+   ============================================================ */
+function shuffle(arr){ const a = [...arr]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeHint(word){ return word.split("").map((ch, i) => ch === " " ? "  " : (i === 0 ? ch : "_")).join(" "); }
+function box(title){ const b = document.createElement("div"); b.className = "box"; if (title){ const h = document.createElement("div"); h.className = "box-title"; h.textContent = title; b.appendChild(h); } return b; }
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+/* ---- Learn tab (explanation) ---- */
+function buildLearn(lesson, idx){
+  const wrap = el("div");
+  const ex = lesson.explain;
+  const intro = box();
+  intro.appendChild(el("div", "intro", OWL + `<div class="bubble">${esc(ex.intro)}</div>`));
+  wrap.appendChild(intro);
+
+  lesson.sections.filter(s => s.type === "vocab").forEach(s => {
+    const b = box("🔤 " + s.title + " — اضغط على الصورة لتسمع");
+    const grid = el("div", "cards");
+    s.words.forEach(w => {
+      const c = el("button", "wcard", `<div class="pic">${picHTML(w)}</div><span class="w">${esc(w.en)}</span><span class="a">${esc(w.ar)}</span>`);
+      c.type = "button";
+      c.addEventListener("click", () => { grid.querySelectorAll(".speaking").forEach(x => x.classList.remove("speaking")); c.classList.add("speaking"); speak(w.en, { onend: () => c.classList.remove("speaking") }); });
+      grid.appendChild(c);
+    });
+    b.appendChild(grid);
+    const all = el("div", "go"); const ab = el("button", "btn ghost", "🔊 اسمع كل الكلمات"); ab.type = "button";
+    ab.addEventListener("click", () => playList(s.words.map(w => w.en), [...grid.children]));
+    all.appendChild(ab); b.appendChild(all);
+    wrap.appendChild(b);
+  });
+
+  if (ex.notes && ex.notes.length){
+    const b = box("📝 الشرح والقواعد");
+    ex.notes.forEach(n => {
+      const d = el("div", "note", `<h4>${esc(n.t)}</h4>` + (n.x ? `<p>${esc(n.x)}</p>` : ""));
+      (n.ex || []).forEach(e => {
+        const r = el("div", "ex"); r.appendChild(el("span", "en", esc(e))); r.appendChild(sayBtn(e)); d.appendChild(r);
+      });
+      b.appendChild(d);
+    });
+    wrap.appendChild(b);
+  }
+
+  lesson.sections.filter(s => s.type === "conjugate").forEach(s => {
+    const b = box("⏳ " + s.title + " (المضارع ← الماضي)");
+    const t = el("table", "conj", "<thead><tr><th>المعنى</th><th>الحاضر</th><th>الماضي</th></tr></thead>");
+    const tb = el("tbody");
+    s.words.forEach(w => {
+      const tr = el("tr", "", `<td>${esc(w.ar)}</td><td><button class="tbtn" type="button"><span class="en">${esc(w.en)}</span> 🔊</button></td><td class="past"><button class="tbtn" type="button"><span class="en">${esc(w.past)}</span> 🔊</button></td>`);
+      const bs = tr.querySelectorAll("button");
+      bs[0].addEventListener("click", () => speak(w.en)); bs[1].addEventListener("click", () => speak(w.past));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); b.appendChild(t); wrap.appendChild(b);
+  });
+
+  if (ex.reading){
+    const b = box("📚 " + ex.reading.title);
+    const paras = ex.reading.paras.map(p => {
+      const d = el("div", "para"); d.appendChild(sayBtn(p)); d.appendChild(el("p", "", esc(p))); b.appendChild(d); return d;
+    });
+    const go = el("div", "go"); const rb = el("button", "btn", "▶️ اقرأ لي النص كاملًا"); rb.type = "button";
+    rb.addEventListener("click", () => playList(ex.reading.paras, paras, "reading"));
+    go.appendChild(rb); b.appendChild(go);
+    wrap.appendChild(b);
+  }
+
+  const go = el("div", "go"); const nb = el("button", "btn gold", "يلا نتمرّن! ←"); nb.type = "button";
+  nb.addEventListener("click", () => { if (currentTabs[idx + 1]) selectTab(idx + 1, lesson); });
+  go.appendChild(nb); wrap.appendChild(go);
+  return wrap;
+}
+function playList(texts, els, cls){
+  cls = cls || "speaking"; let i = 0;
+  const next = () => {
+    els.forEach(e => e.classList.remove(cls));
+    if (i >= texts.length) return;
+    const e = els[i]; e.classList.add(cls); e.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    speak(texts[i++], { onend: () => setTimeout(next, 350) });
+  };
+  next();
+}
+
+/* ---- Spelling quiz (Arabic -> type English) ---- */
+function buildSpellingQuiz(words){
+  const wrapper = box("✍️ تمرين الكتابة");
+  wrapper.insertAdjacentHTML("beforeend", `
+    <div class="top"><span class="q-progress"></span><span class="score q-score"></span></div>
+    <div class="bar"><i></i></div>
+    <div class="pic q-pic"></div>
+    <p class="q-ar"></p><p class="hint"></p>
+    <div class="row"><input type="text" class="q-input" placeholder="type the word" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"></div>
+    <p class="err q-error"></p>
+    <button class="btn block q-check">تحقق</button>
+    <p class="fb"></p>
+    <button class="btn block gold q-next" style="display:none;">التالي</button>`);
+  const els = {
+    progress: wrapper.querySelector(".q-progress"), score: wrapper.querySelector(".q-score"), bar: wrapper.querySelector(".bar i"),
+    pic: wrapper.querySelector(".q-pic"), arabic: wrapper.querySelector(".q-ar"), hint: wrapper.querySelector(".hint"),
+    input: wrapper.querySelector(".q-input"), error: wrapper.querySelector(".q-error"),
+    checkBtn: wrapper.querySelector(".q-check"), feedback: wrapper.querySelector(".fb"), nextBtn: wrapper.querySelector(".q-next")
+  };
+  const sb = sayBtn(() => words[idx].en, "استمع للكلمة"); wrapper.querySelector(".row").appendChild(sb);
+  let idx = 0, score = 0, checked = false;
+  function load(){
+    checked = false;
+    const cur = words[idx];
+    els.pic.innerHTML = picHTML(cur);
+    els.arabic.textContent = cur.ar;
+    els.hint.textContent = makeHint(cur.en);
+    els.input.value = ""; els.input.disabled = false;
+    els.error.textContent = ""; els.feedback.textContent = ""; els.feedback.className = "fb";
+    els.checkBtn.style.display = "block"; els.nextBtn.style.display = "none";
+    els.progress.textContent = "كلمة " + (idx+1) + " من " + words.length;
+    els.score.textContent = "⭐ " + score;
+    els.bar.style.width = (idx / words.length * 100) + "%";
+  }
+  function check(){
+    if (checked) return;
+    const val = els.input.value.trim().replace(/\s+/g, " ");
+    if (!val){ els.error.textContent = "اكتب الكلمة أولاً"; return; }
+    els.error.textContent = ""; checked = true;
+    const cur = words[idx];
+    if (val.toLowerCase() === cur.en.toLowerCase()){
+      score++; els.feedback.className = "fb good"; els.feedback.textContent = "برافو! 🎉 " + cur.en; addStar(els.feedback);
+    } else {
+      sfx.bad(); els.feedback.className = "fb bad"; els.feedback.textContent = "قريب! الصحيح هو: " + cur.en;
+    }
+    speak(cur.en);
+    els.score.textContent = "⭐ " + score;
+    els.input.disabled = true; els.checkBtn.style.display = "none";
+    els.nextBtn.style.display = "block";
+    els.nextBtn.textContent = idx < words.length - 1 ? "الكلمة التالية ←" : "🔁 إعادة التمرين";
+    if (idx === words.length - 1){ els.bar.style.width = "100%"; if (score >= Math.ceil(words.length * 0.7)) confetti(); }
+  }
+  els.checkBtn.addEventListener("click", check);
+  els.input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  els.nextBtn.addEventListener("click", () => { if (idx < words.length - 1){ idx++; } else { idx = 0; score = 0; } load(); els.input.focus({ preventScroll:true }); });
+  load();
+  return wrapper;
+}
+
+/* ---- Letter fishing game ---- */
+const FISH_COLORS = ["#FF8A3D","#FF5EA0","#7C4DFF","#22B573","#FFB020","#E53935","#13B5A6"];
+function buildFishingGame(words){
+  const wrapper = el("div", "pond-box");
+  wrapper.innerHTML = `
+    <div class="box-title" style="color:#0F4C75">🎣 صيد الأحرف — اصطد الحروف بالترتيب</div>
+    <div class="top"><span class="f-progress"></span><span class="score f-score"></span></div>
+    <div class="row"><span class="pic f-pic"></span><span class="q-ar f-ar"></span></div>
+    <div class="slots"></div>
+    <div class="pond"></div>
+    <p class="fb"></p>
+    <div class="go"><button class="btn f-next" style="display:none;background:#0F4C75">التالي</button></div>`;
+  const els = {
+    progress: wrapper.querySelector(".f-progress"), score: wrapper.querySelector(".f-score"), pic: wrapper.querySelector(".f-pic"),
+    arabic: wrapper.querySelector(".f-ar"), slots: wrapper.querySelector(".slots"),
+    pond: wrapper.querySelector(".pond"), feedback: wrapper.querySelector(".fb"), nextBtn: wrapper.querySelector(".f-next")
+  };
+  wrapper.querySelector(".row").appendChild(sayBtn(() => words[idx].en));
+  let idx = 0, score = 0, pos = 0;
+  function skipSpaces(word){ while (pos < word.length && word[pos] === " ") pos++; }
+  function load(){
+    pos = 0;
+    els.feedback.textContent = ""; els.feedback.className = "fb"; els.nextBtn.style.display = "none";
+    const cur = words[idx];
+    els.pic.innerHTML = picHTML(cur);
+    els.arabic.textContent = cur.ar;
+    els.progress.textContent = "كلمة " + (idx+1) + " من " + words.length;
+    els.score.textContent = "⭐ " + score;
+    els.slots.innerHTML = "";
+    for (let i = 0; i < cur.en.length; i++) els.slots.appendChild(el("div", "slot" + (cur.en[i] === " " ? " space" : "")));
+    skipSpaces(cur.en);
+    const letters = shuffle(cur.en.split("").filter(ch => ch !== " ").map(ch => ({ ch, used:false })));
+    els.pond.innerHTML = "";
+    letters.forEach((item, i) => {
+      const btn = el("button", "fish", `<span>${esc(item.ch)}</span>`); btn.type = "button";
+      btn.style.setProperty("--fc", FISH_COLORS[i % FISH_COLORS.length]);
+      btn.addEventListener("click", () => catchLetter(item, btn, cur));
+      els.pond.appendChild(btn);
+    });
+  }
+  function catchLetter(item, btn, cur){
+    if (item.used) return;
+    if (item.ch === cur.en[pos]){
+      item.used = true; btn.disabled = true; tone([700 + pos*40], 0.08);
+      els.slots.children[pos].textContent = item.ch;
+      pos++; skipSpaces(cur.en);
+      if (pos >= cur.en.length){
+        score++;
+        els.feedback.className = "fb good"; els.feedback.textContent = "صيد رائع! 🐟 " + cur.en;
+        els.score.textContent = "⭐ " + score; addStar(els.feedback); speak(cur.en);
+        els.nextBtn.style.display = "inline-block";
+        els.nextBtn.textContent = idx < words.length - 1 ? "الكلمة التالية ←" : "🔁 إعادة اللعبة";
+        if (idx === words.length - 1) confetti();
+      }
+    } else {
+      sfx.bad(); btn.classList.add("wrong"); setTimeout(() => btn.classList.remove("wrong"), 350);
+    }
+  }
+  els.nextBtn.addEventListener("click", () => { if (idx < words.length - 1){ idx++; } else { idx = 0; score = 0; } load(); });
+  load();
+  return wrapper;
+}
+
+/* ---- Typed quiz shared by conjugate + prefix ---- */
+function buildTypedQuiz(words, cfg){
+  const wrapper = box(cfg.title);
+  wrapper.insertAdjacentHTML("beforeend", `
+    <div class="top"><span class="q-progress"></span><span class="score q-score"></span></div>
+    <div class="bar"><i></i></div>
+    <div class="row"><p class="q-en"></p></div><p class="q-ar" style="font-size:1.1rem;font-weight:600;color:var(--ink-soft)"></p><p class="hint"></p>
+    <input type="text" class="q-input" placeholder="${cfg.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="err q-error"></p>
+    <button class="btn block q-check">تحقق</button>
+    <p class="fb"></p>
+    <button class="btn block gold q-next" style="display:none;">التالي</button>`);
+  const els = {
+    progress: wrapper.querySelector(".q-progress"), score: wrapper.querySelector(".q-score"), bar: wrapper.querySelector(".bar i"),
+    en: wrapper.querySelector(".q-en"), arabic: wrapper.querySelector(".q-ar"), hint: wrapper.querySelector(".hint"),
+    input: wrapper.querySelector(".q-input"), error: wrapper.querySelector(".q-error"),
+    checkBtn: wrapper.querySelector(".q-check"), feedback: wrapper.querySelector(".fb"), nextBtn: wrapper.querySelector(".q-next")
+  };
+  wrapper.querySelector(".row").appendChild(sayBtn(() => words[idx].en));
+  let idx = 0, score = 0, checked = false;
+  function load(){
+    checked = false;
+    const cur = words[idx];
+    els.en.textContent = cur.en; els.arabic.textContent = cur.ar;
+    els.hint.textContent = cfg.hint(cur);
+    els.input.value = ""; els.input.disabled = false;
+    els.error.textContent = ""; els.feedback.textContent = ""; els.feedback.className = "fb";
+    els.checkBtn.style.display = "block"; els.nextBtn.style.display = "none";
+    els.progress.textContent = cfg.unit + " " + (idx+1) + " من " + words.length;
+    els.score.textContent = "⭐ " + score; els.bar.style.width = (idx / words.length * 100) + "%";
+  }
+  function check(){
+    if (checked) return;
+    const val = els.input.value.trim().replace(/\s+/g, " ");
+    if (!val){ els.error.textContent = "اكتب الإجابة أولاً"; return; }
+    els.error.textContent = ""; checked = true;
+    const ans = cfg.answer(words[idx]);
+    if (val.toLowerCase() === ans.toLowerCase()){ score++; els.feedback.className = "fb good"; els.feedback.textContent = "ممتاز! 🎉 " + ans; addStar(els.feedback); }
+    else { sfx.bad(); els.feedback.className = "fb bad"; els.feedback.textContent = "الصحيح هو: " + ans; }
+    speak(words[idx].en + ", " + ans);
+    els.score.textContent = "⭐ " + score;
+    els.input.disabled = true; els.checkBtn.style.display = "none"; els.nextBtn.style.display = "block";
+    els.nextBtn.textContent = idx < words.length - 1 ? "التالي ←" : "🔁 إعادة التمرين";
+    if (idx === words.length - 1){ els.bar.style.width = "100%"; if (score >= Math.ceil(words.length * 0.7)) confetti(); }
+  }
+  els.checkBtn.addEventListener("click", check);
+  els.input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  els.nextBtn.addEventListener("click", () => { if (idx < words.length - 1){ idx++; } else { idx = 0; score = 0; } load(); });
+  load();
+  return wrapper;
+}
+function buildConjugateQuiz(words){
+  return buildTypedQuiz(words, { title:"⏳ اكتب صيغة الماضي", placeholder:"past form", unit:"فعل",
+    hint: c => "الماضي: " + makeHint(c.past), answer: c => c.past });
+}
+function buildPrefixQuiz(words){
+  return buildTypedQuiz(words, { title:"🧩 اكتب الكلمة المضادة", placeholder:"opposite word", unit:"كلمة",
+    hint: c => "أضف البادئة: " + c.prefix + "-", answer: c => c.answer });
+}
+
+/* ---- Multiple choice quiz ---- */
+function buildMCQuiz(items, title){
+  const wrapper = box("✅ " + (title || "اختر الإجابة"));
+  wrapper.insertAdjacentHTML("beforeend", `
+    <div class="top"><span class="m-progress"></span><span class="score m-score"></span></div>
+    <div class="bar"><i></i></div>
+    <p class="mc-q"></p>
+    <div class="row" style="margin:-6px 0 12px"></div>
+    <div class="opts"></div>
+    <p class="fb"></p>
+    <button class="btn block gold m-next" style="display:none;">السؤال التالي</button>`);
+  const els = {
+    progress: wrapper.querySelector(".m-progress"), score: wrapper.querySelector(".m-score"), bar: wrapper.querySelector(".bar i"),
+    question: wrapper.querySelector(".mc-q"), options: wrapper.querySelector(".opts"),
+    feedback: wrapper.querySelector(".fb"), nextBtn: wrapper.querySelector(".m-next")
+  };
+  const sb = sayBtn(() => answered ? filled(items[idx]) : items[idx].q, "استمع للسؤال");
+  wrapper.querySelector(".row").appendChild(sb);
+  let idx = 0, score = 0, answered = false;
+  const isAr = s => /[؀-ۿ]/.test(s);
+  function filled(cur){ return cur.q.indexOf("___") >= 0 ? cur.q.replace("___", cur.options[cur.answer]) : cur.options[cur.answer]; }
+  function renderQ(cur, done){
+    const q = esc(cur.q);
+    els.question.className = "mc-q" + (isAr(cur.q) ? " ar" : "");
+    els.question.innerHTML = q.replace("___", `<span class="blank">${done ? esc(cur.options[cur.answer]) : "&nbsp;"}</span>`);
+  }
+  function load(){
+    answered = false;
+    const cur = items[idx];
+    renderQ(cur, false);
+    sb.style.display = cleanForSpeech(cur.q) ? "" : "none";
+    els.progress.textContent = "سؤال " + (idx+1) + " من " + items.length;
+    els.score.textContent = "⭐ " + score; els.bar.style.width = (idx / items.length * 100) + "%";
+    els.feedback.textContent = ""; els.feedback.className = "fb"; els.nextBtn.style.display = "none";
+    els.options.innerHTML = "";
+    cur.options.forEach((opt, i) => {
+      const btn = el("button", "opt"); btn.type = "button"; btn.textContent = opt;
+      btn.addEventListener("click", () => selectAnswer(i, cur, btn));
+      els.options.appendChild(btn);
+    });
+  }
+  function selectAnswer(i, cur, btn){
+    if (answered) return;
+    answered = true;
+    const correct = i === cur.answer;
+    [...els.options.children].forEach((b, bi) => {
+      if (bi === cur.answer) b.classList.add("correct");
+      else if (bi === i) b.classList.add("incorrect");
+    });
+    renderQ(cur, true);
+    if (correct){ score++; els.feedback.className = "fb good"; els.feedback.textContent = ["صح! 🎉","أحسنت! 🌟","رائع! 👏"][score % 3]; addStar(btn); }
+    else { sfx.bad(); els.feedback.className = "fb bad"; els.feedback.textContent = "الصحيح: " + cur.options[cur.answer]; }
+    sb.style.display = "";
+    speak(filled(cur));
+    els.score.textContent = "⭐ " + score;
+    els.nextBtn.style.display = "block";
+    els.nextBtn.textContent = idx < items.length - 1 ? "السؤال التالي ←" : "🔁 إعادة التمرين";
+    if (idx === items.length - 1){ els.bar.style.width = "100%"; if (score >= Math.ceil(items.length * 0.7)) confetti(); }
+  }
+  els.nextBtn.addEventListener("click", () => { if (idx < items.length - 1){ idx++; } else { idx = 0; score = 0; } load(); });
+  load();
+  return wrapper;
+}
+
+/* ---- Order game ---- */
+function buildOrderGame(items, title){
+  const wrapper = box("🔢 " + (title || "رتّب"));
+  wrapper.insertAdjacentHTML("beforeend", `<p style="margin:0 0 10px;color:var(--ink-soft)">اضغط على الجمل بالترتيب الصحيح، من الأول للأخير.</p><div class="oslots"></div><div class="opool"></div><p class="fb"></p><div class="go"><button class="btn ghost o-again" style="display:none">🔁 العب مرة ثانية</button></div>`);
+  const els = { slots: wrapper.querySelector(".oslots"), pool: wrapper.querySelector(".opool"), feedback: wrapper.querySelector(".fb"), again: wrapper.querySelector(".o-again") };
+  let pos = 0, mistakes = 0;
+  function load(){
+    pos = 0; mistakes = 0; els.slots.innerHTML = ""; els.pool.innerHTML = ""; els.feedback.textContent = ""; els.feedback.className = "fb"; els.again.style.display = "none";
+    items.forEach(() => els.slots.appendChild(el("div", "oslot")));
+    shuffle(items.map((text, i) => ({ text, correctIndex:i }))).forEach(item => {
+      const btn = el("button", "oitem"); btn.type = "button"; btn.textContent = item.text;
+      btn.addEventListener("click", () => {
+        if (item.correctIndex === pos){
+          const s = els.slots.children[pos]; s.textContent = (pos+1) + ". " + item.text; s.classList.add("filled");
+          btn.disabled = true; pos++; tone([600 + pos*60], 0.1);
+          if (/[A-Za-z]{3}/.test(item.text)) speak(item.text);
+          if (pos === items.length){
+            els.feedback.className = "fb good"; els.feedback.textContent = mistakes === 0 ? "مذهل! بدون ولا غلطة 🏆" : "أحسنت! هذا هو الترتيب الصحيح 🎉";
+            addStar(els.feedback); confetti(); els.again.style.display = "inline-block";
+          }
+        } else {
+          mistakes++; sfx.bad(); btn.classList.add("wrong"); setTimeout(() => btn.classList.remove("wrong"), 400);
+        }
+      });
+      els.pool.appendChild(btn);
+    });
+  }
+  els.again.addEventListener("click", load);
+  load();
+  return wrapper;
+}
+
+/* ---- Drawing & writing pad ---- */
+function drawWordsFor(lesson){
+  if (lesson.drawWords) return lesson.drawWords;
+  const seen = new Set(), out = [];
+  lesson.sections.forEach(s => { if (s.type === "vocab") s.words.forEach(w => { if (!seen.has(w.en)){ seen.add(w.en); out.push(w); } }); });
+  if (!out.length) lesson.sections.forEach(s => { if (s.type === "conjugate") s.words.forEach(w => { if (!seen.has(w.en)){ seen.add(w.en); out.push({ en:w.en, ar:w.ar }); } }); });
+  return out;
+}
+const INKS = ["#2A1F55","#E53935","#FF8A3D","#FFC107","#22B573","#2E9BDA","#7C4DFF","#E64A9C","#6D4C41"];
+function buildDrawPad(words){
+  const wrapper = box("🎨 لوح الرسم والكتابة");
+  wrapper.insertAdjacentHTML("beforeend", `
+    <div class="seg"><button type="button" class="on" data-m="write">✍️ اكتب الكلمة</button><button type="button" data-m="draw">🖍️ ارسم الصورة</button><button type="button" data-m="free">🌈 رسم حر</button></div>
+    <div class="draw-word"><span class="pic d-pic"></span><span style="flex:1"><span class="w d-w"></span><br><span class="a d-a"></span></span></div>
+    <div class="board"><canvas class="guide"></canvas><canvas class="ink"></canvas></div>
+    <div class="tools t-colors"></div>
+    <div class="tools"><span class="t-sizes" style="display:flex;gap:6px"></span>
+      <button type="button" class="tool t-eraser">🧽 ممحاة</button><button type="button" class="tool t-guide on">👁️ الدليل</button>
+      <span class="sp"></span><button type="button" class="tool t-undo">↩️ تراجع</button><button type="button" class="tool t-clear">🗑️ مسح</button></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn ghost t-prev">→ السابق</button><button type="button" class="btn ok t-done">✅ خلصت!</button><button type="button" class="btn ghost t-next">التالي ←</button></div>
+    <p class="fb"></p>`);
+  const q = s => wrapper.querySelector(s);
+  const board = q(".board"), gCan = q(".guide"), iCan = q(".ink"), g = gCan.getContext("2d"), ctx = iCan.getContext("2d");
+  wrapper.querySelector(".draw-word").appendChild(sayBtn(() => words[idx].en));
+  let idx = 0, mode = "write", color = INKS[0], size = 8, erasing = false, showGuide = true;
+  let strokes = [], cur = null, W = 0, H = 0, dpr = 1;
+  const sizes = [4, 8, 16];
+
+  INKS.forEach((c, i) => {
+    const b = el("button", "sw" + (i === 0 ? " on" : "")); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "لون");
+    b.addEventListener("click", () => { color = c; erasing = false; q(".t-eraser").classList.remove("on"); q(".t-colors").querySelectorAll(".sw").forEach(x => x.classList.remove("on")); b.classList.add("on"); });
+    q(".t-colors").appendChild(b);
+  });
+  sizes.forEach(s => {
+    const b = el("button", "sz" + (s === size ? " on" : ""), `<i style="width:${s/1.4+3}px;height:${s/1.4+3}px"></i>`); b.type = "button"; b.setAttribute("aria-label", "سماكة القلم");
+    b.addEventListener("click", () => { size = s; q(".t-sizes").querySelectorAll(".sz").forEach(x => x.classList.remove("on")); b.classList.add("on"); });
+    q(".t-sizes").appendChild(b);
+  });
+  q(".t-eraser").addEventListener("click", e => { erasing = !erasing; e.currentTarget.classList.toggle("on", erasing); });
+  q(".t-guide").addEventListener("click", e => { showGuide = !showGuide; e.currentTarget.classList.toggle("on", showGuide); drawGuide(); });
+  q(".t-undo").addEventListener("click", () => { strokes.pop(); redraw(); });
+  q(".t-clear").addEventListener("click", () => { strokes = []; redraw(); });
+  wrapper.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.m; wrapper.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b)); strokes = []; load();
+  }));
+  q(".t-prev").addEventListener("click", () => { idx = (idx - 1 + words.length) % words.length; strokes = []; load(); });
+  q(".t-next").addEventListener("click", () => { idx = (idx + 1) % words.length; strokes = []; load(); });
+  q(".t-done").addEventListener("click", e => {
+    const fb = q(".fb");
+    if (!strokes.length){ fb.className = "fb bad"; fb.textContent = "ارسم أو اكتب شيئًا أولاً ✏️"; return; }
+    fb.className = "fb good"; fb.textContent = mode === "write" ? "خطّك جميل! ✨ " + words[idx].en : "رسمة رائعة! 🎨"; addStar(e.currentTarget); speak(words[idx].en);
+  });
+
+  function resize(){
+    const r = board.getBoundingClientRect(); if (!r.width) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    [gCan, iCan].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGuide(); redraw();
+  }
+  function drawGuide(){
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = mode === "write" ? "#FFFDF6" : "#FFFFFF"; g.fillRect(0, 0, W, H);
+    if (!showGuide || mode === "free") return;
+    const w = words[idx];
+    if (mode === "write"){
+      const base = H * 0.68, x = H * 0.38;
+      g.lineWidth = 2;
+      [[base - x, "#BFD8F5", []], [base - x/2, "#F5B8B8", [8,8]], [base, "#2E9BDA", []], [base + x*0.42, "#BFD8F5", []]].forEach(([y, c, d]) => {
+        g.strokeStyle = c; g.setLineDash(d); g.beginPath(); g.moveTo(10, y); g.lineTo(W - 10, y); g.stroke();
+      });
+      g.setLineDash([]);
+      let fs = x * 1.42; g.font = `400 ${fs}px Andika, Fredoka, sans-serif`;
+      let tw = g.measureText(w.en).width;
+      if (tw > W * 0.9){ fs *= (W * 0.9) / tw; g.font = `400 ${fs}px Andika, Fredoka, sans-serif`; tw = g.measureText(w.en).width; }
+      g.textBaseline = "alphabetic"; g.textAlign = "left";
+      const sx = (W - tw) / 2;
+      g.fillStyle = "rgba(124,77,255,.13)"; g.fillText(w.en, sx, base);
+      g.setLineDash([3, 5]); g.lineWidth = 2; g.strokeStyle = "rgba(124,77,255,.55)"; g.strokeText(w.en, sx, base); g.setLineDash([]);
+    } else {
+      const p = picOf(w);
+      if (p){
+        g.save(); g.globalAlpha = 0.16; g.font = `${H * 0.7}px serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(p, W/2, H/2 + H*0.04); g.restore();
+      }
+    }
+  }
+  function redraw(){
+    ctx.clearRect(0, 0, W, H);
+    strokes.forEach(s => paint(s));
+  }
+  function paint(s){
+    const pts = s.p; if (!pts.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+    ctx.strokeStyle = s.c; ctx.fillStyle = s.c; ctx.lineWidth = s.w * (W / 600 + 0.4); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (pts.length === 1){ ctx.beginPath(); ctx.arc(pts[0][0]*W, pts[0][1]*H, ctx.lineWidth/2, 0, Math.PI*2); ctx.fill(); ctx.restore(); return; }
+    ctx.beginPath(); ctx.moveTo(pts[0][0]*W, pts[0][1]*H);
+    for (let i = 1; i < pts.length - 1; i++){
+      const mx = (pts[i][0] + pts[i+1][0]) / 2, my = (pts[i][1] + pts[i+1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0]*W, pts[i][1]*H, mx*W, my*H);
+    }
+    const l = pts[pts.length - 1]; ctx.lineTo(l[0]*W, l[1]*H); ctx.stroke(); ctx.restore();
+  }
+  function pt(e){ const r = iCan.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+  iCan.addEventListener("pointerdown", e => {
+    e.preventDefault(); iCan.setPointerCapture(e.pointerId);
+    cur = { c: color, w: erasing ? size * 2.5 : size, erase: erasing, p: [pt(e)] }; strokes.push(cur); redraw();
+  });
+  iCan.addEventListener("pointermove", e => {
+    if (!cur) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(ev => cur.p.push(pt(ev)));
+    redraw();
+  });
+  const end = () => { cur = null; };
+  iCan.addEventListener("pointerup", end); iCan.addEventListener("pointercancel", end); iCan.addEventListener("pointerleave", end);
+
+  function load(){
+    const w = words[idx];
+    q(".d-pic").innerHTML = picHTML(w);
+    q(".d-w").textContent = w.en;
+    q(".d-a").textContent = (mode === "write" ? "اكتب فوق الحروف المنقطة: " : mode === "draw" ? "ارسم: " : "ارسم أي شيء تحبه — ") + w.ar + "  (" + (idx + 1) + "/" + words.length + ")";
+    q(".fb").textContent = "";
+    q(".t-guide").style.display = mode === "free" ? "none" : "";
+    drawGuide(); redraw();
+  }
+  const ro = new ResizeObserver(() => { if (!board.isConnected){ ro.disconnect(); return; } resize(); }); ro.observe(board);
+  if (document.fonts && document.fonts.load) document.fonts.load("40px Andika").then(() => drawGuide()).catch(() => {});
+  load();
+  return wrapper;
+}
+/* ===== ربط البوابة بمنصة English Zone =====
+   داخل المنصة: الاسم من حساب الطالب، والنجوم تُحفظ في حسابه (بدل localStorage).
+   خارج المنصة: تعمل الصفحة كما هي تمامًا. */
+(function(){
+  if (window.parent === window) return;
+  var framed = true;
+  try { document.getElementById("view-login").style.visibility = "hidden"; } catch(e){}
+  var post = function(m){ try { m.src = "ezg4"; parent.postMessage(m, location.origin); } catch(e){} };
+  var baseSet = store.set;
+  store.set = function(k, v){ baseSet(k, v); if (k === "portal_stars") post({ type: "stars", stars: v }); };
+  window.addEventListener("message", function(e){
+    if (e.origin !== location.origin) return;
+    var d = e.data || {};
+    if (d.src !== "ezplat" || d.type !== "init") return;
+    studentName = String(d.name || "").trim() || "Student";
+    nameInput.value = studentName;
+    if (typeof d.stars === "number" && d.stars >= 0) { stars = d.stars; baseSet("portal_stars", stars); starEl.textContent = stars; }
+    try { document.getElementById("view-login").style.visibility = ""; } catch(e){}
+    renderCoursesList();
+    if (courses.length === 1) openCourse(courses[0]); else showView("courses");
+  });
+  post({ type: "ready" });
+})();
+
+}
+</script>
+</body></html>

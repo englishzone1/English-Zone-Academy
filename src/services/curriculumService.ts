@@ -3,8 +3,14 @@ import { db } from './firebase';
 
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
-  { id: 'ef5-a1', titleAr: 'منهج أكسفورد English File – المستوى الأول (المبتدئين)', titleEn: 'Oxford English File – Level 1 (Beginner)' }
+  { id: 'ef5-a1', titleAr: 'منهج أكسفورد English File – المستوى الأول (المبتدئين)', titleEn: 'Oxford English File – Level 1 (Beginner)' },
+  { id: 'g4-t1', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 ];
+
+// مقررات تفاعلية كاملة في صفحة مستقلة داخل المنصة (لا مراحل ولا كتب)
+export const INTERACTIVE_COURSES: Record<string, { src: string; titleAr: string; titleEn: string }> = {
+  'g4-t1': { src: '/grade4/index.html', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
+};
 
 // كتب المراحل وملحق الكتاب (ملفات PDF داخل الموقع)
 // كل كتاب: مجلد صور الصفحات (يُقرأ داخل الموقع) + ملف PDF للتحميل

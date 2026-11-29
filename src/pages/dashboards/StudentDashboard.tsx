@@ -26,6 +26,8 @@ import { db } from '../../services/firebase';
 import { studentHubService as libSvc } from '../../services/studentHubService';
 import { StudentMonthlyReport } from '../../components/student/StudentMonthlyReport';
 import { StudentProgressChart } from '../../components/student/StudentProgressChart';
+import { InteractiveCourse } from '../../components/student/InteractiveCourse';
+import { INTERACTIVE_COURSES } from '../../services/curriculumService';
 import { CurriculumViewer } from '../../components/student/CurriculumViewer';
 import { StudentCourseMaterials, StudentLibrary, StudentMessages, StudentFeedback } from '../../components/student/StudentHubPanels';
 import { CommunityFeed } from '../../components/community/CommunityFeed';
@@ -788,8 +790,19 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
 
         {/* TAB 3: CURRICULUM */}
         {activeTab === 'curriculum' && (student as any).curriculumId && (
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200 shadow-sm mb-6">
-            <CurriculumViewer curriculumId={(student as any).curriculumId} stage={Number((student as any).curriculumStage) || 1} isAr={isAr} />
+          <div className="bg-white rounded-3xl p-4 sm:p-10 border border-gray-200 shadow-sm mb-6">
+            {INTERACTIVE_COURSES[(student as any).curriculumId] ? (
+              <InteractiveCourse
+                courseId={(student as any).curriculumId}
+                src={INTERACTIVE_COURSES[(student as any).curriculumId].src}
+                uid={firebaseUser?.uid}
+                name={student.fullName || ''}
+                isAr={isAr}
+                title={isAr ? INTERACTIVE_COURSES[(student as any).curriculumId].titleAr : INTERACTIVE_COURSES[(student as any).curriculumId].titleEn}
+              />
+            ) : (
+              <CurriculumViewer curriculumId={(student as any).curriculumId} stage={Number((student as any).curriculumStage) || 1} isAr={isAr} />
+            )}
           </div>
         )}
         {activeTab === 'curriculum' && (

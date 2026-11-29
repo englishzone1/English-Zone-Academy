@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, Save, Loader2, BookOpen } from 'lucide-react';
 import { CurriculumViewer } from '../student/CurriculumViewer';
-import { curriculumService, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CURRICULUM_STAGES, TeacherAccess } from '../../services/curriculumService';
+import { curriculumService, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CURRICULUM_STAGES, TeacherAccess, CURRICULA, INTERACTIVE_COURSES } from '../../services/curriculumService';
+import { InteractiveCourse } from '../student/InteractiveCourse';
 
 // المنهج في لوحة الإدارة (كامل + التحكم فيما تراه المعلمة) وفي لوحة المعلمة (ما أتاحته الإدارة)
 export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'teacher'; onNotice?: (m: string) => void }> = ({ isAr, role, onNotice }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
-  const ids = Object.keys(CURRICULUM_BOOKS);
+  const ids = [...Object.keys(CURRICULUM_BOOKS), ...Object.keys(INTERACTIVE_COURSES)];
+  const nameOf = (i: string) => { const c = CURRICULA.find((x) => x.id === i); return c ? (isAr ? c.titleAr : c.titleEn) : i; };
   const [cid, setCid] = useState(ids[0] || '');
   const stages = CURRICULUM_STAGES[cid] || [];
   const extras = CURRICULUM_EXTRAS[cid] || [];
@@ -20,6 +22,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
   useEffect(() => {
     if (!cid) return;
     setAcc(null);
+    if (INTERACTIVE_COURSES[cid]) return;
     curriculumService
       .getTeacherAccess(cid)
       .then((a) => setAcc(a ? { stages: stages.map((_, i) => a.stages?.[i] !== false), extras: { ...blank().extras, ...(a.extras || {}) } } : blank()))
@@ -56,13 +59,17 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
         {ids.length > 1 && (
           <select value={cid} onChange={(e) => setCid(e.target.value)} className="ms-auto px-3 py-2 rounded-xl border text-sm">
             {ids.map((i) => (
-              <option key={i} value={i}>{i}</option>
+              <option key={i} value={i}>{nameOf(i)}</option>
             ))}
           </select>
         )}
       </div>
 
-      {role === 'admin' && acc && (
+      {INTERACTIVE_COURSES[cid] && (
+        <InteractiveCourse courseId={cid} src={INTERACTIVE_COURSES[cid].src} name={role === 'admin' ? 'Admin' : 'Teacher'} isAr={isAr} title={nameOf(cid)} />
+      )}
+
+      {!INTERACTIVE_COURSES[cid] && role === 'admin' && acc && (
         <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#D4AF37]/40 space-y-3">
           <p className="font-bold text-sm text-[#0A192F]">👩‍🏫 {tr('What the teacher can see', 'ما يظهر للمعلمة من المنهج')}</p>
           <div className="flex flex-wrap gap-2">
@@ -82,7 +89,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
         </div>
       )}
 
-      {role === 'admin' && (
+      {!INTERACTIVE_COURSES[cid] && role === 'admin' && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Eye className="w-4 h-4 text-[#AA820A]" />
           <span className="font-bold text-[#0A192F]">{tr('View as:', 'عرض كما تراه:')}</span>
@@ -106,7 +113,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
         </div>
       )}
 
-      {(role === 'admin' || acc) && (
+      {!INTERACTIVE_COURSES[cid] && (role === 'admin' || acc) && (
         <CurriculumViewer
           key={`${cid}-${role}-${asStage}-${asTeacher}-${JSON.stringify(role === 'teacher' || asTeacher ? acc : null)}`}
           curriculumId={cid}
