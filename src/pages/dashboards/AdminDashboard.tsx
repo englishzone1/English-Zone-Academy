@@ -84,7 +84,6 @@ type TabId =
   | 'blog'
   | 'messages'
   | 'workshops'
-  | 'curriculum_view'
   | 'referrals'
   | 'voicerooms'
   | 'challenge'
@@ -710,6 +709,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
   const tabs: { id: TabId; labelEn: string; labelAr: string }[] = [
     { id: 'overview', labelEn: 'Overview & Metrics', labelAr: 'الإحصائيات العامة' },
+    { id: 'curricula', labelEn: '📚 Curriculum', labelAr: '📚 المنهج' },
     { id: 'registrations', labelEn: `Course registrants (${pendingRegistrations.length})`, labelAr: `المسجّلون على الكورس (${pendingRegistrations.length})` },
     { id: 'students', labelEn: `Students (${students.length})`, labelAr: `الطلاب (${students.length})` },
     { id: 'visitors', labelEn: `Potential registrants (${visitorsCount})`, labelAr: `المسجّلون المحتملون (${visitorsCount})` },
@@ -718,16 +718,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     { id: 'teachers', labelEn: 'Teachers', labelAr: 'المعلمون' },
     { id: 'messages', labelEn: 'Messages', labelAr: 'الرسائل' },
     { id: 'chats', labelEn: 'Group & teacher chats', labelAr: 'المحادثات (المجموعات والمعلمون)' },
-    { id: 'curricula', labelEn: 'Curricula', labelAr: 'المناهج' },
     { id: 'assistant', labelEn: 'Auto assistant', labelAr: 'المساعد الآلي' },
     { id: 'community', labelEn: 'Community', labelAr: 'مجتمع الطلاب' },
     { id: 'feedback_reviews', labelEn: 'Student Reviews Gallery', labelAr: 'آراء وتقييمات الطلاب' },
-    { id: 'content_cms', labelEn: 'Content & Curricula', labelAr: 'إدارة المحتوى والمناهج' },
+    { id: 'content_cms', labelEn: 'Website content', labelAr: 'إدارة محتوى الموقع' },
     { id: 'blog', labelEn: 'Blog', labelAr: 'المدونة' },
     { id: 'pricing', labelEn: 'Tuition & Stages', labelAr: 'الأسعار والمراحل' },
     { id: 'english_club', labelEn: 'English Club Config', labelAr: 'إعدادات نادي الإنجليزية' },
     { id: 'stars_audit', labelEn: 'Stars Audit Ledger', labelAr: 'سجل تدقيق النجوم' },
-    { id: 'curriculum_view', labelEn: 'Curriculum', labelAr: 'المنهج' },
     { id: 'workshops', labelEn: 'Workshops & Certificates', labelAr: 'الورش والشهادات' },
     { id: 'referrals', labelEn: 'Referrals & Rewards', labelAr: 'الدعوات والمكافآت' },
     { id: 'voicerooms', labelEn: 'Voice rooms', labelAr: 'الغرف الصوتية' },
@@ -744,7 +742,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
   const cmsTabs = [
     { id: 'sections', labelEn: 'Sections', labelAr: 'الأقسام', icon: FileText },
-    { id: 'courses', labelEn: 'Curricula', labelAr: 'المناهج', icon: Layers },
+    { id: 'courses', labelEn: 'Website courses', labelAr: 'دورات الموقع', icon: Layers },
     { id: 'books', labelEn: 'Library Books', labelAr: 'مكتبة الكتب', icon: BookOpen },
     { id: 'magazine', labelEn: 'Magazine', labelAr: 'مجلة الأكاديمية', icon: Newspaper },
     { id: 'offers', labelEn: 'Offers', labelAr: 'العروض', icon: Tag },
@@ -1123,14 +1121,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
         {/* CONTACT MESSAGES */}
         {activeTab === 'messages' && <AdminMessagesManager onNotice={(msg) => notify(msg, 4000)} />}
-        {activeTab === 'curricula' && <AdminCurricula isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
+        {activeTab === 'curricula' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+              <CurriculumStaffView isAr={isAr} role="admin" onNotice={(msg) => notify(msg, 4000)} />
+            </div>
+            <details className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+              <summary className="cursor-pointer font-bold text-[#0A192F]">{isAr ? '⚙️ إدارة ملفات المنهج (التسجيلات والفيديوهات وروابطها)' : '⚙️ Manage curriculum files (audio, video, links)'}</summary>
+              <div className="mt-4">
+                <AdminCurricula isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />
+              </div>
+            </details>
+          </div>
+        )}
         {activeTab === 'chats' && firebaseUser && (
           <ChatHub key={chatInitial || 'hub'} me={{ uid: firebaseUser.uid, name: adminName, role: 'admin' }} isAr={isAr} initial={chatInitial} />
-        )}
-        {activeTab === 'curriculum_view' && (
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
-            <CurriculumStaffView isAr={isAr} role="admin" onNotice={(msg) => notify(msg, 4000)} />
-          </div>
         )}
         {activeTab === 'workshops' && <AdminWorkshops isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'referrals' && <AdminReferrals isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}

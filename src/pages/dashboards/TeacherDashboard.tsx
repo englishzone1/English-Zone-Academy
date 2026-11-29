@@ -47,9 +47,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
 
   const unreadMsgs = useUnreadMessages('teacher', firebaseUser?.uid);
   const tabs: { id: Tab; ar: string; en: string; icon: any }[] = [
+    { id: 'curriculum', ar: 'المنهج', en: 'Curriculum', icon: BookOpen },
     { id: 'students', ar: 'طلابي', en: 'My students', icon: Users },
     { id: 'results', ar: 'نتائج الواجبات', en: 'Homework results', icon: BookOpenCheck },
-    { id: 'curriculum', ar: 'المنهج', en: 'Curriculum', icon: BookOpen },
     { id: 'ledger', ar: 'سجل النجوم', en: 'Stars ledger', icon: Star },
     { id: 'messages', ar: 'رسائل الطلاب', en: 'Messages', icon: MessageSquare },
     { id: 'chats', ar: 'المحادثات', en: 'Chats', icon: MessagesSquare },
