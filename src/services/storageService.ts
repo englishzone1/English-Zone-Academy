@@ -48,7 +48,7 @@ const INITIAL_USERS: UserProfile[] = [
     email: 'teacher@englishzone.com',
     fullName: 'Senior Academic Instructor',
     role: 'teacher',
-    phone: '+84 326 853 884',
+    phone: '+963 996 614 220',
     country: 'International',
     createdAt: new Date().toISOString()
   }

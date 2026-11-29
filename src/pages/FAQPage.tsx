@@ -134,7 +134,7 @@ export const FAQPage: React.FC<FAQPageProps> = ({ navigate }) => {
               {t.nav.contact}
             </button>
             <a
-              href="https://wa.me/84326853884"
+              href="https://wa.me/963996614220"
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-2.5 rounded-xl font-semibold text-xs border border-white/20 hover:bg-white/10 flex items-center gap-1.5"

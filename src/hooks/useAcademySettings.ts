@@ -89,7 +89,7 @@ export const useAcademySettings = (): PublicAcademySettings => {
 export const whatsappWithText = (link: string, text: string): string =>
   link ? `${link}${link.includes('?') ? '&' : '?'}text=${encodeURIComponent(text)}` : '';
 
-// رقم واتساب للعرض من رابط مثل https://wa.me/84326853884
+// رقم واتساب للعرض من رابط مثل https://wa.me/963996614220
 export const whatsappDisplay = (link: string): string => {
   const m = link.match(/(\d{6,})/);
   return m ? `+${m[1]}` : link;

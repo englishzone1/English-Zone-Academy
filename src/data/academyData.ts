@@ -11,7 +11,7 @@ import {
 } from '../types';
 
 export const OFFICIAL_CONTACTS: SocialLinks = {
-  whatsapp: 'https://wa.me/84326853884',
+  whatsapp: 'https://wa.me/963996614220',
   email: 'englishzoneabc123@gmail.com',
   youtube: 'https://youtube.com/@englishzonewithamal?si=qhhnT1Ws_grCKc2s',
   instagram: 'https://www.instagram.com/englishzoneabc?vrfl=MWVtaHBxNXQxanBoaQ==',
