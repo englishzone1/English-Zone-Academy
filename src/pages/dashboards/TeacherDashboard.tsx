@@ -16,6 +16,7 @@ import { toEZAvatar } from '../../components/avatar/ezAvatar';
 import { squarePhoto } from '../../services/studentHubService';
 import { ChatHub } from '../../components/chat/ChatHub';
 import { TeacherProfileEditor } from '../../components/teacher/TeacherProfileEditor';
+import { useSessionState } from '../../hooks/useSessionState';
 
 interface TeacherDashboardProps {
   navigate: (route: string) => void;
@@ -29,7 +30,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
   const { user, firebaseUser, logout, saveAvatarConfig, refreshProfile } = useAuth();
   const isAr = language === 'ar';
   const tr = (en: string, ar: string) => (isAr ? ar : en);
-  const [tab, setTab] = useState<Tab>('students');
+  const [tab, setTab] = useSessionState<Tab>('ez_tab_teacher', 'students');
   const [notice, setNotice] = useState('');
 
   const notify = (msg: string) => {

@@ -9,6 +9,7 @@ import { DailyChallenge } from './DailyChallenge';
 import { useAcademySettings } from '../../hooks/useAcademySettings';
 import { studentHubService } from '../../services/studentHubService';
 import { whatsappWithText } from '../../hooks/useAcademySettings';
+import { useSessionState } from '../../hooks/useSessionState';
 
 interface Props {
   isAr: boolean;
@@ -35,7 +36,7 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
       setPtSaved(tr('Could not save', 'تعذر الحفظ'));
     }
   };
-  const [tab, setTab] = useState<'library' | 'community' | 'offers'>('library');
+  const [tab, setTab] = useSessionState<'library' | 'community' | 'offers'>('ez_tab_visitor', 'library');
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

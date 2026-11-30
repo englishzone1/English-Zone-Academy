@@ -67,6 +67,7 @@ import { sendTestEmail, resetTodayLimit } from '../../services/emailNotify';
 import { AdminLibraryManager } from '../../components/admin/AdminLibraryManager';
 import { ChatHub } from '../../components/chat/ChatHub';
 import { AdminCurricula } from '../../components/admin/AdminCurricula';
+import { useSessionState } from '../../hooks/useSessionState';
 
 interface AdminDashboardProps {
   navigate: (route: string) => void;
@@ -114,7 +115,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const adminName = user?.fullName || tr('Super Administrator', 'المدير العام');
 
-  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [activeTab, setActiveTab] = useSessionState<TabId>('ez_tab_admin', 'overview');
   const [chatInitial, setChatInitial] = useState<string | undefined>(undefined);
 
   // عند فتح لوحة الإدارة: تحديث لوحات المجموعات التي يراها الطلاب (الاسم والنقاط)

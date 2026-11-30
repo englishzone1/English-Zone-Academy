@@ -39,6 +39,7 @@ import { DailyChallenge } from '../../components/student/DailyChallenge';
 import { useAcademySettings, formatMoney } from '../../hooks/useAcademySettings';
 import { useUnreadMessages } from '../../hooks/useUnreadMessages';
 import { ReferralOffers } from '../../components/student/ReferralOffers';
+import { useSessionState } from '../../hooks/useSessionState';
 
 interface StudentDashboardProps {
   navigate: (route: string) => void;
@@ -59,7 +60,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   const unreadMsgs = useUnreadMessages('student', firebaseUser?.uid);
   const isAr = language === 'ar';
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'group' | 'groupchat' | 'community' | 'stars' | 'curriculum' | 'library' | 'homework' | 'messages' | 'feedback' | 'subscription' | 'offers'>('overview');
+  const [activeTab, setActiveTab] = useSessionState<'overview' | 'group' | 'groupchat' | 'community' | 'stars' | 'curriculum' | 'library' | 'homework' | 'messages' | 'feedback' | 'subscription' | 'offers'>('ez_tab_student', 'overview');
   const [homeworkList, setHomeworkList] = useState<HomeworkRecord[]>([]);
   // تنبيه أحمر على «المكتبة» عند نشر كتب أو مجلة جديدة لم تفتحها الطالبة بعد
   const libSeenKey = `ez_lib_seen_${firebaseUser?.uid || ''}`;
