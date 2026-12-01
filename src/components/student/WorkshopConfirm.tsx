@@ -54,9 +54,7 @@ export const WorkshopConfirm: React.FC<{ isAr: boolean; name: string; onLogout: 
       /* ignore */
     }
     setDone(true);
-    window.setTimeout(() => {
-      window.location.href = page.groupLink;
-    }, 1500);
+    window.location.href = page.groupLink;
   };
 
   if (!loaded)
