@@ -153,7 +153,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
         {tab === 'students' && <AdminStudentsManager onNotice={notify} teacherMode />}
         {tab === 'results' && <AdminHomeworkResults onNotice={notify} teacherMode />}
         {tab === 'curriculum' && (
-          <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-sm min-w-0 overflow-hidden">
             <CurriculumStaffView isAr={isAr} role="teacher" />
           </div>
         )}

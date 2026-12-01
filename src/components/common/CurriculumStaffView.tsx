@@ -52,12 +52,12 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-2">
+    <div className="space-y-5 min-w-0 max-w-full">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <BookOpen className="w-6 h-6 text-[#D4AF37]" />
         <h2 className="font-serif-luxury font-bold text-2xl text-[#0A192F]">{tr('Curriculum', 'المنهج')}</h2>
         {ids.length > 1 && (
-          <select value={cid} onChange={(e) => setCid(e.target.value)} className="ms-auto px-3 py-2 rounded-xl border text-sm">
+          <select value={cid} onChange={(e) => setCid(e.target.value)} className="w-full sm:w-auto sm:ms-auto min-w-0 max-w-full truncate px-3 py-2 rounded-xl border text-sm bg-white">
             {ids.map((i) => (
               <option key={i} value={i}>{nameOf(i)}</option>
             ))}
@@ -100,7 +100,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
               setAsTeacher(v === 'teacher');
               setAsStage(v === 'teacher' ? 0 : Number(v));
             }}
-            className="px-3 py-1.5 rounded-xl border text-xs"
+            className="min-w-0 max-w-full truncate px-3 py-1.5 rounded-xl border text-xs bg-white"
           >
             <option value="0">{tr('Administration (everything)', 'الإدارة (كل شيء)')}</option>
             <option value="teacher">{tr('The teacher', 'المعلمة')}</option>

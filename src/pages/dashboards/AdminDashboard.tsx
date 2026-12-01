@@ -1124,7 +1124,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         {activeTab === 'messages' && <AdminMessagesManager onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'curricula' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
+            <div className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-sm min-w-0 overflow-hidden">
               <CurriculumStaffView isAr={isAr} role="admin" onNotice={(msg) => notify(msg, 4000)} />
             </div>
             <details className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm">
