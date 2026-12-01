@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useAcademySettings, whatsappDisplay, handleFromUrl } from '../hooks/useAcademySettings';
+import { useAcademySettings, handleFromUrl } from '../hooks/useAcademySettings';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { 
@@ -69,7 +69,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ navigate }) => {
   const contactChannels = [
     {
       title: t.contact.whatsappCardTitle,
-      value: whatsappDisplay(contacts.whatsapp),
+      value: language === 'ar' ? 'انضم عبر واتساب' : 'Join on WhatsApp',
       sub: t.contact.whatsappCardDesc,
       href: contacts.whatsapp,
       icon: Phone,

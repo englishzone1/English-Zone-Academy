@@ -2,7 +2,7 @@ import React from 'react';
 import { usePlacementLink } from '../../hooks/usePlacementLink';
 import { useLanguage } from '../../context/LanguageContext';
 import { Logo } from '../common/Logo';
-import { useAcademySettings, whatsappDisplay } from '../../hooks/useAcademySettings';
+import { useAcademySettings } from '../../hooks/useAcademySettings';
 import { useSiteSection } from '../../hooks/useSiteContent';
 import { 
   Mail, 
@@ -230,7 +230,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               <li className="flex items-start gap-2">
                 <span className="text-[#D4AF37] font-semibold">WhatsApp:</span>
                 <a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-white underline">
-                  {whatsappDisplay(contacts.whatsapp)}
+                  {language === 'ar' ? 'انضم عبر واتساب' : 'Join on WhatsApp'}
                 </a>
               </li>
               )}
