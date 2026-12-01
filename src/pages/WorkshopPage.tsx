@@ -53,7 +53,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ws) return;
-    if (form.name.trim().length < 3) return setError(tr('Please write your full name as it should appear on the certificate.', '{اكتب|اكتبي} {اسمك|اسمكِ} الكامل كما تريدينه على الشهادة.'));
+    if (form.name.trim().length < 3) return setError(tr('Please write your full name as it should appear on the certificate.', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة.'));
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(tr('Please write a valid email.', '{اكتب|اكتبي} بريدًا إلكترونيًا صحيحًا.'));
     if (form.feedback.trim().length < 5) return setError(tr('Please share a short feedback about the workshop.', '{اكتب|اكتبي} {رأيك|رأيكِ} في الورشة ولو بجملة قصيرة.'));
     setSending(true);
@@ -180,7 +180,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
             <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
             <div>
-              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Full name (as on the certificate) *', 'الاسم الكامل كما تريدينه على الشهادة *')}</label>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Write your full name as you want it on the certificate *', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة *')}</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -214,7 +214,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               <input type="range" min={1} max={10} value={form.benefit} onChange={(e) => setForm({ ...form, benefit: Number(e.target.value) })} className="w-full accent-[#D4AF37]" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your feedback *', '{رأيك|رأيكِ} في الورشة *')}</label>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('What do you think of the workshop? *', 'ما {رأيك|رأيكِ} في الورشة؟ *')}</label>
+              <p className="text-[11px] text-[var(--ink)] opacity-80 mb-1.5">{tr('We would love to hear your opinion, impressions and suggestions to improve our upcoming workshops.', 'يسعدنا جدًا معرفة رأيكم بالورشة، ومشاركتكم انطباعاتكم واقتراحاتكم لتطوير ورشاتنا القادمة.')}</p>
               <textarea rows={4} value={form.feedback} onChange={(e) => setForm({ ...form, feedback: e.target.value })} maxLength={2000} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
             </div>
             {error && <p className="text-xs text-red-600">{error}</p>}
