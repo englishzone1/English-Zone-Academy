@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AdminMemberProfile } from './AdminMemberProfile';
-import { Download, MessageCircle, Mail, Search, CheckCircle2, Trash2 } from 'lucide-react';
+import { Download, MessageCircle, Mail, Search, CheckCircle2, Trash2, Copy } from 'lucide-react';
+import { copyText } from '../../utils/copyText';
 
 interface Props {
   users: any[];
@@ -32,6 +33,20 @@ export const AdminVisitors: React.FC<Props> = ({ users, isAr, enrolledIds = [], 
     return digits.length >= 8 ? `https://wa.me/${digits}` : '';
   };
 
+  // إيميلات من سجّلت اليوم (حسب تاريخ جهاز الإدارة)
+  const [copiedToday, setCopiedToday] = useState('');
+  const todayEmails = useMemo(() => {
+    const now = new Date();
+    const same = (d: Date) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    return Array.from(new Set(users.filter((u) => u.email && u.createdAt && same(new Date(u.createdAt))).map((u) => String(u.email).trim())));
+  }, [users]);
+  const copyTodayEmails = async () => {
+    if (!todayEmails.length) return;
+    await copyText(todayEmails.join(', '));
+    setCopiedToday(String(todayEmails.length));
+    setTimeout(() => setCopiedToday(''), 2500);
+  };
+
   const exportExcel = () => {
     const cell = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const head = [tr('Name', 'الاسم'), tr('Email', 'البريد'), tr('WhatsApp', 'واتساب'), tr('Country', 'الدولة'), tr('Age', 'العمر'), tr('Joined', 'تاريخ التسجيل')];
@@ -59,10 +74,18 @@ export const AdminVisitors: React.FC<Props> = ({ users, isAr, enrolledIds = [], 
             )}
           </p>
         </div>
-        <button onClick={exportExcel} disabled={!visitors.length} className="self-start px-3 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
-          <Download className="w-4 h-4" />
-          {tr('Download Excel', 'تحميل Excel')}
-        </button>
+        <div className="self-start flex flex-wrap gap-2">
+          <button onClick={copyTodayEmails} disabled={!todayEmails.length} className="px-3 py-2 rounded-xl border border-[#0A192F] text-[#0A192F] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
+            <Copy className="w-4 h-4" />
+            {copiedToday
+              ? tr(`✓ Copied ${copiedToday} emails`, `✓ تم نسخ ${copiedToday} إيميل`)
+              : tr(`Copy today's emails (${todayEmails.length})`, `نسخ إيميلات من سجّل اليوم (${todayEmails.length})`)}
+          </button>
+          <button onClick={exportExcel} disabled={!visitors.length} className="px-3 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
+            <Download className="w-4 h-4" />
+            {tr('Download Excel', 'تحميل Excel')}
+          </button>
+        </div>
       </div>
 
       <div className="relative">
