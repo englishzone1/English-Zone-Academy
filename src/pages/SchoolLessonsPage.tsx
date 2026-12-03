@@ -1,0 +1,428 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowLeft, School, X, CheckCircle2, Loader2, MessageCircle, ShieldCheck, FileText, ChevronDown } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import { useSchoolLessons } from '../hooks/useSchoolLessons';
+import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
+import { SL_SERVICES } from '../components/home/SchoolLessonsBox';
+import { schoolLessonsService, money, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
+
+const COUNTRIES: [string, string][] = [
+  ['السعودية', 'Saudi Arabia'],
+  ['قطر', 'Qatar'],
+  ['الإمارات', 'UAE'],
+  ['البحرين', 'Bahrain'],
+  ['عُمان', 'Oman'],
+  ['الكويت', 'Kuwait'],
+  ['أخرى', 'Other']
+];
+
+export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curriculumId?: string }> = ({ navigate, curriculumId }) => {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const { config, active, ready } = useSchoolLessons();
+  const settings = useAcademySettings();
+  const Back = isAr ? ArrowRight : ArrowLeft;
+
+  const cur: SLCurriculum | undefined = useMemo(() => active.find((c) => c.id === curriculumId), [active, curriculumId]);
+  const [grade, setGrade] = useState<SLGrade | null>(null);
+  const [booking, setBooking] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
+
+  useEffect(() => {
+    setGrade(null);
+    setBooking(false);
+  }, [curriculumId]);
+
+  const name = (x: { nameAr: string; nameEn: string }) => (isAr ? x.nameAr : x.nameEn);
+  const terms = config ? (isAr ? config.termsAr : config.termsEn) : '';
+  const slogan = config ? (isAr ? config.sloganAr : config.sloganEn) : '';
+  const intro = config ? (isAr ? config.introAr : config.introEn) : '';
+  const sessions = config?.packageSessions || 8;
+  const minutes = config?.sessionMinutes || 60;
+
+  if (!ready) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-sm text-gray-500">
+        <Loader2 className="w-5 h-5 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F5] pb-16" dir={isAr ? 'rtl' : 'ltr'}>
+      {/* الرأس */}
+      <section className="bg-gradient-to-b from-[#0A192F] to-[#102445] text-white px-4 pt-6 pb-10 border-b-4 border-red-600">
+        <div className="max-w-6xl mx-auto space-y-5">
+          <button
+            onClick={() => navigate(cur ? 'school-lessons' : 'home')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-bold hover:bg-white/20"
+          >
+            <Back className="w-4 h-4" />
+            {cur ? tr('All curricula', 'كل المناهج') : tr('Back to home', 'العودة للرئيسية')}
+          </button>
+          <div className="text-center space-y-3">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600 text-white text-sm font-bold">
+              <School className="w-4 h-4" />
+              {tr('School curricula', 'المناهج الدراسية')}
+            </span>
+            <h1 className="font-serif-luxury font-bold text-3xl sm:text-4xl text-[#F3E5AB]">{cur ? name(cur) : tr('Private lessons for every curriculum', 'دروس خصوصية لكل المناهج')}</h1>
+            {intro && <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">{intro}</p>}
+          </div>
+          {slogan && (
+            <div className="max-w-3xl mx-auto rounded-2xl bg-white text-center px-5 py-4 border-2 border-[#D4AF37] shadow-lg">
+              <p className="font-extrabold text-lg sm:text-xl text-red-700 leading-relaxed">{slogan}</p>
+            </div>
+          )}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
+            {SL_SERVICES.map((s) => (
+              <div key={s.en} className="flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs font-bold">
+                <s.icon className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{isAr ? s.ar : s.en}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-6xl mx-auto px-4 mt-8 space-y-8">
+        {active.length === 0 && (
+          <p className="text-center text-sm text-gray-500">{tr('Curricula will be announced soon.', 'ستُعلن المناهج قريبًا.')}</p>
+        )}
+
+        {/* قائمة المناهج */}
+        {!cur && active.length > 0 && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {active.map((c) => {
+              const prices = c.grades.map((g) => g.price).filter((p) => p > 0);
+              const from = prices.length ? Math.min(...prices) : 0;
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => navigate(`school-lessons/${c.id}`)}
+                  className={`text-start rounded-3xl p-5 border-2 bg-white shadow-sm hover:shadow-lg transition-all space-y-2 ${c.kind === 'international' ? 'border-[#D4AF37]' : 'border-red-200 hover:border-red-600'}`}
+                >
+                  <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${c.kind === 'international' ? 'bg-[#D4AF37] text-[#0A192F]' : 'bg-red-600 text-white'}`}>
+                    {c.kind === 'international' ? tr('International', 'دولي') : tr('National', 'وطني')}
+                  </span>
+                  <h2 className="font-bold text-lg text-[#0A192F]">{name(c)}</h2>
+                  <p className="text-xs text-gray-500">{tr(`${c.grades.length} grades`, `${c.grades.length} صفًا دراسيًا`)}</p>
+                  {from > 0 && (
+                    <p className="text-sm font-bold text-red-700">
+                      {tr(`From ${money(from)} per lesson`, `يبدأ من ${money(from)} للحصة`)}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* صفوف المنهج */}
+        {cur && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {cur.grades.map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setGrade(g)}
+                className="text-start rounded-2xl p-4 bg-white border-2 border-red-100 hover:border-red-600 hover:shadow-md transition-all space-y-1.5"
+              >
+                <h3 className="font-bold text-[#0A192F]">{name(g)}</h3>
+                <p className="text-xs text-gray-500 line-clamp-2">{isAr ? g.subjectsAr : g.subjectsEn}</p>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-sm font-extrabold text-red-700">{money(g.price)} <span className="text-[11px] font-bold text-gray-500">/ {tr('lesson', 'الحصة')}</span></span>
+                  <span className="text-[11px] font-bold text-[#AA820A]">{tr('Details', 'التفاصيل')}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+        {cur === undefined && curriculumId && active.length > 0 && (
+          <p className="text-center text-sm text-gray-500">{tr('This curriculum is not available.', 'هذا المنهج غير متاح.')}</p>
+        )}
+
+        {/* الشروط */}
+        {terms && (
+          <div className="rounded-3xl bg-white border-2 border-[#D4AF37]/50 p-5 space-y-3">
+            <button onClick={() => setShowTerms((v) => !v)} className="w-full flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 font-bold text-[#0A192F]">
+                <FileText className="w-5 h-5 text-red-600" />
+                {tr('Terms & conditions', 'الشروط والأحكام')}
+              </span>
+              <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showTerms ? 'rotate-180' : ''}`} />
+            </button>
+            <p className="text-sm font-bold text-red-700 flex items-start gap-2">
+              <ShieldCheck className="w-5 h-5 shrink-0" />
+              {tr('Booking requires the parent’s full commitment to the lesson terms.', 'الحجز يتطلب التزامًا تامًا من ولي الأمر بشروط الحصص.')}
+            </p>
+            {showTerms && <div className="text-sm text-gray-700 leading-loose whitespace-pre-line border-t border-gray-100 pt-3">{terms}</div>}
+          </div>
+        )}
+      </div>
+
+      {/* تفاصيل الصف */}
+      {cur && grade && !booking && (
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setGrade(null)}>
+          <div className="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-red-700">{name(cur)}</p>
+                <h2 className="font-bold text-xl text-[#0A192F]">{name(grade)}</h2>
+              </div>
+              <button onClick={() => setGrade(null)} className="p-2 rounded-xl hover:bg-gray-100" aria-label={tr('Close', 'إغلاق')}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#FAF8F5] border border-gray-200 p-3 text-sm">
+              <p className="font-bold text-[#0A192F] mb-1">{tr('Subjects', 'المواد')}</p>
+              <p className="text-gray-700">{isAr ? grade.subjectsAr : grade.subjectsEn}</p>
+            </div>
+
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-[#0A192F] text-[#F3E5AB]">
+                  <th className="p-2 text-start rounded-ss-xl"></th>
+                  <th className="p-2">{tr(`Lesson (${minutes} min)`, `الحصة (${minutes} دقيقة)`)}</th>
+                  <th className="p-2 rounded-se-xl">{tr(`Monthly package (${sessions} lessons)`, `الباقة الشهرية (${sessions} حصص)`)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-gray-100">
+                  <td className="p-2 font-bold">{tr('All subjects', 'جميع المواد')}</td>
+                  <td className="p-2 text-center font-extrabold text-red-700">{money(grade.price)}</td>
+                  <td className="p-2 text-center font-extrabold text-red-700">{money(grade.packagePrice)}</td>
+                </tr>
+                {!!grade.sciencePrice && (
+                  <tr>
+                    <td className="p-2 font-bold">{tr('Science subjects', 'المواد العلمية')}</td>
+                    <td className="p-2 text-center font-extrabold text-red-700">{money(grade.sciencePrice)}</td>
+                    <td className="p-2 text-center font-extrabold text-red-700">{money(grade.sciencePackagePrice)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            <div className="space-y-1.5">
+              <p className="font-bold text-sm text-[#0A192F]">{tr('Included', 'يشمل الاشتراك')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {SL_SERVICES.map((s) => (
+                  <div key={s.en} className="flex items-center gap-2 text-xs font-bold text-[#0A192F] bg-red-50 border border-red-100 rounded-xl px-2.5 py-2">
+                    <s.icon className="w-4 h-4 text-red-600 shrink-0" />
+                    {isAr ? s.ar : s.en}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {terms && (
+              <details className="rounded-2xl border-2 border-red-200 p-3">
+                <summary className="cursor-pointer text-sm font-bold text-red-700">{tr('Terms: full commitment from the parent is required', 'الشروط: الالتزام التام من ولي الأمر شرط للحجز')}</summary>
+                <div className="text-xs text-gray-700 leading-loose whitespace-pre-line mt-2">{terms}</div>
+              </details>
+            )}
+
+            <button onClick={() => setBooking(true)} className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-base">
+              {tr('Book now', '{احجز|احجزي} الآن')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* نموذج الحجز */}
+      {cur && grade && booking && (
+        <BookingForm
+          isAr={isAr}
+          curriculum={cur}
+          grade={grade}
+          terms={terms}
+          whatsapp={settings.whatsapp}
+          onClose={() => {
+            setBooking(false);
+            setGrade(null);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+const BookingForm: React.FC<{
+  isAr: boolean;
+  curriculum: SLCurriculum;
+  grade: SLGrade;
+  terms: string;
+  whatsapp: string;
+  onClose: () => void;
+}> = ({ isAr, curriculum, grade, terms, whatsapp, onClose }) => {
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const { user } = useAuth();
+  const curName = isAr ? curriculum.nameAr : curriculum.nameEn;
+  const gradeName = isAr ? grade.nameAr : grade.nameEn;
+  const [f, setF] = useState({
+    parentName: String((user as any)?.fullName || ''),
+    whatsapp: '',
+    country: '',
+    subjects: '',
+    preferredTimes: '',
+    sessionsPerMonth: 8,
+    notes: ''
+  });
+  const [agreed, setAgreed] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState(false);
+
+  const set = (k: keyof typeof f, v: any) => setF((p) => ({ ...p, [k]: v }));
+  const inp = 'w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-red-500';
+
+  const submit = async () => {
+    setErr('');
+    if (f.parentName.trim().length < 2) return setErr(tr('Please enter the parent’s name.', 'يرجى كتابة اسم ولي الأمر.'));
+    if (f.whatsapp.replace(/\D/g, '').length < 7) return setErr(tr('Please enter a valid WhatsApp number.', 'يرجى كتابة رقم واتساب صحيح.'));
+    if (!f.country) return setErr(tr('Please choose the country.', 'يرجى اختيار الدولة.'));
+    if (f.subjects.trim().length < 2) return setErr(tr('Please write the subjects you need.', 'يرجى كتابة المواد المطلوبة.'));
+    if (!agreed) return setErr(tr('Please agree to the terms to continue.', 'يرجى الموافقة على الشروط للمتابعة.'));
+    setBusy(true);
+    try {
+      await schoolLessonsService.createBooking({
+        parentName: f.parentName.trim().slice(0, 80),
+        whatsapp: f.whatsapp.trim().slice(0, 30),
+        country: f.country,
+        curriculumId: curriculum.id,
+        curriculumName: curName.slice(0, 120),
+        gradeId: grade.id,
+        gradeName: gradeName.slice(0, 120),
+        subjects: f.subjects.trim().slice(0, 300),
+        preferredTimes: f.preferredTimes.trim().slice(0, 300),
+        sessionsPerMonth: Math.max(1, Math.min(40, Math.round(Number(f.sessionsPerMonth) || 8))),
+        notes: f.notes.trim().slice(0, 1000),
+        agreed: true
+      });
+      setDone(true);
+    } catch (e: any) {
+      setErr(tr('Could not send the booking. Please try again.', 'تعذر إرسال الحجز. يرجى المحاولة مرة أخرى.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const waText = isAr
+    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${f.subjects}\nالمواعيد المناسبة: ${f.preferredTimes}`
+    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${f.subjects}\nPreferred times: ${f.preferredTimes}`;
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+      <div className="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 space-y-4" onClick={(e) => e.stopPropagation()} dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-red-700">{curName}</p>
+            <h2 className="font-bold text-lg text-[#0A192F]">{done ? tr('Booking received', 'تم استلام طلب الحجز') : tr(`Book: ${gradeName}`, `حجز: ${gradeName}`)}</h2>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-xl hover:bg-gray-100" aria-label={tr('Close', 'إغلاق')}>
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {done ? (
+          <div className="text-center space-y-4 py-2">
+            <CheckCircle2 className="w-14 h-14 text-green-600 mx-auto" />
+            <p className="text-sm text-gray-700 leading-relaxed">
+              {tr('Your booking reached the academy. Complete it on WhatsApp so we can confirm the schedule and the teacher.', 'وصل طلب الحجز إلى الأكاديمية. {أكمل|أكملي} الحجز عبر واتساب لنؤكد المواعيد والمعلمة.')}
+            </p>
+            {whatsapp && (
+              <a
+                href={whatsappWithText(whatsapp, waText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-5 h-5" />
+                {tr('Complete the booking on WhatsApp', '{أكمل|أكملي} الحجز عبر واتساب')}
+              </a>
+            )}
+            <button onClick={onClose} className="w-full py-2.5 rounded-2xl border border-gray-300 text-sm font-bold text-gray-700">
+              {tr('Back', 'رجوع')}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Parent’s name', 'اسم ولي الأمر')}</span>
+              <input className={inp} value={f.parentName} onChange={(e) => set('parentName', e.target.value)} maxLength={80} />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('WhatsApp number (with country code)', 'رقم الواتساب (مع رمز الدولة)')}</span>
+              <input className={inp} dir="ltr" inputMode="tel" value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} maxLength={30} placeholder="+966 5x xxx xxxx" />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Country', 'الدولة')}</span>
+              <select className={inp} value={f.country} onChange={(e) => set('country', e.target.value)}>
+                <option value="">{tr('Choose…', '{اختر|اختاري}…')}</option>
+                {COUNTRIES.map(([ar, en]) => (
+                  <option key={en} value={isAr ? ar : en}>
+                    {isAr ? ar : en}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-xl bg-[#FAF8F5] border border-gray-200 px-3 py-2">
+                <span className="text-gray-500 block">{tr('Curriculum', 'المنهج')}</span>
+                <span className="font-bold text-[#0A192F]">{curName}</span>
+              </div>
+              <div className="rounded-xl bg-[#FAF8F5] border border-gray-200 px-3 py-2">
+                <span className="text-gray-500 block">{tr('Grade', 'الصف')}</span>
+                <span className="font-bold text-[#0A192F]">{gradeName}</span>
+              </div>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Subjects needed', 'المواد المطلوبة')}</span>
+              <input className={inp} value={f.subjects} onChange={(e) => set('subjects', e.target.value)} maxLength={300} placeholder={isAr ? grade.subjectsAr : grade.subjectsEn} />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Suitable days and times', 'الأيام والأوقات المناسبة')}</span>
+              <input className={inp} value={f.preferredTimes} onChange={(e) => set('preferredTimes', e.target.value)} maxLength={300} />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Lessons per month', 'عدد الحصص شهريًا')}</span>
+              <select className={inp} value={f.sessionsPerMonth} onChange={(e) => set('sessionsPerMonth', Number(e.target.value))}>
+                {[4, 8, 12, 16].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-bold text-gray-700">{tr('Notes', 'ملاحظات')}</span>
+              <textarea className={inp} rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} maxLength={1000} />
+            </label>
+
+            <div className="rounded-2xl border-2 border-red-200 bg-red-50/50 p-3 space-y-2">
+              <label className="flex items-start gap-2 text-sm font-bold text-[#0A192F] cursor-pointer">
+                <input type="checkbox" className="mt-1 w-4 h-4 accent-red-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                <span>{tr('I agree to all the terms and commit fully to the lesson times.', 'أوافق على جميع الشروط وألتزم التزامًا تامًا بمواعيد الحصص.')}</span>
+              </label>
+              {terms && (
+                <button onClick={() => setShowTerms((v) => !v)} className="text-xs font-bold text-red-700 underline">
+                  {showTerms ? tr('Hide the terms', 'إخفاء الشروط') : tr('Read the terms', 'قراءة الشروط')}
+                </button>
+              )}
+              {showTerms && <div className="text-xs text-gray-700 leading-loose whitespace-pre-line max-h-60 overflow-y-auto">{terms}</div>}
+            </div>
+
+            {err && <p className="text-sm font-bold text-red-700">{err}</p>}
+
+            <button onClick={submit} disabled={busy} className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold flex items-center justify-center gap-2">
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+              {tr('Send the booking', 'إرسال الحجز')}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

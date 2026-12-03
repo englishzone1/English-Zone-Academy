@@ -26,6 +26,7 @@ import {
 , Mic } from 'lucide-react';
 import { EnglishZoneEmblem } from '../components/common/Logo';
 import { FeaturesShowcase } from '../components/home/FeaturesShowcase';
+import { SchoolLessonsBox } from '../components/home/SchoolLessonsBox';
 import { EnglishClubHomeSection } from '../components/englishClub/EnglishClubHomeSection';
 import { StudentReviewsSection } from '../components/reviews/StudentReviewsSection';
 import { VerifiedTestimonials } from '../components/reviews/VerifiedTestimonials';
@@ -113,6 +114,11 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* المناهج الدراسية: مربع ظاهر دائمًا */}
+      <section className="px-4 py-8 bg-[#FAF8F5]">
+        <SchoolLessonsBox isAr={language === 'ar'} navigate={navigate} />
       </section>
 
       {/* 1. ACADEMY FEATURES & BENEFITS: نظرة عامة ثم شرائح دائرية */}

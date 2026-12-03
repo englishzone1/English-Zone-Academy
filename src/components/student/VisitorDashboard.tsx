@@ -5,6 +5,7 @@ import { ReferralOffers } from './ReferralOffers';
 import { BookOpen, Newspaper, GraduationCap, MessageCircle, LogOut, Gift, Target, Users, BadgePercent, Mic } from 'lucide-react';
 import { CommunityFeed } from '../community/CommunityFeed';
 import { CompleteProfile } from './CompleteProfile';
+import { SchoolLessonsBox } from '../home/SchoolLessonsBox';
 import { DailyChallenge } from './DailyChallenge';
 import { useAcademySettings } from '../../hooks/useAcademySettings';
 import { studentHubService } from '../../services/studentHubService';
@@ -100,6 +101,9 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
           </button>
           </div>
         </div>
+
+        {/* المناهج الدراسية: مربع ظاهر دائمًا */}
+        <SchoolLessonsBox isAr={isAr} navigate={navigate} compact />
 
         {/* زر الاشتراك الكبير المضيء */}
         <button

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SchoolLessonsBox } from '../../components/home/SchoolLessonsBox';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { AvatarRenderer } from '../../components/avatar/AvatarRenderer';
@@ -515,6 +516,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
               <LogOut className="w-4 h-4" />
             </button>
           </div>
+        </div>
+
+        {/* المناهج الدراسية: مربع ظاهر دائمًا */}
+        <div className="mt-6">
+          <SchoolLessonsBox isAr={isAr} navigate={navigate} compact />
         </div>
 
         {/* Tabs */}
