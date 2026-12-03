@@ -20,7 +20,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [ws, setWs] = useState<Workshop | null>(null);
   const [loading, setLoading] = useState(true);
   const [cert, setCert] = useState<CertificateRecord | null>(null);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', country: '', rating: 5, benefit: 8, feedback: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', country: '', rating: 5, benefit: 10, feedback: '' });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [rendering, setRendering] = useState(false);
