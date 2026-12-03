@@ -55,7 +55,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     if (!ws) return;
     if (form.name.trim().length < 3) return setError(tr('Please write your full name as it should appear on the certificate.', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة.'));
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(tr('Please write a valid email.', '{اكتب|اكتبي} بريدًا إلكترونيًا صحيحًا.'));
-    if (form.feedback.trim().length < 5) return setError(tr('Please share a short feedback about the workshop.', '{اكتب|اكتبي} {رأيك|رأيكِ} في الورشة ولو بجملة قصيرة.'));
+    if (form.feedback.trim().split(/\s+/).filter(Boolean).length < 4) return setError(tr('Please write at least one full sentence (4 words or more) about what you learned.', '{اكتب|اكتبي} جملة كاملة على الأقل (4 كلمات أو أكثر) عمّا {استفدته|استفدتِه} من الورشة.'));
     setSending(true);
     setError('');
     try {
@@ -214,8 +214,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               <input type="range" min={1} max={10} value={form.benefit} onChange={(e) => setForm({ ...form, benefit: Number(e.target.value) })} className="w-full accent-[#D4AF37]" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('What do you think of the workshop? *', 'ما {رأيك|رأيكِ} في الورشة؟ *')}</label>
-              <p className="text-[11px] text-[var(--ink)] opacity-80 mb-1.5">{tr('We would love to hear your opinion, impressions and suggestions to improve our upcoming workshops.', 'يسعدنا جدًا معرفة رأيكم بالورشة، ومشاركتكم انطباعاتكم واقتراحاتكم لتطوير ورشاتنا القادمة.')}</p>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('What was the most useful thing you learned in the workshop? *', 'ما أكثر شيء {استفدتَ|استفدتِ} منه في الورشة؟ *')}</label>
+              <p className="text-[11px] text-[var(--ink)] opacity-80 mb-1.5">{tr('Write a sentence or two for anyone thinking of joining our next workshops: what you learned and how you felt.', '{اكتب|اكتبي} جملة أو جملتين لمن يفكر في حضور ورشاتنا القادمة: ماذا {تعلّمت|تعلّمتِ} وكيف كان شعورك.')}</p>
               <textarea rows={4} value={form.feedback} onChange={(e) => setForm({ ...form, feedback: e.target.value })} maxLength={2000} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
             </div>
             {error && <p className="text-xs text-red-600">{error}</p>}

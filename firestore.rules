@@ -236,7 +236,8 @@ service cloud.firestore {
       allow get, list: if resource.data.isApproved == true || isAdmin();
 
       // فقط طالب مشترك (اشتراكه مفعّل) يكتب تقييمًا باسمه، فيظهر «تقييم موثّق»
-      allow create: if isActiveStudent() &&
+      // والإدارة تنشر آراء حضور الورش التي تختارها (نسخة عامة بالاسم الأول والدولة فقط)
+      allow create: if isAdmin() || (isActiveStudent() &&
         request.resource.data.isApproved == false &&
         request.resource.data.studentId == request.auth.uid &&
         request.resource.data.keys().hasOnly([
@@ -244,7 +245,7 @@ service cloud.firestore {
           'level', 'quoteEn', 'quoteAr', 'rating', 'isApproved', 'submittedAt', 'studentId'
         ]) &&
         request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
-        request.resource.data.quoteEn is string && request.resource.data.quoteEn.size() <= 1000;
+        request.resource.data.quoteEn is string && request.resource.data.quoteEn.size() <= 1000);
 
       allow update, delete: if isAdmin();
     }

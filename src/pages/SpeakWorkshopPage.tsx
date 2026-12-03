@@ -8,6 +8,7 @@ import { auth } from '../services/firebase';
 import { validRealName, latinDigits } from '../components/student/CompleteProfile';
 import { GoogleSignInButton, OrDivider, googleErrorMessage } from '../components/common/GoogleSignInButton';
 import { WsBackdrop, wsVars } from '../components/common/WorkshopTheme';
+import { WorkshopReviewsStrip } from '../components/reviews/WorkshopReviewsStrip';
 import { workshopPageService, WorkshopPage, DEFAULT_GROUP_LINK, joinUrl, currentJoinUrl } from '../services/workshopService';
 
 // صفحة الورشة المجانية «تحدّث بالإنجليزية وابنِ ثقتك» برابط مستقل (/workshop):
@@ -306,6 +307,7 @@ export const SpeakWorkshopPage: React.FC<{ navigate: (route: string) => void; wo
           )}
         </div>
       </div>
+      <WorkshopReviewsStrip />
       <p className="relative z-10 text-center text-[11px] text-[var(--muted)] mt-6">English Zone Academy | Learn • Speak • Grow</p>
     </div>
   );

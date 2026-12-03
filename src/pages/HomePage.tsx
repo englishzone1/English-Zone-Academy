@@ -332,7 +332,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
 
       {/* STUDENT REVIEWS & FEEDBACK GALLERY */}
       <StudentReviewsSection previewLimit={6} />
-      <VerifiedTestimonials limit={3} title />
+      <VerifiedTestimonials limit={6} title onMore={() => navigate('testimonials')} />
     </div>
   );
 };
