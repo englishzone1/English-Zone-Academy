@@ -124,10 +124,11 @@ export const schoolLessonsService = {
   async getConfig(fresh = false): Promise<SLConfig> {
     if (!cached || fresh) {
       cached = getDoc(doc(db, 'school_lessons', 'config'))
-        .then((s) => (s.exists() ? normalizeSLConfig(s.data()) : { ...EMPTY_SL_CONFIG }))
+        // لم تُحفظ إعدادات بعد: نعرض المناهج والأسعار والشروط المتفق عليها مع الإدارة
+        .then((s) => (s.exists() ? normalizeSLConfig(s.data()) : buildAgreedSLConfig()))
         .catch(() => {
           cached = null;
-          return { ...EMPTY_SL_CONFIG };
+          return buildAgreedSLConfig();
         });
     }
     return cached;
