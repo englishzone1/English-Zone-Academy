@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { VerifiedTestimonials } from './VerifiedTestimonials';
 import { useLanguage } from '../../context/LanguageContext';
 import { feedbackReviewsService } from '../../services/feedbackReviewsService';
 import { FeedbackScreenshot, ReviewCategory } from '../../types/reviews';
@@ -305,6 +306,9 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
             )}
           </>
         )}
+
+        {/* آراء متدربي الورش التي نشرتها الإدارة، ضمن نفس قسم الآراء */}
+        <VerifiedTestimonials only="workshop" title plain limit={previewLimit ? 6 : undefined} />
       </div>
 
       {/* Accessible Lightbox Modal */}

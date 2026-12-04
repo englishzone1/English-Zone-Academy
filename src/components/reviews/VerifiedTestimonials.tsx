@@ -4,7 +4,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { studentHubService } from '../../services/studentHubService';
 
 // آراء الطلاب المكتوبة التي وافقت عليها الإدارة، مع علامة «تقييم موثّق» لمن كتبها طالب مشترك
-export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; onMore?: () => void }> = ({ limit, title = false, onMore }) => {
+// only: «students» آراء الطلاب المشتركين، «workshop» آراء متدربي الورش (تنشرها الإدارة)
+export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; onMore?: () => void; only?: 'students' | 'workshop'; plain?: boolean }> = ({ limit, title = false, onMore, only = 'students', plain = false }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [items, setItems] = useState<any[]>([]);
@@ -12,18 +13,31 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; o
   useEffect(() => {
     studentHubService
       .getApprovedTestimonials()
-      .then((list) => setItems(limit ? list.slice(0, limit) : list))
+      .then((all) => {
+        const list = all.filter((x) => (only === 'workshop' ? x.source === 'workshop' : x.source !== 'workshop'));
+        setItems(limit ? list.slice(0, limit) : list);
+      })
       .catch((err) => console.error('Error loading testimonials:', err));
-  }, [limit]);
+  }, [limit, only]);
 
   if (!items.length) return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className={`${plain ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'} py-10 space-y-6`} dir={isAr ? 'rtl' : 'ltr'}>
       {title && (
         <div className="text-center space-y-1">
-          <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#0A192F]">{isAr ? 'ماذا يقول طلابنا' : 'What our students say'}</h2>
-          <p className="text-sm text-gray-500">{isAr ? 'آراء حقيقية من طلاب الأكاديمية وحضور ورشاتها' : 'Real reviews from our students and workshop attendees'}</p>
+          <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#0A192F]">
+            {only === 'workshop' ? (isAr ? 'ماذا يقول متدربونا' : 'What our trainees say') : isAr ? 'ماذا يقول طلابنا' : 'What our students say'}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {only === 'workshop'
+              ? isAr
+                ? 'آراء حقيقية من حضور ورشات الأكاديمية'
+                : 'Real reviews from our workshop attendees'
+              : isAr
+              ? 'تقييمات حقيقية من طلاب مشتركين في الأكاديمية'
+              : 'Real reviews from enrolled academy students'}
+          </p>
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
