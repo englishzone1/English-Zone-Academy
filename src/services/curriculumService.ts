@@ -3,7 +3,8 @@ import { db } from './firebase';
 
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
-  { id: 'ef5-a1', titleAr: 'منهج أكسفورد English File – المستوى الأول (المبتدئين)', titleEn: 'Oxford English File – Level 1 (Beginner)' },
+  { id: 'ef5-a1', titleAr: 'منهج أكسفورد — المستوى A1 (Beginner)', titleEn: 'Oxford — Level A1 (Beginner)' },
+  { id: 'ef5-a2', titleAr: 'منهج أكسفورد — المستوى A2 (Elementary)', titleEn: 'Oxford — Level A2 (Elementary)' },
   { id: 'g4-t1', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 ];
 
@@ -11,6 +12,12 @@ export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
 export const INTERACTIVE_COURSES: Record<string, { src: string; titleAr: string; titleEn: string }> = {
   'g4-t1': { src: '/grade4/index.html', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 };
+
+// منهج أكسفورد: مستويات داخل منهج واحد
+export const OXFORD_LEVELS: { id: string; level: string; bookAr: string; bookEn: string }[] = [
+  { id: 'ef5-a1', level: 'A1', bookAr: 'English File Beginner', bookEn: 'English File Beginner' },
+  { id: 'ef5-a2', level: 'A2', bookAr: 'English File Elementary', bookEn: 'English File Elementary' }
+];
 
 // كتب المراحل وملحق الكتاب (ملفات PDF داخل الموقع)
 // كل كتاب: مجلد صور الصفحات (يُقرأ داخل الموقع) + ملف PDF للتحميل
@@ -24,10 +31,19 @@ const efBook = (name: string, count: number): CurriculumBook => ({
   count,
   pdf: `/curriculum/ef5-a1/books/888b3c80cf9c-${name}.pdf?v=2`
 });
-export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; appendix: CurriculumBook }> = {
+// كتب A2: الصور داخل الموقع، وملف PDF بحجمه الأصلي من GitHub (أكبر من حد ملفات الموقع)
+const a2Book = (name: string, count: number): CurriculumBook => ({
+  folder: `/curriculum/ef5-a2/books/f46e504bd5a6/${name}`,
+  count,
+  pdf: `https://raw.githubusercontent.com/englishzone1/English-Zone-Academy/main/downloads/ef5-a2/f46e504bd5a6-${name}.pdf`
+});
+export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; appendix?: CurriculumBook }> = {
   'ef5-a1': {
     stages: [efBook('stage1', 93), efBook('stage2', 88), efBook('stage3', 80)],
     appendix: efBook('appendix', 61)
+  },
+  'ef5-a2': {
+    stages: [a2Book('stage1', 102), a2Book('stage2', 90), a2Book('stage3', 85)]
   }
 };
 
@@ -55,6 +71,11 @@ export const CURRICULUM_EXTRAS: Record<string, CurriculumExtra[]> = {
 
 // مراحل كل منهج لاختيار مرحلة الطالبة في إدارة الطلاب
 export const CURRICULUM_STAGES: Record<string, { ar: string; en: string }[]> = {
+  'ef5-a2': [
+    { ar: 'المرحلة الأولى (الوحدات 1–4)', en: 'Stage 1 (Units 1–4)' },
+    { ar: 'المرحلة الثانية (الوحدات 5–8)', en: 'Stage 2 (Units 5–8)' },
+    { ar: 'المرحلة الثالثة (الوحدات 9–12)', en: 'Stage 3 (Units 9–12)' }
+  ],
   'ef5-a1': [
     { ar: 'المرحلة الأولى (الوحدات 1–4)', en: 'Stage 1 (Units 1–4)' },
     { ar: 'المرحلة الثانية (الوحدات 5–8)', en: 'Stage 2 (Units 5–8)' },

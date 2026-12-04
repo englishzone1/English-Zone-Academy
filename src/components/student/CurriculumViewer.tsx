@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
-import { curriculumService, CurriculumDoc, drivePreview, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
+import { curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
@@ -33,6 +33,13 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   };
 
   useEffect(() => {
+    // منهج A2: بياناته مرفقة مع الموقع (الصوتيات داخل الموقع)، لا يحتاج تثبيتًا
+    if (curriculumId === 'ef5-a2') {
+      import('../../data/curricula/efA2Seed')
+        .then((m) => setCur(JSON.parse(JSON.stringify(m.EF_A2_SEED)) as CurriculumDoc))
+        .catch(() => setErr('error'));
+      return;
+    }
     curriculumService
       .get(curriculumId)
       .then((d) => (d ? setCur(d) : setErr('not-installed')))
@@ -53,7 +60,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
 
   return (
     <div className="space-y-5">
-      <h3 className="font-bold text-lg text-[#0A192F]">{isAr ? cur.titleAr : cur.titleEn}</h3>
+      <h3 className="font-bold text-lg text-[#0A192F]">{(() => { const c = CURRICULA.find((x) => x.id === cur.id); return c ? (isAr ? c.titleAr : c.titleEn) : isAr ? cur.titleAr : cur.titleEn; })()}</h3>
 
       {extrasShown.length > 0 && (
         <div className="p-4 rounded-2xl bg-[#F4F8F9] border border-[#0e4d5c]/20 space-y-3">
@@ -105,7 +112,13 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
             <span>{player.label}</span>
             <button onClick={() => setPlayer(null)} title={tr('Close', 'إغلاق')}><X className="w-4 h-4" /></button>
           </div>
-          {player.kind === 'audio' && !audioFail ? (
+          {player.kind === 'audio' && player.id.startsWith('local-') ? (
+            audioFail ? (
+              <p className="text-xs text-[#F3E5AB] text-center py-3">{tr('Could not play the recording. Please try again.', 'تعذّر تشغيل التسجيل، حاولي مرة أخرى.')}</p>
+            ) : (
+              <audio key={player.id} controls autoPlay preload="auto" src={`/curriculum/${cur.id}/${player.num}.mp3`} onError={() => setAudioFail(true)} className="w-full" />
+            )
+          ) : player.kind === 'audio' && !audioFail ? (
             <audio
               key={player.id}
               controls
@@ -138,6 +151,13 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
           />
           )}
           {/* روابط Drive: للفتح أو التحميل */}
+          {player.id.startsWith('local-') ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              <a href={`/curriculum/${cur.id}/${player.num}.mp3`} download className="px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#0A192F] text-[11px] font-bold">
+                ⬇ {tr('Download', 'تحميل الملف')}
+              </a>
+            </div>
+          ) : (
           <div className="flex flex-wrap gap-2 pt-1">
             {player.kind !== 'audio' && (
               <button
@@ -168,6 +188,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
               ⬇ {tr('Download', 'تحميل الملف')}
             </a>
           </div>
+          )}
         </div>
       )}
 
@@ -183,9 +204,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
         reading ? (
           <BookReader
             key={reading + stage}
-            folder={reading === 'stage' ? book.folder : books!.appendix.folder}
-            count={reading === 'stage' ? book.count : books!.appendix.count}
-            pdf={reading === 'stage' ? book.pdf : books!.appendix.pdf}
+            folder={reading === 'stage' ? book.folder : books!.appendix!.folder}
+            count={reading === 'stage' ? book.count : books!.appendix!.count}
+            pdf={reading === 'stage' ? book.pdf : books!.appendix!.pdf}
             title={reading === 'stage' ? `${tr('Student book', 'كتاب الطالب')} – ${isAr ? st.titleAr : st.titleEn}` : tr('Book appendix', 'ملحق الكتاب')}
             isAr={isAr}
             onClose={() => setReading(null)}

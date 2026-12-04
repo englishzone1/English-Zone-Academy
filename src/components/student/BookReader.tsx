@@ -129,7 +129,7 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
           ⛶ {tr('Full screen', 'ملء الشاشة')}
         </button>
         {pdf && (
-          <a href={pdf} download className={`${btn} bg-[#D4AF37] text-[#0A192F]`}>
+          <a href={pdf} download target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#D4AF37] text-[#0A192F]`}>
             ⬇ {tr('Download PDF', 'تحميل الكتاب PDF')}
           </a>
         )}
