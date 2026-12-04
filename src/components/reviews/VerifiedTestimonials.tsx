@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Star, BadgeCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { studentHubService } from '../../services/studentHubService';
+import { SwipeRow } from '../common/SwipeRow';
 
 // آراء الطلاب المكتوبة التي وافقت عليها الإدارة، مع علامة «تقييم موثّق» لمن كتبها طالب مشترك
 // only: «students» آراء الطلاب المشتركين، «workshop» آراء متدربي الورش (تنشرها الإدارة)
-export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; onMore?: () => void; only?: 'students' | 'workshop'; plain?: boolean }> = ({ limit, title = false, onMore, only = 'students', plain = false }) => {
+export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; onMore?: () => void; only?: 'students' | 'workshop' | 'all'; plain?: boolean; swipe?: boolean }> = ({ limit, title = false, onMore, only = 'students', plain = false, swipe = false }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [items, setItems] = useState<any[]>([]);
@@ -14,23 +15,29 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; o
     studentHubService
       .getApprovedTestimonials()
       .then((all) => {
-        const list = all.filter((x) => (only === 'workshop' ? x.source === 'workshop' : x.source !== 'workshop'));
+        const list = only === 'all' ? all : all.filter((x) => (only === 'workshop' ? x.source === 'workshop' : x.source !== 'workshop'));
         setItems(limit ? list.slice(0, limit) : list);
       })
       .catch((err) => console.error('Error loading testimonials:', err));
   }, [limit, only]);
 
   if (!items.length) return null;
+  const Wrap = ({ children }: { children: React.ReactNode }) =>
+    swipe ? <SwipeRow dir={isAr ? 'rtl' : 'ltr'}>{children}</SwipeRow> : <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">{children}</div>;
 
   return (
     <div className={`${plain ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'} py-10 space-y-6`} dir={isAr ? 'rtl' : 'ltr'}>
       {title && (
         <div className="text-center space-y-1">
           <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#0A192F]">
-            {only === 'workshop' ? (isAr ? 'ماذا يقول متدربونا' : 'What our trainees say') : isAr ? 'ماذا يقول طلابنا' : 'What our students say'}
+            {only === 'students' ? (isAr ? 'ماذا يقول طلابنا' : 'What our students say') : isAr ? 'ماذا يقول متدربونا' : 'What our trainees say'}
           </h2>
           <p className="text-sm text-gray-500">
-            {only === 'workshop'
+            {only === 'all'
+              ? isAr
+                ? 'آراء مكتوبة من داخل المنصة: طلابنا وحضور ورشاتنا'
+                : 'Written reviews from inside the platform: our students and workshop attendees'
+              : only === 'workshop'
               ? isAr
                 ? 'آراء حقيقية من حضور ورشات الأكاديمية'
                 : 'Real reviews from our workshop attendees'
@@ -40,9 +47,9 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; o
           </p>
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <Wrap>
         {items.map((w) => (
-          <div key={w.id} className="bg-white rounded-3xl p-6 border border-[#D4AF37]/30 shadow-sm space-y-3 flex flex-col">
+          <div key={w.id} className="h-full bg-white rounded-3xl p-6 border border-[#D4AF37]/30 shadow-sm space-y-3 flex flex-col">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -69,7 +76,7 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; o
             </div>
           </div>
         ))}
-      </div>
+      </Wrap>
       {onMore && (
         <div className="text-center">
           <button onClick={onMore} className="px-5 py-2.5 rounded-xl border-2 border-[#D4AF37] text-[#0A192F] text-sm font-bold hover:bg-[#D4AF37]/10">

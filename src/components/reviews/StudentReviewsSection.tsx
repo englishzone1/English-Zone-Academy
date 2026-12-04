@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { SwipeRow } from '../common/SwipeRow';
 import { VerifiedTestimonials } from './VerifiedTestimonials';
 import { useLanguage } from '../../context/LanguageContext';
 import { feedbackReviewsService } from '../../services/feedbackReviewsService';
@@ -10,8 +11,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Images,
-  ChevronDown,
-  ChevronUp
 } from 'lucide-react';
 
 interface StudentReviewsSectionProps {
@@ -33,7 +32,6 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
   const [reviews, setReviews] = useState<FeedbackScreenshot[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<'all' | ReviewCategory>('all');
-  const [showAll, setShowAll] = useState(!previewLimit);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -66,12 +64,8 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
     return reviews.filter((r) => r.category === selectedCategory);
   }, [reviews, selectedCategory]);
 
-  const visibleReviews = useMemo(() => {
-    if (showAll || !previewLimit) return filteredReviews;
-    return filteredReviews.slice(0, previewLimit);
-  }, [filteredReviews, showAll, previewLimit]);
-
-  const hasMoreToShow = Boolean(previewLimit && filteredReviews.length > previewLimit);
+  // كل الصور في شريط عرضي يُسحب (ثلاث ظاهرة على الشاشة الكبيرة)
+  const visibleReviews = filteredReviews;
 
   // Lightbox keyboard navigation
   useEffect(() => {
@@ -215,8 +209,8 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
           </div>
         ) : (
           <>
-            {/* Screenshot Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Screenshot Cards: swipe row */}
+            <SwipeRow dir={dir as 'rtl' | 'ltr'}>
               {visibleReviews.map((item, idx) => {
                 const caption =
                   language === 'ar'
@@ -230,7 +224,7 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
                     aria-label={`${t.reviewsSection.clickToZoom}${caption ? `: ${caption}` : ''}`}
-                    className="group text-start bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-[#D4AF37]/30 shadow-md hover:border-[#D4AF37] hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    className="group w-full h-full text-start bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-[#D4AF37]/30 shadow-md hover:border-[#D4AF37] hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
                   >
                     <div className="relative w-full h-72 sm:h-80 rounded-2xl bg-[#F8F6F1] border border-[#D4AF37]/15 overflow-hidden flex items-center justify-center p-2">
                       <img
@@ -267,48 +261,22 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
                   </button>
                 );
               })}
-            </div>
+            </SwipeRow>
 
-            {/* View All Reviews / Show Less Toggle */}
-            {hasMoreToShow && (
-              <div className="mt-10 text-center">
-                {onViewAllNavigate && !showAll ? (
-                  <button
-                    type="button"
-                    onClick={onViewAllNavigate}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm bg-[#0A192F] text-[#F3E5AB] border border-[#D4AF37]/50 hover:bg-[#162B4D] shadow-lg transition-all"
-                  >
-                    <Images className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                    <span>
-                      {t.reviewsSection.viewAll} ({filteredReviews.length})
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowAll((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm bg-[#0A192F] text-[#F3E5AB] border border-[#D4AF37]/50 hover:bg-[#162B4D] shadow-lg transition-all"
-                  >
-                    <Images className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                    <span>
-                      {showAll
-                        ? t.reviewsSection.showLess
-                        : `${t.reviewsSection.viewAll} (${filteredReviews.length})`}
-                    </span>
-                    {showAll ? (
-                      <ChevronUp className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                    )}
-                  </button>
-                )}
-              </div>
-            )}
           </>
         )}
 
         {/* آراء متدربي الورش التي نشرتها الإدارة، ضمن نفس قسم الآراء */}
-        <VerifiedTestimonials only="workshop" title plain limit={previewLimit ? 6 : undefined} />
+        {/* التقييمات المكتوبة داخل المنصة (الطلاب والمتدربون) في شريط عرضي */}
+        <VerifiedTestimonials only="all" title plain swipe />
+        {onViewAllNavigate && (
+          <div className="text-center mt-2">
+            <button type="button" onClick={onViewAllNavigate} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm bg-[#0A192F] text-[#F3E5AB] border border-[#D4AF37]/50 hover:bg-[#162B4D] shadow-lg transition-all">
+              <Images className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
+              <span>{t.reviewsSection.viewAll}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Accessible Lightbox Modal */}
