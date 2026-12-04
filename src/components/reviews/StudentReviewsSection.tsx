@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SwipeRow } from '../common/SwipeRow';
+import { DeckCarousel } from '../common/DeckCarousel';
 import { VerifiedTestimonials } from './VerifiedTestimonials';
 import { useLanguage } from '../../context/LanguageContext';
 import { feedbackReviewsService } from '../../services/feedbackReviewsService';
@@ -209,59 +209,48 @@ export const StudentReviewsSection: React.FC<StudentReviewsSectionProps> = ({
           </div>
         ) : (
           <>
-            {/* Screenshot Cards: swipe row */}
-            <SwipeRow dir={dir as 'rtl' | 'ltr'}>
-              {visibleReviews.map((item, idx) => {
+            {/* صور الآراء: بطاقات تُسحب مثل «مميزات وفوائد الأكاديمية» */}
+            <DeckCarousel
+              count={visibleReviews.length}
+              ar={dir === 'rtl'}
+              height={(w, wide) => (wide ? Math.round(w * 1.15) : Math.round(w * 1.35))}
+              onActiveClick={(i) => setLightboxIndex(i)}
+              render={(i, active) => {
+                const item = visibleReviews[i];
                 const caption =
                   language === 'ar'
                     ? item.captionAr?.trim() || item.captionEn?.trim()
                     : item.captionEn?.trim() || item.captionAr?.trim();
                 const hasCategory = item.category && item.category !== 'none';
-
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    aria-label={`${t.reviewsSection.clickToZoom}${caption ? `: ${caption}` : ''}`}
-                    className="group w-full h-full text-start bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-[#D4AF37]/30 shadow-md hover:border-[#D4AF37] hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
-                  >
-                    <div className="relative w-full h-72 sm:h-80 rounded-2xl bg-[#F8F6F1] border border-[#D4AF37]/15 overflow-hidden flex items-center justify-center p-2">
+                  <div className="h-full p-3.5 flex flex-col gap-3">
+                    <div className="relative flex-1 min-h-0 rounded-2xl bg-white/95 overflow-hidden flex items-center justify-center p-2">
                       <img
                         src={item.imageDataUrl}
                         alt={caption || getCategoryLabel(item.category) || t.reviewsSection.title}
                         loading="lazy"
                         decoding="async"
-                        className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl"
                       />
-
-                      {/* Hover Zoom Overlay */}
-                      <div className="absolute inset-0 bg-[#0A192F]/0 group-hover:bg-[#0A192F]/25 transition-colors flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity px-3.5 py-2 rounded-xl bg-[#0A192F]/90 text-[#F3E5AB] border border-[#D4AF37]/50 text-xs font-bold flex items-center gap-1.5 shadow-lg">
-                          <ZoomIn className="w-4 h-4 text-[#D4AF37]" aria-hidden="true" />
-                          <span>{t.reviewsSection.clickToZoom}</span>
+                      {active && (
+                        <span className="absolute bottom-2 end-2 px-2.5 py-1 rounded-lg bg-[#0A192F]/85 text-[#F3E5AB] text-[11px] font-bold flex items-center gap-1">
+                          <ZoomIn className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                          {t.reviewsSection.clickToZoom}
                         </span>
-                      </div>
+                      )}
                     </div>
-
                     {(hasCategory || caption) && (
-                      <div className="pt-3.5 px-1.5 space-y-1.5">
+                      <div className="space-y-1 px-1">
                         {hasCategory && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#0A192F]/5 border border-[#D4AF37]/30 text-[#AA820A] text-[11px] font-bold">
-                            {getCategoryLabel(item.category)}
-                          </span>
+                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#0A192F] text-[11px] font-bold">{getCategoryLabel(item.category)}</span>
                         )}
-                        {caption && (
-                          <p className="text-xs sm:text-sm font-medium text-[#0A192F] leading-snug line-clamp-2">
-                            {caption}
-                          </p>
-                        )}
+                        {caption && <p className="text-xs sm:text-sm text-[#F3E5AB] leading-snug line-clamp-2">{caption}</p>}
                       </div>
                     )}
-                  </button>
+                  </div>
                 );
-              })}
-            </SwipeRow>
+              }}
+            />
 
           </>
         )}
