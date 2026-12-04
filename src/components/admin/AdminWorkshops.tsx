@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '../../utils/copyText';
 import { RegPageStrip } from './WorkshopRegPage';
+import { workshopReviewsService, firstName, PublicWorkshopReview } from '../../services/workshopReviewsService';
 import { WsThemePicker, WsTheme } from '../common/WorkshopTheme';
 import { Plus, Copy, Trash2, Edit3, Upload, Save, Download, Link as LinkIcon, Eye, EyeOff, Loader2, X, Star, Files } from 'lucide-react';
 import {
@@ -24,6 +25,7 @@ const FONTS: TextSpot['font'][] = ['Tajawal', 'Cinzel', 'Plus Jakarta Sans'];
 export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => void }> = ({ isAr, onNotice }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const [list, setList] = useState<Workshop[]>([]);
+  const [published, setPublished] = useState<Record<string, PublicWorkshopReview>>({});
   const [regs, setRegs] = useState<WorkshopReg[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Workshop> | null>(null);
@@ -33,6 +35,7 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
     setLoading(true);
     try {
       const [w, r] = await Promise.all([workshopService.list(), workshopService.registrations().catch(() => [])]);
+      workshopReviewsService.listPublished().then(setPublished).catch(() => {});
       setList(w);
       setRegs(r);
     } catch (e: any) {
@@ -240,6 +243,19 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
                   </span>
                 </div>
                 {r.feedback && <p className="text-gray-700 whitespace-pre-line bg-[#FAF8F5] rounded-lg p-2">{r.feedback}</p>}
+                <ReviewPublisher
+                  r={r}
+                  isAr={isAr}
+                  pub={published[r.serial]}
+                  onChange={(v) =>
+                    setPublished((m) => {
+                      const n = { ...m };
+                      if (v) n[r.serial] = v;
+                      else delete n[r.serial];
+                      return n;
+                    })
+                  }
+                />
                 <div className="flex items-center justify-between gap-2">
                   <a href={verifyUrl(r.serial)} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-[#AA820A] underline" dir="ltr">
                     {r.serial}
@@ -505,6 +521,88 @@ const WorkshopEditor: React.FC<{
           {tr('Cancel', 'إلغاء')}
         </button>
       </div>
+    </div>
+  );
+};
+
+
+// نشر رأي في الموقع: الإدارة تختار الرأي وتراجع نصه، ويظهر بالاسم الأول والدولة فقط
+const ReviewPublisher: React.FC<{ r: WorkshopReg; isAr: boolean; pub?: PublicWorkshopReview; onChange: (v: PublicWorkshopReview | null) => void }> = ({ r, isAr, pub, onChange }) => {
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(pub?.studentNameAr || firstName(r.name));
+  const [country, setCountry] = useState(pub?.country || r.country || '');
+  const [text, setText] = useState(pub?.quoteAr || r.feedback || '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const publish = async () => {
+    if (!name.trim() || text.trim().length < 3) return setErr(tr('Write the name and the opinion.', 'اكتبي الاسم والرأي.'));
+    setBusy(true);
+    setErr('');
+    try {
+      onChange(await workshopReviewsService.publish(r, { name, country, text }));
+      setOpen(false);
+    } catch (e: any) {
+      setErr(`${tr('Could not publish:', 'تعذر النشر:')} ${e?.code || ''}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const hide = async () => {
+    setBusy(true);
+    try {
+      await workshopReviewsService.unpublish(r.serial);
+      onChange(null);
+      setOpen(false);
+    } catch (e: any) {
+      setErr(`${tr('Could not hide:', 'تعذر الإخفاء:')} ${e?.code || ''}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 flex-wrap">
+        {pub && (
+          <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+            {tr('Shown on the site', 'منشور في الموقع')}
+          </span>
+        )}
+        <button onClick={() => setOpen((v) => !v)} className="px-2.5 py-1 rounded-lg bg-[#0A192F] text-[#F3E5AB] text-[11px] font-bold">
+          {pub ? tr('Edit on the site', 'تعديل في الموقع') : tr('Publish on the site', 'نشر في الموقع')}
+        </button>
+        {pub && (
+          <button onClick={hide} disabled={busy} className="px-2.5 py-1 rounded-lg border border-gray-300 text-[11px] font-bold text-gray-700 flex items-center gap-1">
+            <EyeOff className="w-3.5 h-3.5" />
+            {tr('Hide', 'إخفاء')}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="rounded-xl border-2 border-[#D4AF37]/50 bg-[#FFFBF0] p-2.5 space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="space-y-0.5">
+              <span className="text-[11px] font-bold text-gray-600">{tr('Name shown', 'الاسم الظاهر')}</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="w-full px-2 py-1.5 rounded-lg border border-gray-300 text-xs" />
+            </label>
+            <label className="space-y-0.5">
+              <span className="text-[11px] font-bold text-gray-600">{tr('Country', 'الدولة')}</span>
+              <input value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} className="w-full px-2 py-1.5 rounded-lg border border-gray-300 text-xs" />
+            </label>
+          </div>
+          <label className="block space-y-0.5">
+            <span className="text-[11px] font-bold text-gray-600">{tr('Opinion (you can fix mistakes before publishing)', 'الرأي (يمكنكِ تصحيح الأخطاء قبل النشر)')}</span>
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={1000} className="w-full px-2 py-1.5 rounded-lg border border-gray-300 text-xs" dir="auto" />
+          </label>
+          {err && <p className="text-[11px] font-bold text-red-700">{err}</p>}
+          <button onClick={publish} disabled={busy} className="px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#0A192F] text-xs font-bold flex items-center gap-1 disabled:opacity-60">
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+            {pub ? tr('Save on the site', 'حفظ في الموقع') : tr('Publish', 'نشر')}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

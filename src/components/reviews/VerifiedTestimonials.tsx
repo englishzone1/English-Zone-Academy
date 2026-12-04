@@ -4,7 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { studentHubService } from '../../services/studentHubService';
 
 // آراء الطلاب المكتوبة التي وافقت عليها الإدارة، مع علامة «تقييم موثّق» لمن كتبها طالب مشترك
-export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean }> = ({ limit, title = false }) => {
+export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean; onMore?: () => void }> = ({ limit, title = false, onMore }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const [items, setItems] = useState<any[]>([]);
@@ -23,7 +23,7 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean }>
       {title && (
         <div className="text-center space-y-1">
           <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#0A192F]">{isAr ? 'ماذا يقول طلابنا' : 'What our students say'}</h2>
-          <p className="text-sm text-gray-500">{isAr ? 'تقييمات حقيقية من طلاب مشتركين في الأكاديمية' : 'Real reviews from enrolled academy students'}</p>
+          <p className="text-sm text-gray-500">{isAr ? 'آراء حقيقية من طلاب الأكاديمية وحضور ورشاتها' : 'Real reviews from our students and workshop attendees'}</p>
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -47,11 +47,22 @@ export const VerifiedTestimonials: React.FC<{ limit?: number; title?: boolean }>
             </p>
             <div className="text-xs font-bold text-[#0A192F]">
               {(isAr ? w.studentNameAr : w.studentNameEn) || w.studentNameAr}
+              {w.country ? <span className="text-gray-500 font-normal"> – {w.country}</span> : null}
               {w.level ? <span className="text-gray-400 font-normal"> • {w.level}</span> : null}
+              {w.source === 'workshop' && (isAr ? w.roleAr : w.roleEn) ? (
+                <span className="block text-[11px] font-normal text-[#AA820A] mt-0.5">{isAr ? w.roleAr : w.roleEn}</span>
+              ) : null}
             </div>
           </div>
         ))}
       </div>
+      {onMore && (
+        <div className="text-center">
+          <button onClick={onMore} className="px-5 py-2.5 rounded-xl border-2 border-[#D4AF37] text-[#0A192F] text-sm font-bold hover:bg-[#D4AF37]/10">
+            {isAr ? 'عرض كل الآراء' : 'See all reviews'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

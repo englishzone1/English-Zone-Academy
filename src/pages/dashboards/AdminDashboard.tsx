@@ -58,6 +58,7 @@ import { CURRENCIES } from '../../hooks/useAcademySettings';
 import { useUnreadMessages } from '../../hooks/useUnreadMessages';
 import { CurriculumStaffView } from '../../components/common/CurriculumStaffView';
 import { AdminWorkshops } from '../../components/admin/AdminWorkshops';
+import { AdminSchoolLessons } from '../../components/admin/AdminSchoolLessons';
 import { AdminReferrals } from '../../components/admin/AdminReferrals';
 import { AdminVoiceRooms } from '../../components/admin/AdminVoiceRooms';
 import { AdminDailyChallenge } from '../../components/admin/AdminDailyChallenge';
@@ -85,6 +86,7 @@ type TabId =
   | 'blog'
   | 'messages'
   | 'workshops'
+  | 'school'
   | 'referrals'
   | 'voicerooms'
   | 'challenge'
@@ -727,6 +729,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     { id: 'pricing', labelEn: 'Tuition & Stages', labelAr: 'الأسعار والمراحل' },
     { id: 'english_club', labelEn: 'English Club Config', labelAr: 'إعدادات نادي الإنجليزية' },
     { id: 'stars_audit', labelEn: 'Stars Audit Ledger', labelAr: 'سجل تدقيق النجوم' },
+    { id: 'school', labelEn: 'School curricula & bookings', labelAr: 'المناهج الدراسية والحجوزات' },
     { id: 'workshops', labelEn: 'Workshops & Certificates', labelAr: 'الورش والشهادات' },
     { id: 'referrals', labelEn: 'Referrals & Rewards', labelAr: 'الدعوات والمكافآت' },
     { id: 'voicerooms', labelEn: 'Voice rooms', labelAr: 'الغرف الصوتية' },
@@ -1138,6 +1141,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         {activeTab === 'chats' && firebaseUser && (
           <ChatHub key={chatInitial || 'hub'} me={{ uid: firebaseUser.uid, name: adminName, role: 'admin' }} isAr={isAr} initial={chatInitial} />
         )}
+        {activeTab === 'school' && <AdminSchoolLessons isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'workshops' && <AdminWorkshops isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'referrals' && <AdminReferrals isAr={isAr} onNotice={(msg) => notify(msg, 4000)} />}
         {activeTab === 'voicerooms' && <AdminVoiceRooms isAr={isAr} navigate={navigate} />}

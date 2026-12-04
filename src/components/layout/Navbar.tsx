@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../common/Logo';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { useAcademySettings } from '../../hooks/useAcademySettings';
+import { useSchoolLessons } from '../../hooks/useSchoolLessons';
 import {
   Gift, 
   Menu, 
@@ -18,7 +19,8 @@ import {
   UserCheck,
   GraduationCap,
   User,
-  MessageSquare
+  MessageSquare,
+  School
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -34,6 +36,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMoreDropdownOpen, setIsMoreDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { active: schoolCurricula } = useSchoolLessons();
+  const showSchool = schoolCurricula.length > 0 && (user as any)?.role !== 'teacher';
+  // زر «المناهج الدراسية» الأحمر: ظاهر دائمًا في الشريط العلوي
+  const schoolBtn = (short: boolean) =>
+    showSchool ? (
+      <button
+        onClick={() => handleNav('school-lessons')}
+        className={`${short ? 'px-2.5 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-1.5 shadow-[0_0_14px_rgba(220,38,38,0.55)] whitespace-nowrap ${currentRoute.startsWith('school-lessons') ? 'ring-2 ring-white/70' : ''}`}
+      >
+        <School className={short ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
+        {short ? (language === 'ar' ? 'المناهج' : 'Curricula') : language === 'ar' ? 'المناهج الدراسية' : 'School curricula'}
+      </button>
+    ) : null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -216,6 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
 
           {/* Action CTAs & Language Switcher */}
           <div className="hidden md:flex items-center gap-3">
+            {schoolBtn(false)}
             <LanguageSwitcher />
 
             {user ? (
@@ -258,6 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 md:hidden">
+            {schoolBtn(true)}
             <LanguageSwitcher />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

@@ -30,6 +30,7 @@ import { WorkshopPage } from './pages/WorkshopPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 import { VisitorJoinPage } from './pages/VisitorJoinPage';
 import { SpeakWorkshopPage } from './pages/SpeakWorkshopPage';
+import { SchoolLessonsPage } from './pages/SchoolLessonsPage';
 
 // رابط الورشة المستقل: /workshop يفتح صفحة الورشة مباشرة
 // و /workshop/<id> يفتح صفحة التسجيل في ورشة محددة من لوحة الإدارة
@@ -203,6 +204,8 @@ function MainApp() {
       // الغرف الصوتية: لكل من سجّل في المنصة
       case 'rooms':
         return <VoiceRoomsPage navigate={navigate} />;
+      case 'school-lessons':
+        return <SchoolLessonsPage navigate={navigate} />;
       case 'blog':
         return <BlogPage navigate={navigate} />;
       case 'english-club':
@@ -268,6 +271,9 @@ function MainApp() {
         }
         if (currentRoute.startsWith('join-workshop/')) {
           return <SpeakWorkshopPage key={currentRoute} navigate={navigate} workshopId={currentRoute.slice('join-workshop/'.length).split(/[/?]/)[0]} />;
+        }
+        if (currentRoute.startsWith('school-lessons/')) {
+          return <SchoolLessonsPage key={currentRoute} navigate={navigate} curriculumId={currentRoute.slice('school-lessons/'.length).split(/[/?]/)[0]} />;
         }
         if (currentRoute.startsWith('library/')) {
           return <LibraryPage key={currentRoute} navigate={navigate} focusId={currentRoute.slice('library/'.length)} />;

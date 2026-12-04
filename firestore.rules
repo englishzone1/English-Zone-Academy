@@ -236,7 +236,8 @@ service cloud.firestore {
       allow get, list: if resource.data.isApproved == true || isAdmin();
 
       // فقط طالب مشترك (اشتراكه مفعّل) يكتب تقييمًا باسمه، فيظهر «تقييم موثّق»
-      allow create: if isActiveStudent() &&
+      // والإدارة تنشر آراء حضور الورش التي تختارها (نسخة عامة بالاسم الأول والدولة فقط)
+      allow create: if isAdmin() || (isActiveStudent() &&
         request.resource.data.isApproved == false &&
         request.resource.data.studentId == request.auth.uid &&
         request.resource.data.keys().hasOnly([
@@ -244,7 +245,7 @@ service cloud.firestore {
           'level', 'quoteEn', 'quoteAr', 'rating', 'isApproved', 'submittedAt', 'studentId'
         ]) &&
         request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
-        request.resource.data.quoteEn is string && request.resource.data.quoteEn.size() <= 1000;
+        request.resource.data.quoteEn is string && request.resource.data.quoteEn.size() <= 1000);
 
       allow update, delete: if isAdmin();
     }
@@ -383,6 +384,39 @@ service cloud.firestore {
     // --- متابعة الدعوات ومكافآت السفيرات: الإدارة فقط ---
     match /referral_status/{regId} {
       allow read, write: if isAdmin();
+    }
+
+    // --- المناهج الدراسية والدروس الخصوصية ---
+    // المناهج والأسعار والشروط: قراءة عامة، والإدارة فقط تعدّل
+    match /school_lessons/{docId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // طلبات الحجز: أي زائر ينشئ طلبًا واحدًا بحقول محددة، والإدارة فقط تقرأ وتعدّل الحالة وتحذف
+    match /school_bookings/{bookingId} {
+      allow create: if bookingId.matches('^SB-[A-Z0-9]{8}$') &&
+        request.resource.data.keys().hasOnly(['id', 'parentName', 'whatsapp', 'country', 'curriculumId', 'curriculumName', 'gradeId', 'gradeName', 'subjects', 'preferredTimes', 'sessionsPerMonth', 'notes', 'agreed', 'status', 'createdAt']) &&
+        request.resource.data.id == bookingId &&
+        request.resource.data.parentName is string && request.resource.data.parentName.size() >= 2 && request.resource.data.parentName.size() <= 80 &&
+        request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() >= 6 && request.resource.data.whatsapp.size() <= 30 &&
+        request.resource.data.country is string && request.resource.data.country.size() <= 60 &&
+        request.resource.data.curriculumId is string && request.resource.data.curriculumId.size() <= 64 &&
+        request.resource.data.curriculumName is string && request.resource.data.curriculumName.size() <= 120 &&
+        request.resource.data.gradeId is string && request.resource.data.gradeId.size() <= 64 &&
+        request.resource.data.gradeName is string && request.resource.data.gradeName.size() <= 120 &&
+        request.resource.data.subjects is string && request.resource.data.subjects.size() <= 300 &&
+        request.resource.data.preferredTimes is string && request.resource.data.preferredTimes.size() <= 300 &&
+        request.resource.data.sessionsPerMonth is int && request.resource.data.sessionsPerMonth >= 1 && request.resource.data.sessionsPerMonth <= 40 &&
+        request.resource.data.notes is string && request.resource.data.notes.size() <= 1000 &&
+        request.resource.data.agreed == true &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
+      allow get, list, delete: if isAdmin();
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status in ['new', 'contacted', 'confirmed', 'cancelled'];
     }
 
     // --- الورش المجانية والشهادات ---
