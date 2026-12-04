@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Maximize2, X } from 'lucide-react';
+import { bookRoute } from '../../pages/BookPage';
 
 interface Props {
   folder: string; // e.g. /curriculum/ef5-a1/books/<token>/stage1
@@ -24,7 +25,6 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
       return 1;
     }
   });
-  const [zoom, setZoom] = useState(1);
   const [loading, setLoading] = useState(true);
   const box = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
@@ -56,10 +56,11 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const full = () => {
-    const el: any = document.getElementById('book-reader');
-    if (el?.requestFullscreen) el.requestFullscreen().catch(() => undefined);
-    else if (el?.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  // فتح الكتاب في صفحة منفصلة بحجم كامل (ككتاب عادي)
+  const openBig = () => {
+    const url = `${window.location.origin}${window.location.pathname}#/${bookRoute({ f: folder, c: count, t: title, p: pdf, n: page })}`;
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) window.location.href = url;
   };
 
   const btn = 'px-3 py-1.5 rounded-lg text-[11px] font-bold';
@@ -74,8 +75,8 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
 
       <div
         ref={box}
-        className="relative bg-white rounded-xl overflow-auto max-h-[85vh]"
-        onTouchStart={(e) => (touch.current = zoom === 1 ? e.touches[0].clientX : null)}
+        className="relative bg-white rounded-xl overflow-hidden flex items-center justify-center py-2"
+        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touch.current === null) return;
           const dx = e.changedTouches[0].clientX - touch.current;
@@ -83,6 +84,9 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
           if (Math.abs(dx) > 60) go(dx < 0 ? page + 1 : page - 1);
         }}
       >
+        <button onClick={openBig} title={tr('Open the book full size', 'فتح الكتاب بحجم كامل')} className="absolute top-2 end-2 z-10 w-9 h-9 rounded-full bg-[#0A192F]/85 text-[#F3E5AB] border border-[#D4AF37] flex items-center justify-center shadow">
+          <Maximize2 className="w-4 h-4" />
+        </button>
         {loading && <p className="absolute inset-x-0 top-6 text-center text-xs text-gray-400">{tr('Loading page…', 'جارٍ تحميل الصفحة…')}</p>}
         <img
           key={page}
@@ -90,8 +94,9 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
           alt={`${title} – ${page}`}
           onLoad={() => setLoading(false)}
           onError={() => setLoading(false)}
-          style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
-          className="block mx-auto select-none"
+          onClick={openBig}
+          style={{ maxHeight: '62vh', maxWidth: '100%', width: 'auto', height: 'auto' }}
+          className="block mx-auto select-none cursor-zoom-in shadow"
           draggable={false}
         />
       </div>
@@ -118,19 +123,15 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))} disabled={zoom <= 1} className={`${btn} bg-white/10 text-[#F3E5AB] border border-[#D4AF37]/60 disabled:opacity-40`}>
-          − {tr('Zoom out', 'تصغير')}
-        </button>
-        <button onClick={() => setZoom((z) => Math.min(3, z + 0.5))} className={`${btn} bg-white/10 text-[#F3E5AB] border border-[#D4AF37]/60`}>
-          + {tr('Zoom in', 'تكبير')}
-        </button>
-        <button onClick={full} className={`${btn} bg-white text-[#0A192F]`}>
-          ⛶ {tr('Full screen', 'ملء الشاشة')}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button onClick={openBig} className="px-4 py-3 rounded-xl bg-white text-[#0A192F] text-sm font-bold flex items-center justify-center gap-2">
+          <Maximize2 className="w-4 h-4" />
+          {tr('Open the book full size', 'فتح الكتاب بحجم كامل')}
         </button>
         {pdf && (
-          <a href={pdf} download target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#D4AF37] text-[#0A192F]`}>
-            ⬇ {tr('Download PDF', 'تحميل الكتاب PDF')}
+          <a href={pdf} download target="_blank" rel="noopener noreferrer" className="px-4 py-3 rounded-xl bg-[#D4AF37] text-[#0A192F] text-sm font-bold flex items-center justify-center gap-2 shadow">
+            <Download className="w-5 h-5" />
+            {tr('Download the book (PDF)', 'تحميل الكتاب كاملًا PDF')}
           </a>
         )}
       </div>

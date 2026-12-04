@@ -12,6 +12,7 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { ProgramsPage } from './pages/ProgramsPage';
 import { CurriculumPage } from './pages/CurriculumPage';
+import { BookPage } from './pages/BookPage';
 import { PricingPage } from './pages/PricingPage';
 import { OffersPage } from './pages/OffersPage';
 import { AboutPage } from './pages/AboutPage';
@@ -142,7 +143,7 @@ function MainApp() {
   // المعلم لا يرى صفحات الموقع العامة (الأسعار والعروض والتسجيل…): لوحته فقط، بلا شعار ولا قوائم
   const teacherOnly = isTeacher && !isAdmin && !isSuperAdmin;
   // الغرفة الصوتية تملأ الشاشة (بلا القائمة العلوية والتذييل)
-  const bare = teacherOnly || currentRoute === 'staff' || currentRoute === 'speak-workshop' || currentRoute.startsWith('join-workshop/') || currentRoute.startsWith('workshop/') || currentRoute.startsWith('room/');
+  const bare = teacherOnly || currentRoute === 'staff' || currentRoute === 'speak-workshop' || currentRoute.startsWith('join-workshop/') || currentRoute.startsWith('workshop/') || currentRoute.startsWith('room/') || currentRoute.startsWith('book/');
   useEffect(() => {
     if (teacherOnly) document.title = 'لوحة المعلم';
   }, [teacherOnly]);
@@ -152,7 +153,8 @@ function MainApp() {
       teacherOnly &&
       !['teacher-dashboard', 'portal', 'homework', 'avatar-studio', 'login', 'student-login', 'staff', 'rooms', 'board'].includes(currentRoute) &&
       !currentRoute.startsWith('hw-answers/') &&
-      !currentRoute.startsWith('room/')
+      !currentRoute.startsWith('room/') &&
+      !currentRoute.startsWith('book/')
     ) {
       return <TeacherDashboard navigate={navigate} />;
     }
@@ -266,6 +268,9 @@ function MainApp() {
           return <LoadingScreen />;
         }
         // صفحة الورشة العامة وصفحة التحقق من الشهادة
+        if (currentRoute.startsWith('book/')) {
+          return <BookPage key={currentRoute} data={currentRoute.slice('book/'.length)} navigate={navigate} />;
+        }
         if (currentRoute.startsWith('room/')) {
           return <VoiceRoomPage key={currentRoute} roomId={currentRoute.slice('room/'.length).split(/[/?]/)[0]} navigate={navigate} />;
         }
@@ -347,7 +352,8 @@ function MainApp() {
     isAuthenticated &&
     !isLoading &&
     !['portal', 'student-dashboard', 'teacher-dashboard', 'admin-dashboard', 'admin-login', 'login', 'student-login', 'homework'].includes(currentRoute) &&
-    !currentRoute.startsWith('room/');
+    !currentRoute.startsWith('room/') &&
+    !currentRoute.startsWith('book/');
 
   return (
     <div className="flex flex-col min-h-screen">
