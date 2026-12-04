@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { CEFR_LEVELS_INFO, CURRICULUM_PREVIEW } from '../data/academyData';
 import { CEFRLevel, StageId } from '../types';
 import { usePublishedCourses } from '../hooks/useSiteContent';
+import { OxfordMosaic } from '../components/curriculum/OxfordMosaic';
 import { 
   BookOpen, 
   MessageSquare, 
@@ -89,6 +90,9 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* منهج أكسفورد: التقسيم وشكل الكتب (فسيفساء) */}
+        <OxfordMosaic isAr={language === 'ar'} onRegister={() => navigate('register')} />
         
         {/* Level Summary Banner */}
         <div className="bg-white rounded-3xl p-8 border border-[#D4AF37]/30 shadow-md mb-8">

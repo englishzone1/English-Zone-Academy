@@ -13,7 +13,8 @@ export const AdminCurricula: React.FC<Props> = ({ isAr, onNotice }) => {
   const [doc, setDoc] = useState<CurriculumDoc | null>(null);
   const [books, setBooks] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const cid = CURRICULA[0].id;
+  const [cid, setCid] = useState(CURRICULA[0].id);
+  const curInfo = CURRICULA.find((c) => c.id === cid) || CURRICULA[0];
 
   const load = async () => {
     try {
@@ -25,15 +26,16 @@ export const AdminCurricula: React.FC<Props> = ({ isAr, onNotice }) => {
     }
   };
   useEffect(() => {
+    setDoc(null);
     load();
-  }, []);
+  }, [cid]);
 
   // تثبيت/تحديث ملفات المنهج من البيانات المرفقة مع الموقع (مع الإبقاء على روابط الكتب)
   const install = async () => {
     setBusy(true);
     try {
-      const { EF_A1_SEED } = await import('../../data/curricula/efA1Seed');
-      const seed: CurriculumDoc = JSON.parse(JSON.stringify(EF_A1_SEED));
+      const raw = cid === 'ef5-a2' ? (await import('../../data/curricula/efA2Seed')).EF_A2_SEED : (await import('../../data/curricula/efA1Seed')).EF_A1_SEED;
+      const seed: CurriculumDoc = JSON.parse(JSON.stringify(raw));
       seed.stages = seed.stages.map((s) => ({ ...s, bookId: doc?.stages.find((x) => x.key === s.key)?.bookId || undefined }));
       await curriculumService.save(seed);
       onNotice(tr('Curriculum installed.', 'تم تثبيت المنهج.'));
@@ -85,8 +87,25 @@ export const AdminCurricula: React.FC<Props> = ({ isAr, onNotice }) => {
         </p>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        {CURRICULA.filter((c) => c.id.startsWith('ef5-')).map((c) => (
+          <button
+            key={c.id}
+            onClick={() => setCid(c.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border ${cid === c.id ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-[#0A192F] border-gray-200'}`}
+          >
+            {isAr ? c.titleAr : c.titleEn}
+          </button>
+        ))}
+      </div>
+
       <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#D4AF37]/40 space-y-3">
-        <h3 className="font-bold text-sm text-[#0A192F]">{isAr ? CURRICULA[0].titleAr : CURRICULA[0].titleEn}</h3>
+        <h3 className="font-bold text-sm text-[#0A192F]">{isAr ? curInfo.titleAr : curInfo.titleEn}</h3>
+        {cid === 'ef5-a2' ? (
+          <p className="text-xs text-gray-600">
+            {tr('Ready: the books, recordings and Arabic grammar pages work directly. Choose it for a student from Students > manage > Curriculum.', 'جاهز: الكتب والتسجيلات وشرح القواعد تعمل مباشرة دون تثبيت. اختاريه للطالبة من: الطلاب ← إدارة الطالبة ← المنهج.')}
+          </p>
+        ) : (<>
         <p className="text-xs text-gray-600">
           {doc
             ? tr(`Installed: ${tracks} recordings, ${videos} videos.`, `مثبّت: ${tracks} تسجيلًا صوتيًا و${videos} فيديو.`)
@@ -96,9 +115,10 @@ export const AdminCurricula: React.FC<Props> = ({ isAr, onNotice }) => {
           <Download className="w-4 h-4" />
           {doc ? tr('Update recordings & videos', 'تحديث الصوتيات والفيديوهات') : tr('Install the curriculum', 'تثبيت المنهج')}
         </button>
+        </>)}
       </div>
 
-      {doc && (
+      {doc && cid === 'ef5-a1' && (
         <div className="space-y-3">
           <h3 className="font-bold text-sm text-[#0A192F]">{tr('Stage books (Drive links)', 'كتب المراحل (روابط Drive)')}</h3>
           {doc.stages.map((s) => (
