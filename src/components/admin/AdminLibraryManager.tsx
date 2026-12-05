@@ -319,7 +319,7 @@ export const AdminLibraryManager: React.FC<Props> = ({ kind, isAr, onNotice }) =
                   <span className="text-[11px] text-gray-500">
                     {mag ? b.issue || '' : `${catLabel(b.category)} • ${b.level === 'All Levels' ? tr('All levels', 'كل المستويات') : b.level}`}
                   </span>
-                  {b.description && <p className="text-[11px] text-gray-500 truncate">{b.description}</p>}
+                  {b.description && <p className="text-[11px] text-gray-500 truncate min-w-0">{b.description}</p>}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">

@@ -301,14 +301,14 @@ export const AdminMessagesManager: React.FC<Props> = ({ onNotice, teacherMode = 
                   <AvatarRenderer config={people[t.id]?.avatarConfig} gender={(people[t.id] as any)?.gender} size={36} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-xs text-[#0A192F] truncate">
+                      <span className="font-bold text-xs text-[#0A192F] truncate min-w-0">
                         {t.name}
                         {people[t.id]?.potential && <span className="ms-1 text-[9px] font-semibold text-gray-400">{tr('(potential)', '(محتمل)')}</span>}
                       </span>
                       {t.last && <span className="text-[10px] text-gray-400 shrink-0">{new Date(lastAt(t.last)).toLocaleDateString()}</span>}
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-gray-500 truncate">
+                      <span className="text-[11px] text-gray-500 truncate min-w-0">
                         {t.last ? (t.last.reply && lastAt(t.last) === t.last.repliedAt ? t.last.reply : t.last.message) : tr('Start a chat', 'ابدئي محادثة')}
                       </span>
                       <span className="flex items-center gap-1 shrink-0">

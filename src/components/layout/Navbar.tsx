@@ -46,7 +46,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
         className={`${short ? 'px-2.5 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-1.5 shadow-[0_0_14px_rgba(220,38,38,0.55)] whitespace-nowrap ${currentRoute.startsWith('school-lessons') ? 'ring-2 ring-white/70' : ''}`}
       >
         <School className={short ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
-        {short ? (language === 'ar' ? 'المناهج' : 'Curricula') : language === 'ar' ? 'المناهج الدراسية' : 'School curricula'}
+        {short ? (
+          language === 'ar' ? 'المناهج' : 'Curricula'
+        ) : (
+          <>
+            <span className="2xl:hidden">{language === 'ar' ? 'المناهج' : 'Curricula'}</span>
+            <span className="hidden 2xl:inline">{language === 'ar' ? 'المناهج الدراسية' : 'School curricula'}</span>
+          </>
+        )}
       </button>
     ) : null;
 
@@ -132,19 +139,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 min-w-0">
           {/* Brand Logo */}
           <Logo variant="dark" onClick={() => handleNav('home')} />
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 min-w-0">
             {navLinks.map((link) => {
               const isActive = currentRoute === link.id;
               return (
                 <button
                   key={link.id}
                   onClick={() => handleNav(link.id)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`${['about', 'contact'].includes(link.id) ? 'hidden 2xl:block ' : ''}px-2 2xl:px-3 py-2 rounded-lg text-[13px] 2xl:text-sm font-medium whitespace-nowrap transition-all ${
                     link.id === 'curriculum'
                       ? `bg-gradient-to-r from-[#D4AF37] to-[#AA820A] text-[#0A192F] font-bold shadow-[0_0_12px_rgba(212,175,55,0.55)] hover:brightness-110 ${isActive ? 'ring-2 ring-white/70' : ''}`
                       : isActive
@@ -168,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
             <div className="relative">
               <button
                 onClick={() => setIsMoreDropdownOpen(!isMoreDropdownOpen)}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-gray-200 hover:text-white hover:bg-white/5 transition-all"
+                className="flex items-center gap-1 px-2 2xl:px-3 py-2 rounded-lg text-[13px] 2xl:text-sm font-medium whitespace-nowrap text-gray-200 hover:text-white hover:bg-white/5 transition-all"
               >
                 <span>{language === 'ar' ? 'المزيد' : 'More'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMoreDropdownOpen ? 'rotate-180' : ''}`} />
@@ -179,6 +186,17 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
                   className={`absolute ${language === 'ar' ? 'left-0' : 'right-0'} mt-2 w-56 rounded-xl bg-[#0A192F] border border-[#D4AF37]/30 shadow-2xl p-2 z-50`}
                   onMouseLeave={() => setIsMoreDropdownOpen(false)}
                 >
+                  {navLinks
+                    .filter((l) => ['about', 'contact'].includes(l.id))
+                    .map((l) => (
+                      <button
+                        key={'m-' + l.id}
+                        onClick={() => handleNav(l.id)}
+                        className="2xl:hidden w-full flex items-center px-3 py-2.5 rounded-lg text-sm text-left transition-colors text-gray-200 hover:bg-white/10 hover:text-white"
+                      >
+                        {l.label}
+                      </button>
+                    ))}
                   {moreLinks.map((item) => {
                     const IconComponent = item.icon;
                     const isActive = currentRoute === item.id;
@@ -232,19 +250,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
           </nav>
 
           {/* Action CTAs & Language Switcher */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
             {schoolBtn(false)}
             <LanguageSwitcher />
 
             {user ? (
               <button
                 onClick={() => handleNav('portal')}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#162B4D] border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-[#0A192F] transition-all flex items-center gap-2 shadow"
+                className="px-3 2xl:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-[#162B4D] border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-[#0A192F] transition-all flex items-center gap-2 shadow"
               >
                 <div className="w-5 h-5 rounded-full bg-[#D4AF37] text-[#0A192F] flex items-center justify-center font-bold text-[10px]">
                   {user.fullName.charAt(0)}
                 </div>
-                <span>
+                <span className="hidden 2xl:inline">
                   {user.role === 'super-admin' || user.role === 'super_admin' || user.role === 'admin'
                     ? 'Admin Console'
                     : user.role === 'teacher'
@@ -275,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 xl:hidden">
             {schoolBtn(true)}
             <LanguageSwitcher />
             <button
@@ -291,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-[#D4AF37]/20 bg-[#0A192F] px-4 pt-4 pb-6 space-y-2 max-h-[85vh] overflow-y-auto">
+        <div className="xl:hidden border-t border-[#D4AF37]/20 bg-[#0A192F] px-4 pt-4 pb-6 space-y-2 max-h-[85vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-2 mb-4">
             {user ? (
               <button

@@ -253,7 +253,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     return (
       <div className="fixed inset-0 flex flex-col bg-[#FAF8F5]">
         <div className="h-9 shrink-0 flex items-center justify-between gap-2 px-3 bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
-          <span className="flex items-center gap-1.5 truncate">
+          <span className="flex items-center gap-1.5 truncate min-w-0">
             <BookOpenCheck className="w-4 h-4 shrink-0" />
             {saveError ? <span className="text-red-300">{saveError}</span> : savedNote || 'English Zone'}
           </span>

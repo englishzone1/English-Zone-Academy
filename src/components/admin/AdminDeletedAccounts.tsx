@@ -64,7 +64,7 @@ export const AdminDeletedAccounts: React.FC<{ isAr: boolean; onNotice: (m: strin
           {shown.map((b) => (
             <div key={b.id} className="py-2 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
-                <span dir="ltr" className="font-mono block truncate">{b.email || b.id}</span>
+                <span dir="ltr" className="font-mono block truncate min-w-0">{b.email || b.id}</span>
                 {b.blockedAt && <span className="text-[10px] text-gray-400">{new Date(b.blockedAt).toLocaleString(isAr ? 'ar' : 'en')}</span>}
               </div>
               <button

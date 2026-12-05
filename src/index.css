@@ -17,6 +17,19 @@
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
+  /* لا تمرير جانبي للصفحة على أي شاشة: كل شيء داخل عرض الشاشة */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  img,
+  video,
+  iframe,
+  canvas {
+    max-width: 100%;
+  }
+
   html[dir="rtl"] {
     font-family: 'Tajawal', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }

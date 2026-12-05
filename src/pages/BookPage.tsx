@@ -91,7 +91,7 @@ export const BookPage: React.FC<{ data: string; navigate: (r: string) => void }>
         <button onClick={close} className={`${bar} bg-white/10 text-[#F3E5AB]`} title={tr('Close', 'إغلاق')}>
           <X className="w-4 h-4" />
         </button>
-        <span className="text-[#F3E5AB] text-sm font-bold truncate max-w-[40vw]">📖 {b.t}</span>
+        <span className="text-[#F3E5AB] text-sm font-bold truncate max-w-[40vw] min-w-0">📖 {b.t}</span>
         <span className="text-gray-300 text-xs font-bold flex items-center gap-1 ms-auto">
           <input type="number" min={1} max={count} value={page} onChange={(e) => setPage(Math.min(count, Math.max(1, Number(e.target.value) || 1)))} className="w-14 px-1 py-1 rounded bg-white text-[#0A192F] text-center" />
           / {count}

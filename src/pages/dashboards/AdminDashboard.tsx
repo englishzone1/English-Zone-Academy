@@ -794,8 +794,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <EnglishZoneEmblem sizeClass="w-14 h-14" glow={true} />
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
                   {tr('Super Admin Console', 'وحدة تحكم المدير العام')}
                 </span>
@@ -837,7 +837,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-2">
+        <div className="flex flex-wrap items-center gap-2 mt-6 pb-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
