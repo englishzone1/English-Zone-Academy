@@ -46,7 +46,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
       <header className="sticky top-0 z-50 bg-gradient-to-r from-[#3B0909] via-[#7F1414] to-[#3B0909] border-b-[3px] border-[#D4AF37] shadow-[0_6px_24px_rgba(0,0,0,0.35)]">
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2 min-w-0">
           <button onClick={() => navigate('durus')} className="flex items-center gap-2.5 min-w-0">
-            <DurusEmblem size={42} />
+            <img src="/durus/logo-sm.jpg" alt="" className="w-11 h-11 rounded-xl border-2 border-[#D4AF37] object-cover shrink-0" />
             <span className="text-start min-w-0">
               <span className="block font-extrabold text-lg sm:text-xl leading-tight bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#F3E5AB] bg-clip-text text-transparent">{tr('Durus Zone', 'دروس زون')}</span>
               <span className="block text-[10px] sm:text-[11px] font-bold text-[#F3E5AB] truncate min-w-0">
@@ -84,7 +84,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
         <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3 text-sm">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <DurusEmblem size={34} />
+              <img src="/durus/logo-sm.jpg" alt="" className="w-9 h-9 rounded-lg border border-[#D4AF37] object-cover" />
               <span className="font-extrabold text-lg text-[#F3E5AB]">{tr('Durus Zone', 'دروس زون')}</span>
             </div>
             <p className="text-xs text-gray-300 leading-relaxed">
