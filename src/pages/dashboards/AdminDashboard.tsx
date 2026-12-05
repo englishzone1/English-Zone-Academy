@@ -1247,6 +1247,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                     </div>
                     <p className="text-[11px] text-gray-500">{tr('Visitors sign up first; signed-in students see a page with a “Tap here to take the test” button that opens the test below.', 'غير المسجّل يسجّل أولًا، والمسجّل تظهر له صفحة فيها زر «اضغط هنا للاختبار» يفتح الاختبار المكتوب رابطه في الأسفل.')}</p>
                   </div>
+                  <div className="md:col-span-2 rounded-2xl border-2 border-red-500 bg-red-50/40 p-4 space-y-2">
+                    <p className="text-sm font-bold text-[#0A192F]">{tr('Durus Zone link (school curricula platform)', 'رابط منصة «دروس زون» (المناهج الدراسية)')}</p>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      <code dir="ltr" className="flex-1 min-w-0 truncate px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs">{`${window.location.origin}/#/durus`}</code>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ok = await copyText(`${window.location.origin}/#/durus`);
+                          notify(ok ? tr('Link copied', 'تم نسخ الرابط') : tr('Could not copy', 'تعذر النسخ'), 3000);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold"
+                      >
+                        {tr('Copy link', 'نسخ الرابط')}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-gray-500">{tr('Bookings from Durus Zone arrive in the “School curricula” tab here.', 'حجوزات «دروس زون» تصل إلى تبويب «المناهج الدراسية» هنا في لوحتك.')}</p>
+                  </div>
                   {settingFields.map((f) => (
                     <div key={f.key as string}>
                       <label className="block text-xs font-bold text-[#0A192F] mb-1">{isAr ? f.labelAr : f.labelEn}</label>
