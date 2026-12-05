@@ -47,7 +47,9 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
         }
         setResult(r);
         if (r.speakingScore !== undefined) setSpScore(String(r.speakingScore));
+        // درجة المحادثة العظمى كما في الاختبار الأصلي (Progress Test: Speaking total 15)
         if (r.speakingMax) setSpMax(String(r.speakingMax));
+        else if (['PT1', 'PT2'].includes(String(r.itemId))) setSpMax('15');
         const [a, au] = await Promise.all([
           r.hasAnswers ? studentHubService.getHomeworkAnswers(resultId) : Promise.resolve([]),
           r.audioCount ? studentHubService.getHomeworkAudio(resultId, r.audioCount) : Promise.resolve([])
