@@ -1,4 +1,6 @@
 import { DurusLayout } from './components/durus/DurusLayout';
+import { DurusAuthPage } from './pages/DurusAuthPage';
+import { DurusAccountPage } from './pages/DurusAccountPage';
 import React, { useState, useEffect } from 'react';
 import { TawkChat } from './components/common/TawkChat';
 import { ChatAssistant } from './components/common/ChatAssistant';
@@ -357,6 +359,20 @@ function MainApp() {
   }
 
   // منصة «دروس زون»: المناهج الدراسية بشكلها المستقل (البيانات والإدارة من English Zone)
+  if (currentRoute === 'durus-login' || currentRoute === 'durus-signup') {
+    return (
+      <DurusLayout navigate={navigate}>
+        <DurusAuthPage navigate={navigate} mode={currentRoute === 'durus-signup' ? 'signup' : 'login'} />
+      </DurusLayout>
+    );
+  }
+  if (currentRoute === 'durus-account') {
+    return (
+      <DurusLayout navigate={navigate}>
+        {isLoading ? <LoadingScreen /> : isAuthenticated ? <DurusAccountPage navigate={navigate} /> : <DurusAuthPage navigate={navigate} />}
+      </DurusLayout>
+    );
+  }
   if (currentRoute === 'durus' || currentRoute.startsWith('durus/') || currentRoute === 'school-lessons' || currentRoute.startsWith('school-lessons/')) {
     return <DurusLayout navigate={navigate}>{renderCurrentPage()}</DurusLayout>;
   }

@@ -45,16 +45,16 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
     <div className="flex flex-col min-h-screen bg-white" dir={isAr ? 'rtl' : 'ltr'}>
       <header className="sticky top-0 z-50 bg-gradient-to-r from-[#3B0909] via-[#7F1414] to-[#3B0909] border-b-[3px] border-[#D4AF37] shadow-[0_6px_24px_rgba(0,0,0,0.35)]">
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2 min-w-0">
-          <button onClick={() => navigate('durus')} className="flex items-center gap-2.5 min-w-0">
+          <button onClick={() => navigate('durus')} className="flex items-center gap-2 shrink-0">
             <img src="/durus/logo-sm.jpg" alt="" className="w-11 h-11 rounded-xl border-2 border-[#D4AF37] object-cover shrink-0" />
-            <span className="text-start min-w-0">
-              <span className="block font-extrabold text-lg sm:text-xl leading-tight bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#F3E5AB] bg-clip-text text-transparent">{tr('Durus Zone', 'دروس زون')}</span>
-              <span className="block text-[10px] sm:text-[11px] font-bold text-[#F3E5AB] truncate min-w-0">
+            <span className="text-start shrink-0">
+              <span className="block font-extrabold text-xl sm:text-2xl leading-tight text-[#F3E5AB] whitespace-nowrap drop-shadow">{tr('Durus Zone', 'دروس زون')}</span>
+              <span className="hidden sm:block text-[11px] font-bold text-[#F3E5AB]/90 whitespace-nowrap">
                 {tr('Online tutoring for every school subject', 'دروس خصوصية أونلاين لكل المواد الدراسية')}
               </span>
             </span>
           </button>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             {wa && (
               <a
                 href={wa}
@@ -67,11 +67,18 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
               </a>
             )}
             <button
-              onClick={() => navigate('portal')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#4A0D0D] text-xs font-bold whitespace-nowrap"
+              onClick={() => navigate(isAuthenticated ? 'durus-account' : 'durus-login')}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#4A0D0D] text-xs font-bold whitespace-nowrap"
             >
               {isAuthenticated ? <UserRound className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-              {isAuthenticated ? tr('My account', 'حسابي') : tr('Student login', 'دخول الطالب')}
+              {isAuthenticated ? (
+                tr('My account', 'حسابي')
+              ) : (
+                <>
+                  <span className="sm:hidden">{tr('Log in', 'دخول')}</span>
+                  <span className="hidden sm:inline">{tr('Student login', 'دخول الطالب')}</span>
+                </>
+              )}
             </button>
             <LanguageSwitcher />
           </div>
@@ -81,7 +88,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
       <main className="flex-grow">{children}</main>
 
       <footer className="bg-gradient-to-b from-[#3B0909] to-[#1F0404] text-white border-t-[3px] border-[#D4AF37]">
-        <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3 text-sm">
+        <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-2 text-sm">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <img src="/durus/logo-sm.jpg" alt="" className="w-9 h-9 rounded-lg border border-[#D4AF37] object-cover" />
@@ -100,7 +107,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
               <BookOpen className="w-3.5 h-3.5" />
               {tr('School curricula', 'المناهج الدراسية')}
             </button>
-            <button onClick={() => navigate('portal')} className="flex items-center gap-1.5 text-xs text-gray-200 hover:text-white">
+            <button onClick={() => navigate(isAuthenticated ? 'durus-account' : 'durus-login')} className="flex items-center gap-1.5 text-xs text-gray-200 hover:text-white">
               <LogIn className="w-3.5 h-3.5" />
               {tr('Student login', 'دخول الطالب')}
             </button>
@@ -110,15 +117,6 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
                 {tr('Contact us on WhatsApp', 'تواصل معنا على واتساب')}
               </a>
             )}
-          </div>
-          <div className="space-y-2">
-            <p className="font-bold text-[#F3E5AB]">{tr('Our sister platforms', 'منصاتنا الأخرى')}</p>
-            <button onClick={() => navigate('home')} className="block text-xs text-gray-200 hover:text-white">
-              English Zone Academy
-            </button>
-            <a href="https://fushazone.com" target="_blank" rel="noopener noreferrer" className="block text-xs text-gray-200 hover:text-white">
-              {tr('Fusha Zone', 'فصحى زون')}
-            </a>
           </div>
         </div>
         <p className="text-center text-[11px] text-gray-400 pb-5">© {new Date().getFullYear()} {tr('Durus Zone', 'دروس زون')}</p>
