@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
-import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN } from '../components/home/SchoolLessonsBox';
+import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
 import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience } from '../services/schoolPricing';
 
@@ -59,7 +59,9 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
               <School className="w-4 h-4" />
               {tr('School curricula', 'المناهج الدراسية')}
             </span>
-            <h1 className="font-serif-luxury font-bold text-3xl sm:text-4xl text-[#F3E5AB]">{cur ? name(cur) : tr('Private lessons for every curriculum', 'دروس خصوصية لكل المناهج')}</h1>
+            <h1 className="font-serif-luxury font-bold text-3xl sm:text-4xl text-[#F3E5AB]">{cur ? name(cur) : isAr ? SL_MAIN_AR : SL_MAIN_EN}</h1>
+            {!cur && <p className="text-sm sm:text-base font-bold text-[#F3E5AB]/90">{isAr ? SL_SUPPORT_AR : SL_SUPPORT_EN}</p>}
+            {cur && <p className="text-sm font-bold text-[#F3E5AB]/90">{tr('English first, plus school support for the other subjects', 'الإنجليزي أولًا، ودعم مدرسي لباقي المواد')}</p>}
             {intro && <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">{intro}</p>}
           </div>
           <p className="text-center font-extrabold text-lg sm:text-2xl text-white leading-relaxed">✨ {isAr ? SL_HYPE_AR : SL_HYPE_EN}</p>
@@ -132,7 +134,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 className="text-start rounded-2xl p-4 bg-white border-2 border-red-100 hover:border-red-600 hover:shadow-md transition-all space-y-1.5"
               >
                 <h3 className="font-bold text-[#0A192F]">{name(g)}</h3>
-                <p className="text-xs text-gray-500 line-clamp-2">{isAr ? g.subjectsAr : g.subjectsEn}</p>
+                <p className="text-xs font-bold text-red-700">{tr('English + school support', 'الإنجليزي + دعم مدرسي')}</p>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[11px] font-bold text-red-700">{tr(`${minutes}-minute lessons`, `حصص ${minutes} دقيقة`)}</span>
                   <span className="text-[11px] font-bold text-[#AA820A]">{tr('Details', 'التفاصيل')}</span>
@@ -180,7 +182,11 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
 
             <div className="rounded-2xl bg-[#FAF8F5] border border-gray-200 p-3 text-sm">
               <p className="font-bold text-[#0A192F] mb-1">{tr('Subjects', 'المواد')}</p>
-              <p className="text-gray-700">{isAr ? grade.subjectsAr : grade.subjectsEn}</p>
+              <p className="text-[#0A192F] font-bold">🇬🇧 {tr('English (our specialty)', 'اللغة الإنجليزية (تخصصنا)')}</p>
+              <p className="text-gray-700 text-xs mt-1">
+                {tr('School support:', 'دعم مدرسي:')} {(isAr ? grade.subjectsAr : grade.subjectsEn).split(/[،,]/).map((x) => x.trim()).filter((x) => !/english|الإنجليزية/i.test(x)).join(isAr ? '، ' : ', ')}
+                {isAr ? '، القرآن الكريم والتربية الإسلامية' : ', Holy Quran and Islamic studies'}
+              </p>
             </div>
 
             <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center space-y-1">
@@ -494,8 +500,20 @@ const BookingForm: React.FC<{
 
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Subjects needed (tap to choose)', 'المواد المطلوبة ({اضغط|اضغطي} للاختيار)')}</span>
+              {subjectOptions.filter((o) => /english/i.test(o.en)).map((o) => (
+                <button
+                  key={o.en}
+                  type="button"
+                  onClick={() => togglePick(o.en)}
+                  className={`w-full px-3 py-3 rounded-xl text-base font-extrabold border-2 ${picked.includes(o.en) ? 'bg-red-600 border-red-600 text-white' : 'bg-red-50 border-red-300 text-red-800'}`}
+                >
+                  {picked.includes(o.en) ? '✓ ' : '🇬🇧 '}
+                  {isAr ? o.ar : o.en} <span className="text-[11px] font-bold opacity-80">{tr('(our specialty)', '(تخصصنا)')}</span>
+                </button>
+              ))}
+              <span className="block text-[11px] font-bold text-gray-500 pt-1">{tr('School support for other subjects', 'الدعم المدرسي لباقي المواد')}</span>
               <div className="flex flex-wrap gap-2">
-                {subjectOptions.map((o) => {
+                {subjectOptions.filter((o) => !/english/i.test(o.en)).map((o) => {
                   const on = picked.includes(o.en);
                   const relig = isReligion(o.en);
                   return (

@@ -19,6 +19,10 @@ export const SL_FROM_LOCAL: { ar: string; en: string }[] = [
   { ar: '7.5 دنانير بحرينية', en: 'BHD 7.5' },
   { ar: '7.7 ريالات عُمانية', en: 'OMR 7.7' }
 ];
+export const SL_MAIN_AR = 'اللغة الإنجليزية لكل المناهج الخليجية والدولية';
+export const SL_MAIN_EN = 'English for every Gulf and international curriculum';
+export const SL_SUPPORT_AR = 'ودعم مدرسي لباقي المواد: الرياضيات، العلوم، اللغة العربية، القرآن الكريم والتربية الإسلامية';
+export const SL_SUPPORT_EN = 'Plus school support for other subjects: Maths, Science, Arabic, Holy Quran and Islamic studies';
 export const SL_HYPE_AR = 'منهج أبنائك كما هو في مدرستهم… لكن بطريقة تجعلهم يحبون الدراسة!';
 export const SL_HYPE_EN = "Your child's school curriculum, exactly as it is… taught in a way that makes them love studying!";
 export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية';
@@ -51,6 +55,11 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
             {isAr ? config.sloganAr : config.sloganEn}
           </p>
         )}
+
+        <div className="text-center space-y-1">
+          <p className="font-extrabold text-[#0A192F] text-lg sm:text-xl">🇬🇧 {isAr ? SL_MAIN_AR : SL_MAIN_EN}</p>
+          <p className="text-xs sm:text-sm text-gray-600">{isAr ? SL_SUPPORT_AR : SL_SUPPORT_EN}</p>
+        </div>
 
         <p className="text-center font-bold text-red-700 text-sm sm:text-base flex items-center justify-center gap-1.5">
           <Sparkles className="w-4 h-4 shrink-0" />
