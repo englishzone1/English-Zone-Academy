@@ -45,57 +45,62 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
   return (
     <div className="min-h-screen bg-white pb-16" dir={isAr ? 'rtl' : 'ltr'}>
       {/* الرأس */}
-      <section className="bg-gradient-to-b from-[#2A0606] via-[#6B1010] to-[#8E1616] text-white px-4 pt-6 pb-10 border-b-4 border-[#D4AF37]">
-        <div className="max-w-6xl mx-auto space-y-5">
-          {cur && (
-          <button
-            onClick={() => navigate('durus')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-bold hover:bg-white/20"
-          >
-            <Back className="w-4 h-4" />
-            {tr('All curricula', 'كل المناهج')}
-          </button>
-          )}
-          <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B8892A] via-[#F3E5AB] to-[#B8892A] text-[#4A0D0D] text-sm font-bold">
-              <School className="w-4 h-4" />
-              {tr('School curricula', 'المناهج الدراسية')}
-            </span>
-            <h1 className="font-serif-luxury font-bold text-3xl sm:text-4xl text-[#F3E5AB]">{cur ? name(cur) : isAr ? SL_MAIN_AR : SL_MAIN_EN}</h1>
-            {!cur && <p className="text-sm sm:text-base font-bold text-[#F3E5AB]/90">{isAr ? SL_SUPPORT_AR : SL_SUPPORT_EN}</p>}
-            {cur && <p className="text-sm font-bold text-[#F3E5AB]/90">{tr('English first, plus school support for the other subjects', 'الإنجليزي أولًا، ودعم مدرسي لباقي المواد')}</p>}
-            {intro && <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">{intro}</p>}
-          </div>
-          <p className="text-center font-extrabold text-lg sm:text-2xl text-white leading-relaxed">✨ {isAr ? SL_HYPE_AR : SL_HYPE_EN}</p>
-          <div className="max-w-3xl mx-auto rounded-2xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-white text-center px-5 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] border-2 border-[#D4AF37] space-y-2">
-            <p className="font-extrabold text-xl sm:text-2xl">
-              {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
-            </p>
-            <p className="text-sm font-bold text-red-50">{isAr ? 'للمادة الواحدة، أو ما يعادلها بعملة بلدك:' : 'For one subject, or the equivalent in your currency:'}</p>
-            <div className="flex flex-wrap justify-center gap-1.5">
-              {SL_FROM_LOCAL.map((c) => (
-                <span key={c.en} className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30 text-xs font-bold">{isAr ? c.ar : c.en}</span>
-              ))}
-            </div>
-            <p className="rounded-xl bg-white text-red-700 font-extrabold text-base sm:text-lg px-3 py-2">🎁 {isAr ? SL_TRIAL_AR : SL_TRIAL_EN}</p>
-            <p className="text-sm font-bold">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
-          </div>
-          <p className="text-center text-sm text-gray-200">
-            {isAr ? 'مناهج: السعودية، الإمارات، الكويت، قطر، البحرين، عُمان، والمناهج الدولية (أمريكي، بريطاني، IGCSE، IB)' : 'Curricula of Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain, Oman, and international curricula (American, British, IGCSE, IB)'}
-          </p>
-          {slogan && (
-            <div className="max-w-3xl mx-auto rounded-2xl bg-white text-center px-5 py-4 border-2 border-[#D4AF37] shadow-lg">
-              <p className="font-extrabold text-lg sm:text-xl text-red-700 leading-relaxed">{slogan}</p>
-            </div>
-          )}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
-            {SL_SERVICES.map((s) => (
-              <div key={s.en} className="flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs font-bold">
-                <s.icon className="w-4 h-4 text-[#F3E5AB] shrink-0" />
-                <span>{isAr ? s.ar : s.en}</span>
+      <section className="bg-gradient-to-b from-[#2A0606] via-[#6B1010] to-[#8E1616] text-white px-4 pt-5 pb-8 border-b-4 border-[#D4AF37]">
+        <div className="max-w-3xl mx-auto space-y-5">
+          {cur ? (
+            <>
+              <button
+                onClick={() => navigate('durus')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-bold hover:bg-white/20"
+              >
+                <Back className="w-4 h-4" />
+                {tr('All curricula', 'كل المناهج')}
+              </button>
+              <div className="text-center space-y-2">
+                <h1 className="font-extrabold text-2xl sm:text-3xl text-[#F3E5AB]">{name(cur)}</h1>
+                <p className="text-sm sm:text-base font-bold text-white/90">{tr('Choose your child’s grade to see the subjects and book.', '{اختر|اختاري} صف {ابنك|ابنك أو ابنتك}، ثم المواد، ثم احجز.')}</p>
+                <p className="inline-block rounded-xl bg-white text-[#8E1616] font-extrabold text-sm sm:text-base px-4 py-2">🎁 {isAr ? SL_TRIAL_AR : SL_TRIAL_EN}</p>
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-center">
+                <img src="/durus/logo.jpg" alt={tr('Durus Zone', 'دروس زون')} className="w-40 h-40 sm:w-52 sm:h-52 rounded-3xl border-4 border-[#D4AF37] shadow-[0_12px_40px_rgba(0,0,0,0.5)] object-cover" />
+              </div>
+              <div className="text-center space-y-2">
+                <h1 className="font-extrabold text-2xl sm:text-4xl text-[#F3E5AB] leading-snug">{tr('Private online lessons for your child, in every school subject', 'دروس خصوصية أونلاين لأبنائك في كل المواد الدراسية')}</h1>
+                <p className="text-sm sm:text-lg font-bold text-white/90">{isAr ? SL_HYPE_AR : SL_HYPE_EN}</p>
+              </div>
+              {/* ثلاث خطوات بسيطة لولي الأمر */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                {[
+                  { n: '1', ar: '{اختر|اختاري} منهج بلدك', en: 'Choose your country’s curriculum' },
+                  { n: '2', ar: '{اختر|اختاري} الصف والمواد', en: 'Choose the grade and subjects' },
+                  { n: '3', ar: '{احجز|احجزي} وتواصل معنا على واتساب', en: 'Book, then chat with us on WhatsApp' }
+                ].map((st) => (
+                  <div key={st.n} className="rounded-2xl bg-white/10 border border-[#D4AF37]/50 px-2 py-3">
+                    <span className="mx-auto mb-1.5 w-8 h-8 rounded-full bg-gradient-to-br from-[#F3E5AB] to-[#D4AF37] text-[#4A0D0D] font-extrabold flex items-center justify-center">{st.n}</span>
+                    <p className="text-[11px] sm:text-sm font-bold leading-snug">{isAr ? st.ar : st.en}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-2xl bg-white text-center px-4 py-4 shadow-lg border-2 border-[#D4AF37] space-y-1.5">
+                <p className="font-extrabold text-lg sm:text-xl text-[#8E1616]">🎁 {isAr ? SL_TRIAL_AR : SL_TRIAL_EN}</p>
+                <p className="text-sm font-bold text-[#4A0D0D]">
+                  {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة أو ما يعادلها بعملة بلدك` : `Prices start from $${SL_FROM_USD} per lesson, or the equivalent in your currency`}
+                </p>
+                <p className="text-xs text-gray-600">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
+              </div>
+              <div className="text-center">
+                <button
+                  onClick={() => document.getElementById('dz-curricula')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  className="px-8 py-3 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#4A0D0D] font-extrabold text-base shadow-[0_8px_24px_rgba(212,175,55,0.45)]"
+                >
+                  {tr('Start: choose the curriculum ↓', '{ابدأ|ابدئي} الآن: {اختر|اختاري} المنهج ↓')}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -106,7 +111,10 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
 
         {/* قائمة المناهج */}
         {!cur && active.length > 0 && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <h2 className="text-center font-extrabold text-xl sm:text-2xl text-[#8E1616]">{tr('Choose your country’s curriculum', '{اختر|اختاري} منهج بلدك')}</h2>
+        )}
+        {!cur && active.length > 0 && (
+          <div id="dz-curricula" className="scroll-mt-24 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {active.map((c) => {
               return (
                 <button
