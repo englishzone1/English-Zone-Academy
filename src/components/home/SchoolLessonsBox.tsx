@@ -23,6 +23,8 @@ export const SL_MAIN_AR = 'اللغة الإنجليزية لكل المناهج
 export const SL_MAIN_EN = 'English for every Gulf and international curriculum';
 export const SL_SUPPORT_AR = 'ودعم مدرسي لباقي المواد: الرياضيات، العلوم، اللغة العربية، القرآن الكريم والتربية الإسلامية';
 export const SL_SUPPORT_EN = 'Plus school support for other subjects: Maths, Science, Arabic, Holy Quran and Islamic studies';
+export const SL_TRIAL_AR = 'حصة تجريبية مجانية مدتها 20 دقيقة لتحديد مستوى الطالب واختيار أنسب طريقة لتدريسه';
+export const SL_TRIAL_EN = 'A free 20-minute trial lesson to assess the student’s level and choose the best way to teach them';
 export const SL_HYPE_AR = 'منهج أبنائك كما هو في مدرستهم… لكن بطريقة تجعلهم يحبون الدراسة!';
 export const SL_HYPE_EN = "Your child's school curriculum, exactly as it is… taught in a way that makes them love studying!";
 export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية';
@@ -83,6 +85,7 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
             {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
             <span className="text-xs font-bold text-gray-600"> {isAr ? '(للمادة الواحدة) أو ما يعادلها بعملة بلدك' : '(one subject), or the equivalent in your currency'}</span>
           </p>
+          <p className="mt-2 rounded-xl bg-red-600 text-white font-extrabold text-sm sm:text-base px-3 py-2">🎁 {isAr ? SL_TRIAL_AR : SL_TRIAL_EN}</p>
           <p className="text-xs text-gray-600 mt-1">{isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
         </div>
 
