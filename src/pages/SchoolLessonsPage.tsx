@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
-import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN } from '../components/home/SchoolLessonsBox';
+import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN, SL_TRIAL_AR, SL_TRIAL_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
 import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience, slSubjectPrice } from '../services/schoolPricing';
 
@@ -75,6 +75,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 <span key={c.en} className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30 text-xs font-bold">{isAr ? c.ar : c.en}</span>
               ))}
             </div>
+            <p className="rounded-xl bg-white text-red-700 font-extrabold text-base sm:text-lg px-3 py-2">🎁 {isAr ? SL_TRIAL_AR : SL_TRIAL_EN}</p>
             <p className="text-sm font-bold">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
           </div>
           <p className="text-center text-sm text-gray-200">
@@ -330,10 +331,15 @@ const BookingForm: React.FC<{
   const pickedRows = subjectOptions.filter((o) => picked.includes(o.en)).map((o) => ({ o, p: priceOf(o.en) }));
   const totLesson = pickedRows.reduce((a, r) => a + (r.p?.lesson || 0), 0);
   const totPack = pickedRows.reduce((a, r) => a + (r.p?.pack || 0), 0);
+  // 4 مواد أو أكثر: خصم إضافي 15% على الباقات لأول 3 أشهر
+  const multi = pickedRows.length >= 4;
+  const small = country ? SL_COUNTRIES[country].small : false;
+  const discPack = multi ? (small ? Math.round(totPack * 0.85 * 2) / 2 : Math.round((totPack * 0.85) / 5) * 5) : totPack;
   const priceNote = pickedRows.length && canPrice
     ? (isAr ? 'الأسعار المعروضة: ' : 'Prices shown: ') +
       pickedRows.map((r) => `${isAr ? r.o.ar : r.o.en} ${r.p ? priceLine(r.p.lesson) : ''}`).join(isAr ? '، ' : ', ') +
-      (isAr ? ` (للحصة). مجموع الباقات: ${priceLine(totPack)}` : ` (per lesson). Packages total: ${priceLine(totPack)}`)
+      (isAr ? ` (للحصة). مجموع الباقات: ${priceLine(totPack)}` : ` (per lesson). Packages total: ${priceLine(totPack)}`) +
+      (multi ? (isAr ? `، وبعد خصم 15% لأول 3 أشهر: ${priceLine(discPack)}` : `, after 15% off for the first 3 months: ${priceLine(discPack)}`) : '')
     : '';
 
   const subjectsText = subjectOptions
@@ -345,8 +351,8 @@ const BookingForm: React.FC<{
     .join(isAr ? ' | ' : ' | ');
 
   const waText = isAr
-    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالدولة: ${countryName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${subjectsText}\nالمواعيد المناسبة: ${timesText}`
-    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCountry: ${countryName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${subjectsText}\nPreferred times: ${timesText}`;
+    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالدولة: ${countryName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${subjectsText}\nالمواعيد المناسبة: ${timesText}${priceNote ? `\n${priceNote}` : ''}`
+    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCountry: ${countryName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${subjectsText}\nPreferred times: ${timesText}${priceNote ? `\n${priceNote}` : ''}`;
 
   const submit = async () => {
     setErr('');
@@ -539,6 +545,18 @@ const BookingForm: React.FC<{
                       </tbody>
                     </table>
                     <p className="text-[11px] font-bold text-green-700 text-center">{tr('The monthly package includes a 10% discount.', 'الباقة الشهرية فيها خصم 10%.')}</p>
+                    {multi ? (
+                      <div className="rounded-xl bg-green-600 text-white text-center px-3 py-2">
+                        <p className="text-xs font-bold">{tr('4 subjects or more: an extra 15% off for the first 3 months', '4 مواد أو أكثر: خصم إضافي 15% لأول 3 أشهر')}</p>
+                        <p className="text-lg font-extrabold">
+                          <s className="opacity-70 text-sm">{priceLine(totPack)}</s> {priceLine(discPack)} <span className="text-xs font-bold">{tr('per month', 'شهريًا')}</span>
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] font-bold text-[#0A192F] text-center bg-white rounded-lg border border-green-200 px-2 py-1">
+                        {tr('Choose 4 subjects or more and get an extra 15% off for the first 3 months.', '{اختر|اختاري} 4 مواد أو أكثر {واحصل|واحصلي} على خصم إضافي 15% لأول 3 أشهر.')}
+                      </p>
+                    )}
                   </>
                 )}
               </div>
