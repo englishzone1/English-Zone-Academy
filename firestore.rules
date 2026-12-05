@@ -109,7 +109,7 @@ service cloud.firestore {
           'currentStage', 'subscriptionStatus', 'learningFormat',
           'starOfTheWeekCount', 'starOfTheMonthCount', 'accountType', 'signupSource'
         ]) &&
-        (!('signupSource' in request.resource.data) || request.resource.data.signupSource == 'workshop') &&
+        (!('signupSource' in request.resource.data) || request.resource.data.signupSource in ['workshop', 'durus']) &&
         (!('accountType' in request.resource.data) || request.resource.data.accountType in ['visitor', 'registrant'])
       );
 

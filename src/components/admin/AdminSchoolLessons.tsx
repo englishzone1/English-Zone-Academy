@@ -1,3 +1,4 @@
+import { DurusSignups } from './DurusSignups';
 import React, { useEffect, useState } from 'react';
 import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, fmtPrice, slSubjectRow, slIntlRow, SL_BANDS } from '../../services/schoolPricing';
 import { Loader2, Save, Plus, Trash2, ChevronDown, MessageCircle, RefreshCw, Wand2 } from 'lucide-react';
@@ -99,6 +100,7 @@ export const AdminSchoolLessons: React.FC<{ isAr: boolean; onNotice: (m: string)
 
   return (
     <div className="space-y-6" dir={isAr ? 'rtl' : 'ltr'}>
+      <DurusSignups isAr={isAr} />
       {/* الحجوزات */}
       <section className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">

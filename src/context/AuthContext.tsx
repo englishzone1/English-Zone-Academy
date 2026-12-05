@@ -167,7 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               starOfTheMonthCount: 0,
               subscriptionStatus: 'pending',
               createdAt: new Date().toISOString(),
-              ...(vs?.source === 'workshop' ? ({ signupSource: 'workshop' } as any) : {})
+              ...(vs?.source === 'workshop' || vs?.source === 'durus' ? ({ signupSource: vs.source } as any) : {})
             };
             // قبل نشر قواعد signupSource: إن رُفض الحقل نحفظ الملف بدونه
             let saved = false;
