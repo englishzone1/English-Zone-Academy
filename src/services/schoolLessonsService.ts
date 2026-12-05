@@ -322,8 +322,8 @@ const TERMS_EN = `1. Booking and payment
 export const buildAgreedSLConfig = (): SLConfig => ({
   sloganAr: 'إن أردتَ لفلذةِ كبدِك التفوّق، فابدأ بتعويده على الالتزامِ والانضباط.',
   sloganEn: 'If you want your child to excel, start by teaching them commitment and discipline.',
-  introAr: 'دروس خصوصية أونلاين لجميع المناهج الخليجية والدولية، مع معلمات متخصصات، وألعاب تفاعلية، ومتابعة وتقارير لولي الأمر على المنصة.',
-  introEn: 'Online private lessons for all Gulf and international curricula, with specialised teachers, interactive games, and follow-up and reports for parents on the platform.',
+  introAr: 'دروس خصوصية أونلاين لجميع المناهج الخليجية والدولية، مع معلمين ومعلمات متخصصين بجودة عالية، وألعاب تفاعلية، ومتابعة وتقارير لولي الأمر على المنصة.',
+  introEn: 'Online private lessons for all Gulf and international curricula, with specialist male and female teachers, interactive games, and follow-up and reports for parents on the platform.',
   termsAr: TERMS_AR,
   termsEn: TERMS_EN,
   packageSessions: 8,
