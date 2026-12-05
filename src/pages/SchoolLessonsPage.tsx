@@ -43,9 +43,9 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pb-16" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="min-h-screen bg-white pb-16" dir={isAr ? 'rtl' : 'ltr'}>
       {/* الرأس */}
-      <section className="bg-gradient-to-b from-[#0A192F] to-[#102445] text-white px-4 pt-6 pb-10 border-b-4 border-red-600">
+      <section className="bg-gradient-to-b from-[#2A0606] via-[#6B1010] to-[#8E1616] text-white px-4 pt-6 pb-10 border-b-4 border-[#D4AF37]">
         <div className="max-w-6xl mx-auto space-y-5">
           {cur && (
           <button
@@ -57,7 +57,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
           </button>
           )}
           <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600 text-white text-sm font-bold">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B8892A] via-[#F3E5AB] to-[#B8892A] text-[#4A0D0D] text-sm font-bold">
               <School className="w-4 h-4" />
               {tr('School curricula', 'المناهج الدراسية')}
             </span>
@@ -67,7 +67,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             {intro && <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">{intro}</p>}
           </div>
           <p className="text-center font-extrabold text-lg sm:text-2xl text-white leading-relaxed">✨ {isAr ? SL_HYPE_AR : SL_HYPE_EN}</p>
-          <div className="max-w-3xl mx-auto rounded-2xl bg-red-600 text-white text-center px-5 py-4 shadow-lg space-y-2">
+          <div className="max-w-3xl mx-auto rounded-2xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-white text-center px-5 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.45)] border-2 border-[#D4AF37] space-y-2">
             <p className="font-extrabold text-xl sm:text-2xl">
               {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
             </p>
@@ -91,7 +91,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
             {SL_SERVICES.map((s) => (
               <div key={s.en} className="flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs font-bold">
-                <s.icon className="w-4 h-4 text-red-400 shrink-0" />
+                <s.icon className="w-4 h-4 text-[#F3E5AB] shrink-0" />
                 <span>{isAr ? s.ar : s.en}</span>
               </div>
             ))}
@@ -114,10 +114,10 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                   onClick={() => navigate(`durus/${c.id}`)}
                   className={`text-start rounded-3xl p-5 border-2 bg-white shadow-sm hover:shadow-lg transition-all space-y-2 ${c.kind === 'international' ? 'border-[#D4AF37]' : 'border-red-200 hover:border-red-600'}`}
                 >
-                  <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${c.kind === 'international' ? 'bg-[#D4AF37] text-[#0A192F]' : 'bg-red-600 text-white'}`}>
+                  <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${c.kind === 'international' ? 'bg-[#D4AF37] text-[#4A0D0D]' : 'bg-red-600 text-white'}`}>
                     {c.kind === 'international' ? tr('International', 'دولي') : tr('National', 'وطني')}
                   </span>
-                  <h2 className="font-bold text-lg text-[#0A192F]">{name(c)}</h2>
+                  <h2 className="font-bold text-lg text-[#4A0D0D]">{name(c)}</h2>
                   <p className="text-xs text-gray-500">{tr(`${c.grades.length} grades`, `${c.grades.length} صفًا دراسيًا`)}</p>
                   <p className="text-xs font-bold text-red-700">{tr('Choose the grade and book', 'اختر الصف واحجز')}</p>
                 </button>
@@ -135,7 +135,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 onClick={() => setGrade(g)}
                 className="text-start rounded-2xl p-4 bg-white border-2 border-red-100 hover:border-red-600 hover:shadow-md transition-all space-y-1.5"
               >
-                <h3 className="font-bold text-[#0A192F]">{name(g)}</h3>
+                <h3 className="font-bold text-[#4A0D0D]">{name(g)}</h3>
                 <p className="text-xs font-bold text-red-700">{tr('English + school support', 'الإنجليزي + دعم مدرسي')}</p>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[11px] font-bold text-red-700">{tr(`${minutes}-minute lessons`, `حصص ${minutes} دقيقة`)}</span>
@@ -153,7 +153,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
         {terms && (
           <div className="rounded-3xl bg-white border-2 border-[#D4AF37]/50 p-5 space-y-3">
             <button onClick={() => setShowTerms((v) => !v)} className="w-full flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-bold text-[#0A192F]">
+              <span className="flex items-center gap-2 font-bold text-[#4A0D0D]">
                 <FileText className="w-5 h-5 text-red-600" />
                 {tr('Terms & conditions', 'الشروط والأحكام')}
               </span>
@@ -175,7 +175,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-red-700">{name(cur)}</p>
-                <h2 className="font-bold text-xl text-[#0A192F]">{name(grade)}</h2>
+                <h2 className="font-bold text-xl text-[#4A0D0D]">{name(grade)}</h2>
               </div>
               <button onClick={() => setGrade(null)} className="p-2 rounded-xl hover:bg-gray-100" aria-label={tr('Close', 'إغلاق')}>
                 <X className="w-5 h-5" />
@@ -183,8 +183,8 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             </div>
 
             <div className="rounded-2xl bg-[#FAF8F5] border border-gray-200 p-3 text-sm">
-              <p className="font-bold text-[#0A192F] mb-1">{tr('Subjects', 'المواد')}</p>
-              <p className="text-[#0A192F] font-bold">🇬🇧 {tr('English (our specialty)', 'اللغة الإنجليزية (تخصصنا)')}</p>
+              <p className="font-bold text-[#4A0D0D] mb-1">{tr('Subjects', 'المواد')}</p>
+              <p className="text-[#4A0D0D] font-bold">🇬🇧 {tr('English (our specialty)', 'اللغة الإنجليزية (تخصصنا)')}</p>
               <p className="text-gray-700 text-xs mt-1">
                 {tr('School support:', 'دعم مدرسي:')} {(isAr ? grade.subjectsAr : grade.subjectsEn).split(/[،,]/).map((x) => x.trim()).filter((x) => !/english|الإنجليزية/i.test(x)).join(isAr ? '، ' : ', ')}
                 {isAr ? '، القرآن الكريم والتربية الإسلامية' : ', Holy Quran and Islamic studies'}
@@ -198,10 +198,10 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             </p>
 
             <div className="space-y-1.5">
-              <p className="font-bold text-sm text-[#0A192F]">{tr('Included', 'يشمل الاشتراك')}</p>
+              <p className="font-bold text-sm text-[#4A0D0D]">{tr('Included', 'يشمل الاشتراك')}</p>
               <div className="grid grid-cols-2 gap-2">
                 {SL_SERVICES.map((s) => (
-                  <div key={s.en} className="flex items-center gap-2 text-xs font-bold text-[#0A192F] bg-red-50 border border-red-100 rounded-xl px-2.5 py-2">
+                  <div key={s.en} className="flex items-center gap-2 text-xs font-bold text-[#4A0D0D] bg-red-50 border border-red-100 rounded-xl px-2.5 py-2">
                     <s.icon className="w-4 h-4 text-red-600 shrink-0" />
                     {isAr ? s.ar : s.en}
                   </div>
@@ -400,7 +400,7 @@ const BookingForm: React.FC<{
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-red-700">{curName}</p>
-            <h2 className="font-bold text-lg text-[#0A192F]">
+            <h2 className="font-bold text-lg text-[#4A0D0D]">
               {step === 3 ? tr('Booking received', 'تم استلام طلب الحجز') : step === 2 ? tr('Your price', 'السعر') : tr(`Book: ${gradeName}`, `حجز: ${gradeName}`)}
             </h2>
           </div>
@@ -470,11 +470,11 @@ const BookingForm: React.FC<{
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-xl bg-[#FAF8F5] border border-gray-200 px-3 py-2">
                 <span className="text-gray-500 block">{tr('Curriculum', 'المنهج')}</span>
-                <span className="font-bold text-[#0A192F]">{curName}</span>
+                <span className="font-bold text-[#4A0D0D]">{curName}</span>
               </div>
               <div className="rounded-xl bg-[#FAF8F5] border border-gray-200 px-3 py-2">
                 <span className="text-gray-500 block">{tr('Grade', 'الصف')}</span>
-                <span className="font-bold text-[#0A192F]">{gradeName}</span>
+                <span className="font-bold text-[#4A0D0D]">{gradeName}</span>
               </div>
             </div>
             {err && <p className="text-sm font-bold text-red-700">{err}</p>}
@@ -489,10 +489,10 @@ const BookingForm: React.FC<{
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Lesson type', 'نوع الحصص')}</span>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => setGroup(false)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${!group ? 'bg-[#0A192F] border-[#0A192F] text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
+                <button type="button" onClick={() => setGroup(false)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${!group ? 'bg-[#4A0D0D] border-[#4A0D0D] text-white' : 'bg-white border-gray-200 text-[#4A0D0D]'}`}>
                   {tr('Private (one student)', 'فردي (طالب واحد)')}
                 </button>
-                <button type="button" onClick={() => setGroup(true)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${group ? 'bg-[#0A192F] border-[#0A192F] text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
+                <button type="button" onClick={() => setGroup(true)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${group ? 'bg-[#4A0D0D] border-[#4A0D0D] text-white' : 'bg-white border-gray-200 text-[#4A0D0D]'}`}>
                   {tr('Small group (2–4)', 'مجموعة صغيرة (2–4 طلاب)')}
                 </button>
               </div>
@@ -522,7 +522,7 @@ const BookingForm: React.FC<{
                       key={o.en}
                       type="button"
                       onClick={() => togglePick(o.en)}
-                      className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${on ? (relig ? 'bg-green-600 border-green-600 text-white' : 'bg-red-600 border-red-600 text-white') : relig ? 'bg-green-50 border-green-200 text-green-800' : 'bg-white border-gray-200 text-[#0A192F]'}`}
+                      className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${on ? (relig ? 'bg-green-600 border-green-600 text-white' : 'bg-red-600 border-red-600 text-white') : relig ? 'bg-green-50 border-green-200 text-green-800' : 'bg-white border-gray-200 text-[#4A0D0D]'}`}
                     >
                       {on ? '✓ ' : ''}
                       {isAr ? o.ar : o.en}
@@ -552,16 +552,16 @@ const BookingForm: React.FC<{
                       <tbody>
                         {pickedRows.map((r) => (
                           <tr key={r.o.en} className="border-t border-red-100">
-                            <td className="p-1 font-bold text-[#0A192F]">{isAr ? r.o.ar : r.o.en}</td>
+                            <td className="p-1 font-bold text-[#4A0D0D]">{isAr ? r.o.ar : r.o.en}</td>
                             <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.lesson) : '—'}</td>
                             <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.pack) : '—'}</td>
                           </tr>
                         ))}
                         {pickedRows.length > 1 && (
                           <tr className="border-t-2 border-red-300">
-                            <td className="p-1 font-extrabold text-[#0A192F]">{tr('Total', 'المجموع')}</td>
-                            <td className="p-1 text-center font-extrabold text-[#0A192F]">{priceLine(totLesson)}</td>
-                            <td className="p-1 text-center font-extrabold text-[#0A192F]">{priceLine(totPack)}</td>
+                            <td className="p-1 font-extrabold text-[#4A0D0D]">{tr('Total', 'المجموع')}</td>
+                            <td className="p-1 text-center font-extrabold text-[#4A0D0D]">{priceLine(totLesson)}</td>
+                            <td className="p-1 text-center font-extrabold text-[#4A0D0D]">{priceLine(totPack)}</td>
                           </tr>
                         )}
                       </tbody>
@@ -575,7 +575,7 @@ const BookingForm: React.FC<{
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[11px] font-bold text-[#0A192F] text-center bg-white rounded-lg border border-green-200 px-2 py-1">
+                      <p className="text-[11px] font-bold text-[#4A0D0D] text-center bg-white rounded-lg border border-green-200 px-2 py-1">
                         {tr('Choose 4 subjects or more and get an extra 15% off for the first 3 months.', '{اختر|اختاري} 4 مواد أو أكثر {واحصل|واحصلي} على خصم إضافي 15% لأول 3 أشهر.')}
                       </p>
                     )}
@@ -589,7 +589,7 @@ const BookingForm: React.FC<{
               <div className="overflow-x-auto rounded-xl border border-gray-200">
                 <table className="w-full text-center text-[11px] border-collapse">
                   <thead>
-                    <tr className="bg-[#0A192F] text-[#F3E5AB]">
+                    <tr className="bg-[#4A0D0D] text-[#F3E5AB]">
                       <th className="p-1.5"></th>
                       {DAYS.map((d) => (
                         <th key={d.k} className="p-1.5 font-bold">{isAr ? d.short : d.enShort}</th>
@@ -623,7 +623,7 @@ const BookingForm: React.FC<{
               <span className="text-xs font-bold text-gray-700">{tr('Lessons per month (per subject)', 'عدد الحصص شهريًا (للمادة الواحدة)')}</span>
               <div className="grid grid-cols-4 gap-2">
                 {[4, 8, 12, 16].map((n) => (
-                  <button key={n} type="button" onClick={() => set('sessionsPerMonth', n)} className={`py-2 rounded-xl text-sm font-bold border-2 ${f.sessionsPerMonth === n ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
+                  <button key={n} type="button" onClick={() => set('sessionsPerMonth', n)} className={`py-2 rounded-xl text-sm font-bold border-2 ${f.sessionsPerMonth === n ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-gray-200 text-[#4A0D0D]'}`}>
                     {n}
                   </button>
                 ))}
@@ -635,7 +635,7 @@ const BookingForm: React.FC<{
             </label>
 
             <div className="rounded-2xl border-2 border-red-200 bg-red-50/50 p-3 space-y-2">
-              <label className="flex items-start gap-2 text-sm font-bold text-[#0A192F] cursor-pointer">
+              <label className="flex items-start gap-2 text-sm font-bold text-[#4A0D0D] cursor-pointer">
                 <input type="checkbox" className="mt-1 w-4 h-4 accent-red-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
                 <span>{tr('I agree to all the terms and commit fully to the lesson times.', 'أوافق على جميع الشروط وألتزم التزامًا تامًا بمواعيد الحصص.')}</span>
               </label>
