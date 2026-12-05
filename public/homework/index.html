@@ -980,8 +980,8 @@ function sentIssues(raw,short){
   if(/\b([a-z]+) \1\b/.test(t)&&!/\b(that that|had had)\b/.test(t)) out.push(`فيها كلمة مكررة.`);
   return out;
 }
-function gradeWriting(raw){
-  const text=String(raw||``).trim(), max=5;
+function gradeWriting(raw,mx){
+  const text=String(raw||``).trim(), max=mx||5;
   const ss=text.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x));
   const lines=ss.map(x=>{ const iss=sentIssues(x,false); return {s:x,ok:!iss.length,why:iss[0]||``}; });
   const good=lines.filter(l=>l.ok).length, score=Math.min(max,good);
@@ -1042,7 +1042,7 @@ function gradeTest(){
   });
   all.filter(r=>r.isFree).forEach(r=>{ const f=[...r.querySelectorAll(`input,select,textarea`)]; const fb=r.fbEl; fb.classList.remove(`hidden`); fb.dir=`rtl`;
     const ta=f.find(x=>x.tagName===`TEXTAREA`);
-    if(ta){ const g=gradeWriting(ta.value); r.marks=g.max; r.got=g.score; r.isOk=g.score===g.max; r.fbNote=wNote(g); fb.className=g.score===g.max?`fb ok`:g.score?`fb try`:`fb no`; fb.textContent=r.fbNote; ta.classList.toggle(`good`,g.score===g.max); return; }
+    if(ta){ const g=gradeWriting(ta.value,TCUR.wmax); r.marks=g.max; r.got=g.score; r.isOk=g.score===g.max; r.fbNote=wNote(g); fb.className=g.score===g.max?`fb ok`:g.score?`fb try`:`fb no`; fb.textContent=r.fbNote; ta.classList.toggle(`good`,g.score===g.max); return; }
     const okV=evalRow(r,r.itRef,f); const iss=f.filter(x=>x.tagName!==`SELECT`).map(x=>sentIssues(x.value,true)).flat(); const ok=okV&&!iss.length;
     r.marks=1; r.got=ok?1:0; r.isOk=ok; f.forEach(x=>{ x.classList.toggle(`good`,ok); x.classList.toggle(`bad`,!ok); });
     r.fbNote=ok?`✅ إجابة صحيحة ومكتوبة بشكل سليم.`:`❌ ${iss[0]||(VAL[r.itRef.v]?VAL[r.itRef.v].m:`اكتبي جملة كاملة صحيحة بالإنجليزية.`)}${r.itRef.sample?`\n💡 مثال: ${r.itRef.sample}`:``}`;
@@ -2620,7 +2620,7 @@ const FT6={id:`FT6`,lv:2,cls:`u6`,title:`File Test 6`,ar:`اختبار الوح�
  SPEAK([`Ask your partner about a man they know: What's his name? What does he do? Where does he work? Is he married? Does he have children?`,`Ask your partner about Emma: surname, mother's name, father's name, university, dinner time.`,`Answer your partner's questions about Bilal: Surname Khan, mother Fatima, father Hazeem, university The Academy, dinner time 6.30.`])
 ]};
 
-const PT1={id:`PT1`,lv:0,cls:`exam`,title:`Progress Test: Units 1–6`,ar:`الاختبار المرحلي للوحدات من الأولى إلى السادسة`,sub:`Grammar, vocabulary, pronunciation, practical English, reading, writing and listening`,parts:[
+const PT1={id:`PT1`,wmax:10,lv:0,cls:`exam`,title:`Progress Test: Units 1–6`,ar:`الاختبار المرحلي للوحدات من الأولى إلى السادسة`,sub:`Grammar, vocabulary, pronunciation, practical English, reading, writing and listening`,parts:[
  {name:`Grammar`, review:`Grammar: Units 1–6`, ex:[
   {t:`1. Choose A, B, or C to complete the sentences.`, ins:`Example: Gerardo is from Mexico.`, ea:`راجعي: فعل be، وdo / does، وأدوات السؤال، وصفات الملكية، والجمع، وthis / these، وترتيب الكلمات في السؤال.`, items:[
    TQ.mc(`A: Are you from Brazil? B: No, ___.`,[`I'm`,`I not`,`I'm not`],2),
@@ -3083,7 +3083,7 @@ const FT12={id:`FT12`,lv:3,cls:`u12`,title:`File Test 12`,ar:`اختبار ال�
  SPEAK([`Ask your partner: Where did you go on your last holiday? Who did you go with? When did you go? How did you travel? How many days or weeks did you stay there?`,`Ask your partner about Anwar's last holiday: where, who with, when, how long, what he did.`,`Answer your partner's questions about Cheryl: Yellowstone National Park in the United States, with two friends (Dina and Amanda), in May, six days, went camping.`])
 ]};
 
-const PT2={id:`PT2`,lv:0,cls:`exam`,title:`Progress Test: Units 7–12`,ar:`الاختبار المرحلي للوحدات من السابعة إلى الثانية عشرة`,sub:`Grammar, vocabulary, pronunciation, practical English, reading, writing and listening`,parts:[
+const PT2={id:`PT2`,wmax:10,lv:0,cls:`exam`,title:`Progress Test: Units 7–12`,ar:`الاختبار المرحلي للوحدات من السابعة إلى الثانية عشرة`,sub:`Grammar, vocabulary, pronunciation, practical English, reading, writing and listening`,parts:[
  {name:`Grammar`, review:`Grammar: Units 7–12`, ex:[
   {t:`1. Choose A, B, or C to complete the sentences.`, ins:`Example: Tania went to the park yesterday.`, ea:`راجعي: المضارع المستمر، وwas / were، والماضي البسيط، وlike + ing، وcan / can't، وترتيب السؤال.`, items:[
    TQ.mc(`What are you ___ at the moment?`,[`do`,`doing`,`did`],1),
