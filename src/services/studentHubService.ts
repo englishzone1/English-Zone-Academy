@@ -256,6 +256,9 @@ export interface HomeworkResult {
   // درجة المحادثة التي تضعها المعلمة بعد سماع التسجيلات
   speakingScore?: number;
   speakingMax?: number;
+  // الدرجة قبل إضافة درجة المحادثة (تُحسب عند القراءة فقط، ولا تُحفظ)
+  autoScore?: number;
+  autoTotal?: number;
   // تصحيح يدوي من الإدارة أو المعلمة: الدرجة الأصلية التي أعطاها الموقع تبقى محفوظة
   manual?: boolean;
   origScore?: number;
@@ -310,6 +313,17 @@ export interface CommunityComment {
 
 // حد حجم الصورة أو التسجيل الصوتي داخل المنشور (Firestore يقبل حتى 1 ميغابايت للوثيقة)
 export const MAX_MEDIA_CHARS = 700_000;
+
+// الدرجة النهائية تشمل درجة المحادثة التي تضعها المعلمة بعد سماع التسجيلات:
+// مثلًا اختبار 40/50 + محادثة 8/10 = 48/60. الدرجة الأصلية تبقى محفوظة في autoScore وautoTotal
+export const withSpeaking = (r: HomeworkResult): HomeworkResult => {
+  const sp = Number(r.speakingScore);
+  const mx = Number(r.speakingMax);
+  if (r.speakingScore === undefined || !Number.isFinite(sp) || !Number.isFinite(mx) || mx <= 0) return r;
+  const score = Math.round((Number(r.score) + sp) * 100) / 100;
+  const total = Number(r.total) + mx;
+  return { ...r, autoScore: r.score, autoTotal: r.total, score, total, percent: total ? Math.round((score / total) * 100) : 0 } as HomeworkResult;
+};
 
 export const studentHubService = {
   /* ---------- Homework (admin records done / missed) ---------- */
@@ -724,7 +738,7 @@ export const studentHubService = {
 
   async getMyHomeworkResults(studentId: string): Promise<HomeworkResult[]> {
     const snap = await getDocs(query(collection(db, 'homework_results'), where('studentId', '==', studentId)));
-    return this.firstAttempts(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
   },
 
   // للمعلم: يجب تمرير معرّفه حتى تسمح القواعد بالقراءة
@@ -733,7 +747,7 @@ export const studentHubService = {
       ? query(collection(db, 'homework_results'), where('studentId', '==', studentId), where('teacherId', '==', teacherId))
       : query(collection(db, 'homework_results'), where('studentId', '==', studentId));
     const snap = await getDocs(q);
-    return this.firstAttempts(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
   },
 
   // كل النتائج: للإدارة، أو لطلاب المعلم فقط
@@ -770,7 +784,7 @@ export const studentHubService = {
       ? query(collection(db, 'homework_results'), where('teacherId', '==', teacherId))
       : collection(db, 'homework_results');
     const snap = await getDocs(q);
-    return this.firstAttempts(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
   },
 
   async saveHomeworkProgress(uid: string, data: Record<string, string>): Promise<void> {
