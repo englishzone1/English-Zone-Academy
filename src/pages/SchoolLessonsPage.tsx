@@ -75,7 +75,6 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 <span key={c.en} className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30 text-xs font-bold">{isAr ? c.ar : c.en}</span>
               ))}
             </div>
-            <p className="text-sm font-bold">📖 {isAr ? SL_RELIGION_AR : SL_RELIGION_EN}</p>
             <p className="text-sm font-bold">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
           </div>
           <p className="text-center text-sm text-gray-200">
@@ -480,7 +479,7 @@ const BookingForm: React.FC<{
                 </div>
                 {rel && (
                   <p className="text-xs font-bold text-green-800 text-center bg-green-50 border border-green-200 rounded-xl px-2 py-1.5">
-                    {tr('Holy Quran and Islamic studies (special price):', 'القرآن الكريم والتربية الإسلامية (سعر خاص):')} {priceLine(rel.lesson)} {tr('per lesson', 'للحصة')} · {priceLine(rel.pack)} {tr('package', 'للباقة')}
+                    {tr('Holy Quran and Islamic studies:', 'القرآن الكريم والتربية الإسلامية:')} {priceLine(rel.lesson)} {tr('per lesson', 'للحصة')} · {priceLine(rel.pack)} {tr('package', 'للباقة')}
                   </p>
                 )}
                 {price.scienceLesson && price.sciencePack && (
