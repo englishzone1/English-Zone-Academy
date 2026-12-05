@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, Star, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { WsBackdrop, wsVars } from '../components/common/WorkshopTheme';
-import { workshopService, renderCertificate, Workshop, CertificateRecord, verifyUrl } from '../services/workshopService';
+import { workshopService, renderCertificate, Workshop, CertificateRecord, verifyUrl, certRosterService, RosterEntry } from '../services/workshopService';
 
 interface Props {
   workshopId: string;
@@ -24,6 +24,10 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [rendering, setRendering] = useState(false);
+  // شهادة الكورس: الطالبة تكتب رقمها، فيظهر اسمها ونسبتها من قائمة الإدارة
+  const [found, setFound] = useState<RosterEntry | null>(null);
+  const [checking, setChecking] = useState(false);
+  const isCourse = !!ws?.course;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -45,10 +49,48 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   useEffect(() => {
     if (!cert || !ws?.template || !canvasRef.current) return;
     setRendering(true);
-    renderCertificate(canvasRef.current, ws.template, ws.layout, { name: cert.name, issuedAt: cert.issuedAt, serial: cert.serial })
+    renderCertificate(canvasRef.current, ws.template, ws.layout, { name: cert.name, issuedAt: cert.issuedAt, serial: cert.serial, percent: cert.percent })
       .catch((e) => console.error(e))
       .finally(() => setRendering(false));
   }, [cert, ws]);
+
+  const checkPhone = async () => {
+    if (!ws) return;
+    setError('');
+    setChecking(true);
+    try {
+      const r = await certRosterService.find(ws.id, form.phone);
+      if (r) setFound(r);
+      else setError(tr('This number is not on the list for this certificate. Please contact the academy.', 'هذا الرقم غير مسجّل في هذه الشهادة، {تواصل|تواصلي} مع الأكاديمية.'));
+    } catch {
+      setError(tr('Could not check the number, please try again.', 'تعذر التحقق من الرقم، {حاول|حاولي} مرة أخرى.'));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const submitCourse = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ws || !found) return;
+    if (form.feedback.trim().split(/\s+/).filter(Boolean).length < 4) return setError(tr('Please write at least one full sentence (4 words or more) about the course.', '{اكتب|اكتبي} جملة كاملة على الأقل (4 كلمات أو أكثر) عن الكورس.'));
+    setSending(true);
+    setError('');
+    try {
+      const c = await workshopService.registerCourse(ws, found, form.phone, form);
+      try {
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(c));
+      } catch {
+        /* ignore */
+      }
+      setCert(c);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: any) {
+      console.error(err);
+      setError(tr('Could not issue the certificate, please try again.', 'تعذر إصدار الشهادة، {حاول|حاولي} مرة أخرى.') + (err?.code ? ` (${err.code})` : ''));
+    } finally {
+      setSending(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +176,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/20 text-[#B8901F] text-xs font-bold">
             <Award className="w-3.5 h-3.5" />
-            {tr('Free workshop', 'ورشة مجانية')}
+            {isCourse ? tr('Course certificate', 'شهادة الكورس') : tr('Free workshop', 'ورشة مجانية')}
           </span>
           <h1 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[var(--ink)]">{ws.title}</h1>
           {ws.description && <p className="text-sm text-[var(--muted)] whitespace-pre-line">{ws.description}</p>}
@@ -176,6 +218,67 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               </a>
             </div>
           </div>
+        ) : isCourse ? (
+          <form onSubmit={submitCourse} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
+            <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Get your course certificate', '{استلم|استلمي} شهادة الكورس')}</h2>
+            <div>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your phone number (as registered in the academy) *', 'رقم {هاتفك|هاتفكِ} المسجّل في الأكاديمية *')}</label>
+              <div className="flex gap-2">
+                <input
+                  type="tel"
+                  dir="ltr"
+                  value={form.phone}
+                  onChange={(e) => {
+                    setForm({ ...form, phone: e.target.value });
+                    setFound(null);
+                  }}
+                  className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white"
+                />
+                {!found && (
+                  <button type="button" onClick={checkPhone} disabled={checking || form.phone.replace(/[^0-9]/g, '').length < 7} className="px-4 py-3 rounded-xl [background:var(--btn)] text-[var(--btnInk)] text-xs font-bold disabled:opacity-50 flex items-center gap-1.5">
+                    {checking && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {tr('Next', 'التالي')}
+                  </button>
+                )}
+              </div>
+            </div>
+            {found && (
+              <>
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  {tr(`Welcome ${found.name}! Write your review to get your certificate.`, `أهلًا ${found.name}! {اكتب|اكتبي} {تقييمك|تقييمكِ} {لتحصل|لتحصلي} على {شهادتك|شهادتكِ}.`)}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your rating of the course', '{تقييمك|تقييمكِ} للكورس')}</label>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button type="button" key={n} onClick={() => setForm({ ...form, rating: n })}>
+                        <Star className={`w-7 h-7 ${n <= form.rating ? 'text-[#D4AF37] fill-current' : 'text-gray-300'}`} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--ink)] mb-1">
+                    {tr('How much did the course benefit you?', 'ما مدى {استفادتك|استفادتكِ} من الكورس؟')} <span className="text-[#AA820A]">{form.benefit} / 10</span>
+                  </label>
+                  <input type="range" min={1} max={10} value={form.benefit} onChange={(e) => setForm({ ...form, benefit: Number(e.target.value) })} className="w-full accent-[#D4AF37]" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your opinion of the course *', '{رأيك|رأيكِ} في الكورس *')}</label>
+                  <p className="text-[11px] text-[var(--ink)] opacity-80 mb-1.5">{tr('What did you learn, and what would you tell someone thinking of joining?', 'ماذا {تعلّمت|تعلّمتِ}؟ وماذا {تقول|تقولين} لمن يفكر في الانضمام؟')}</p>
+                  <textarea rows={4} value={form.feedback} onChange={(e) => setForm({ ...form, feedback: e.target.value })} maxLength={2000} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+                </div>
+              </>
+            )}
+            {error && <p className="text-xs text-red-600">{error}</p>}
+            {found && (
+              <button type="submit" disabled={sending} className="w-full py-3.5 rounded-xl [background:var(--btn)] text-[var(--btnInk)] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+                {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4 text-[#D4AF37]" />}
+                {tr('Get my certificate', '{احصل|احصلي} على {شهادتك|شهادتكِ}')}
+              </button>
+            )}
+          </form>
         ) : (
           <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
             <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>

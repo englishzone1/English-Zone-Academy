@@ -53,8 +53,13 @@ export const VerifyCertificatePage: React.FC<{ serial: string; navigate: (r: str
                 {tr('Name:', 'الاسم:')} <b>{cert.name}</b>
               </div>
               <div>
-                {tr('Workshop:', 'الورشة:')} <b>{cert.workshopTitle}</b>
+                {cert.percent !== undefined ? tr('Course:', 'الكورس:') : tr('Workshop:', 'الورشة:')} <b>{cert.workshopTitle}</b>
               </div>
+              {cert.percent !== undefined && (
+                <div>
+                  {tr('Assessment percentage:', 'النسبة:')} <b>{cert.percent}%</b>
+                </div>
+              )}
               <div>
                 {tr('Issued on:', 'تاريخ الإصدار:')} <b>{formatCertDate(cert.issuedAt, isAr ? 'ar' : 'en')}</b>
               </div>
