@@ -251,7 +251,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
 
           {/* Action CTAs & Language Switcher */}
           <div className="hidden xl:flex items-center gap-2 2xl:gap-3 shrink-0">
-            {schoolBtn(false)}
             <LanguageSwitcher />
 
             {user ? (
@@ -294,7 +293,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 xl:hidden">
-            {schoolBtn(true)}
             <LanguageSwitcher />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
