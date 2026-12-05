@@ -189,14 +189,11 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
               </p>
             </div>
 
-            <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center space-y-1">
-              <p className="font-extrabold text-red-700">{isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة (للمادة الواحدة)` : `Prices start from $${SL_FROM_USD} per lesson (one subject)`}</p>
-              <p className="text-xs text-gray-600">
-                {isAr
-                  ? `أو ما يعادلها بعملة بلدك. الحصة ${minutes} دقيقة، والباقة الشهرية ${sessions} حصص للمادة الواحدة. نؤكد لك السعر حسب الصف والمادة عند الحجز.`
-                  : `Or the equivalent in your currency. Lessons are ${minutes} minutes; the monthly package is ${sessions} lessons per subject. We confirm the price for the grade and subject when you book.`}
-              </p>
-            </div>
+            <p className="text-xs text-gray-600 text-center">
+              {isAr
+                ? `الحصة ${minutes} دقيقة، والباقة الشهرية ${sessions} حصص للمادة الواحدة. يظهر السعر بعد كتابة بياناتك واختيار المادة.`
+                : `Lessons are ${minutes} minutes; the monthly package is ${sessions} lessons per subject. The price shows after you enter your details and choose the subject.`}
+            </p>
 
             <div className="space-y-1.5">
               <p className="font-bold text-sm text-[#0A192F]">{tr('Included', 'يشمل الاشتراك')}</p>
