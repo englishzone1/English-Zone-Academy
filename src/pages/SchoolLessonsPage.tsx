@@ -4,8 +4,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
-import { SL_SERVICES } from '../components/home/SchoolLessonsBox';
-import { schoolLessonsService, money, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
+import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN } from '../components/home/SchoolLessonsBox';
+import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
 
 const COUNTRIES: [string, string][] = [
   ['السعودية', 'Saudi Arabia'],
@@ -70,6 +70,22 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             <h1 className="font-serif-luxury font-bold text-3xl sm:text-4xl text-[#F3E5AB]">{cur ? name(cur) : tr('Private lessons for every curriculum', 'دروس خصوصية لكل المناهج')}</h1>
             {intro && <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">{intro}</p>}
           </div>
+          <p className="text-center font-extrabold text-lg sm:text-2xl text-white leading-relaxed">✨ {isAr ? SL_HYPE_AR : SL_HYPE_EN}</p>
+          <div className="max-w-3xl mx-auto rounded-2xl bg-red-600 text-white text-center px-5 py-4 shadow-lg space-y-2">
+            <p className="font-extrabold text-xl sm:text-2xl">
+              {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
+            </p>
+            <p className="text-sm font-bold text-red-50">{isAr ? 'للمادة الواحدة، أو ما يعادلها بعملة بلدك:' : 'For one subject, or the equivalent in your currency:'}</p>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {SL_FROM_LOCAL.map((c) => (
+                <span key={c.en} className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30 text-xs font-bold">{isAr ? c.ar : c.en}</span>
+              ))}
+            </div>
+            <p className="text-sm font-bold">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
+          </div>
+          <p className="text-center text-sm text-gray-200">
+            {isAr ? 'مناهج: السعودية، الإمارات، الكويت، قطر، البحرين، عُمان، والمناهج الدولية (أمريكي، بريطاني، IGCSE، IB)' : 'Curricula of Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain, Oman, and international curricula (American, British, IGCSE, IB)'}
+          </p>
           {slogan && (
             <div className="max-w-3xl mx-auto rounded-2xl bg-white text-center px-5 py-4 border-2 border-[#D4AF37] shadow-lg">
               <p className="font-extrabold text-lg sm:text-xl text-red-700 leading-relaxed">{slogan}</p>
@@ -95,8 +111,6 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
         {!cur && active.length > 0 && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {active.map((c) => {
-              const prices = c.grades.map((g) => g.price).filter((p) => p > 0);
-              const from = prices.length ? Math.min(...prices) : 0;
               return (
                 <button
                   key={c.id}
@@ -108,11 +122,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                   </span>
                   <h2 className="font-bold text-lg text-[#0A192F]">{name(c)}</h2>
                   <p className="text-xs text-gray-500">{tr(`${c.grades.length} grades`, `${c.grades.length} صفًا دراسيًا`)}</p>
-                  {from > 0 && (
-                    <p className="text-sm font-bold text-red-700">
-                      {tr(`From ${money(from)} per lesson`, `يبدأ من ${money(from)} للحصة`)}
-                    </p>
-                  )}
+                  <p className="text-xs font-bold text-red-700">{tr('Choose the grade and book', 'اختر الصف واحجز')}</p>
                 </button>
               );
             })}
@@ -131,7 +141,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 <h3 className="font-bold text-[#0A192F]">{name(g)}</h3>
                 <p className="text-xs text-gray-500 line-clamp-2">{isAr ? g.subjectsAr : g.subjectsEn}</p>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-sm font-extrabold text-red-700">{money(g.price)} <span className="text-[11px] font-bold text-gray-500">/ {tr('lesson', 'الحصة')}</span></span>
+                  <span className="text-[11px] font-bold text-red-700">{tr(`${minutes}-minute lessons`, `حصص ${minutes} دقيقة`)}</span>
                   <span className="text-[11px] font-bold text-[#AA820A]">{tr('Details', 'التفاصيل')}</span>
                 </div>
               </button>
@@ -180,29 +190,14 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
               <p className="text-gray-700">{isAr ? grade.subjectsAr : grade.subjectsEn}</p>
             </div>
 
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-[#0A192F] text-[#F3E5AB]">
-                  <th className="p-2 text-start rounded-ss-xl"></th>
-                  <th className="p-2">{tr(`Lesson (${minutes} min)`, `الحصة (${minutes} دقيقة)`)}</th>
-                  <th className="p-2 rounded-se-xl">{tr(`Monthly package (${sessions} lessons)`, `الباقة الشهرية (${sessions} حصص)`)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b border-gray-100">
-                  <td className="p-2 font-bold">{tr('All subjects', 'جميع المواد')}</td>
-                  <td className="p-2 text-center font-extrabold text-red-700">{money(grade.price)}</td>
-                  <td className="p-2 text-center font-extrabold text-red-700">{money(grade.packagePrice)}</td>
-                </tr>
-                {!!grade.sciencePrice && (
-                  <tr>
-                    <td className="p-2 font-bold">{tr('Science subjects', 'المواد العلمية')}</td>
-                    <td className="p-2 text-center font-extrabold text-red-700">{money(grade.sciencePrice)}</td>
-                    <td className="p-2 text-center font-extrabold text-red-700">{money(grade.sciencePackagePrice)}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center space-y-1">
+              <p className="font-extrabold text-red-700">{isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة (للمادة الواحدة)` : `Prices start from $${SL_FROM_USD} per lesson (one subject)`}</p>
+              <p className="text-xs text-gray-600">
+                {isAr
+                  ? `أو ما يعادلها بعملة بلدك. الحصة ${minutes} دقيقة، والباقة الشهرية ${sessions} حصص للمادة الواحدة. نؤكد لك السعر حسب الصف والمادة عند الحجز.`
+                  : `Or the equivalent in your currency. Lessons are ${minutes} minutes; the monthly package is ${sessions} lessons per subject. We confirm the price for the grade and subject when you book.`}
+              </p>
+            </div>
 
             <div className="space-y-1.5">
               <p className="font-bold text-sm text-[#0A192F]">{tr('Included', 'يشمل الاشتراك')}</p>

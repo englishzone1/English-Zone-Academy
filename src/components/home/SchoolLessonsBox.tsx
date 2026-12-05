@@ -1,13 +1,28 @@
 import React from 'react';
-import { GraduationCap, Gamepad2, ClipboardCheck, BarChart3, ChevronLeft, ChevronRight, School } from 'lucide-react';
+import { GraduationCap, Gamepad2, ClipboardCheck, BarChart3, ChevronLeft, ChevronRight, School, Sparkles } from 'lucide-react';
 import { useSchoolLessons } from '../../hooks/useSchoolLessons';
 
 export const SL_SERVICES = [
-  { icon: GraduationCap, ar: 'دروس خصوصية', en: 'Private lessons' },
+  { icon: GraduationCap, ar: 'معلمون ومعلمات متخصصون', en: 'Specialist male & female teachers' },
   { icon: Gamepad2, ar: 'ألعاب تفاعلية', en: 'Interactive games' },
   { icon: ClipboardCheck, ar: 'متابعة على المنصة', en: 'Follow-up on the platform' },
   { icon: BarChart3, ar: 'تقارير لولي الأمر', en: 'Reports for parents' }
 ];
+
+// السعر يبدأ من (للحصة، للمادة الواحدة) وما يعادله بعملات الخليج
+export const SL_FROM_USD = 20;
+export const SL_FROM_LOCAL: { ar: string; en: string }[] = [
+  { ar: '75 ريالًا سعوديًا', en: 'SAR 75' },
+  { ar: '73 درهمًا إماراتيًا', en: 'AED 73' },
+  { ar: '73 ريالًا قطريًا', en: 'QAR 73' },
+  { ar: '6 دنانير كويتية تقريبًا', en: 'about KWD 6' },
+  { ar: '7.5 دنانير بحرينية', en: 'BHD 7.5' },
+  { ar: '7.7 ريالات عُمانية', en: 'OMR 7.7' }
+];
+export const SL_HYPE_AR = 'منهج أبنائك كما هو في مدرستهم… لكن بطريقة تجعلهم يحبون الدراسة!';
+export const SL_HYPE_EN = "Your child's school curriculum, exactly as it is… taught in a way that makes them love studying!";
+export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية';
+export const SL_TEACHERS_EN = 'Specialist male and female teachers for every subject, with high-quality teaching';
 
 // مربع «المناهج الدراسية» الظاهر دائمًا: المناهج والخدمات، وكل منهج يفتح صفحته
 export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) => void; compact?: boolean }> = ({ isAr, navigate, compact }) => {
@@ -35,6 +50,11 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
           </p>
         )}
 
+        <p className="text-center font-bold text-red-700 text-sm sm:text-base flex items-center justify-center gap-1.5">
+          <Sparkles className="w-4 h-4 shrink-0" />
+          {isAr ? SL_HYPE_AR : SL_HYPE_EN}
+        </p>
+
         <div className="flex flex-wrap gap-2 justify-center">
           {active.map((c) => (
             <button
@@ -45,6 +65,14 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
               {isAr ? c.nameAr : c.nameEn}
             </button>
           ))}
+        </div>
+
+        <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-center">
+          <p className="font-extrabold text-[#0A192F] text-base">
+            {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
+            <span className="text-xs font-bold text-gray-600"> {isAr ? '(للمادة الواحدة) أو ما يعادلها بعملة بلدك' : '(one subject), or the equivalent in your currency'}</span>
+          </p>
+          <p className="text-xs text-gray-600 mt-1">{isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
