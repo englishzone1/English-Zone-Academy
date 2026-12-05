@@ -47,13 +47,15 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
       {/* الرأس */}
       <section className="bg-gradient-to-b from-[#0A192F] to-[#102445] text-white px-4 pt-6 pb-10 border-b-4 border-red-600">
         <div className="max-w-6xl mx-auto space-y-5">
+          {cur && (
           <button
-            onClick={() => navigate(cur ? 'school-lessons' : 'home')}
+            onClick={() => navigate('durus')}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs font-bold hover:bg-white/20"
           >
             <Back className="w-4 h-4" />
-            {cur ? tr('All curricula', 'كل المناهج') : tr('Back to home', 'العودة للرئيسية')}
+            {tr('All curricula', 'كل المناهج')}
           </button>
+          )}
           <div className="text-center space-y-3">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600 text-white text-sm font-bold">
               <School className="w-4 h-4" />
@@ -109,7 +111,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
               return (
                 <button
                   key={c.id}
-                  onClick={() => navigate(`school-lessons/${c.id}`)}
+                  onClick={() => navigate(`durus/${c.id}`)}
                   className={`text-start rounded-3xl p-5 border-2 bg-white shadow-sm hover:shadow-lg transition-all space-y-2 ${c.kind === 'international' ? 'border-[#D4AF37]' : 'border-red-200 hover:border-red-600'}`}
                 >
                   <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${c.kind === 'international' ? 'bg-[#D4AF37] text-[#0A192F]' : 'bg-red-600 text-white'}`}>

@@ -42,8 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
   const schoolBtn = (short: boolean) =>
     showSchool ? (
       <button
-        onClick={() => handleNav('school-lessons')}
-        className={`${short ? 'px-2.5 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-1.5 shadow-[0_0_14px_rgba(220,38,38,0.55)] whitespace-nowrap ${currentRoute.startsWith('school-lessons') ? 'ring-2 ring-white/70' : ''}`}
+        onClick={() => handleNav('durus')}
+        className={`${short ? 'px-2.5 py-1.5 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-xl font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-1.5 shadow-[0_0_14px_rgba(220,38,38,0.55)] whitespace-nowrap ${currentRoute.startsWith('durus') ? 'ring-2 ring-white/70' : ''}`}
       >
         <School className={short ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
         {short ? (

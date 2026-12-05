@@ -1,3 +1,4 @@
+import { DurusLayout } from './components/durus/DurusLayout';
 import React, { useState, useEffect } from 'react';
 import { TawkChat } from './components/common/TawkChat';
 import { ChatAssistant } from './components/common/ChatAssistant';
@@ -107,7 +108,8 @@ function MainApp() {
   const { user, firebaseUser, isAuthenticated, isLoading, isTeacher, isSuperAdmin, isAdmin } = useAuth();
   const [currentRoute, setCurrentRoute] = useState<string>(() => {
     const hash = window.location.hash.replace(/^#\/?/, '');
-    return hash || 'home';
+    // رابط «دروس زون» المستقل يفتح المنصة مباشرة
+    return hash || (/^durus[.-]/i.test(window.location.hostname) ? 'durus' : 'home');
   });
 
   const [navigationState, setNavigationState] = useState<{
@@ -208,6 +210,7 @@ function MainApp() {
       case 'rooms':
         return <VoiceRoomsPage navigate={navigate} />;
       case 'school-lessons':
+      case 'durus':
         return <SchoolLessonsPage navigate={navigate} />;
       case 'blog':
         return <BlogPage navigate={navigate} />;
@@ -283,8 +286,8 @@ function MainApp() {
         if (currentRoute.startsWith('join-workshop/')) {
           return <SpeakWorkshopPage key={currentRoute} navigate={navigate} workshopId={currentRoute.slice('join-workshop/'.length).split(/[/?]/)[0]} />;
         }
-        if (currentRoute.startsWith('school-lessons/')) {
-          return <SchoolLessonsPage key={currentRoute} navigate={navigate} curriculumId={currentRoute.slice('school-lessons/'.length).split(/[/?]/)[0]} />;
+        if (currentRoute.startsWith('school-lessons/') || currentRoute.startsWith('durus/')) {
+          return <SchoolLessonsPage key={currentRoute} navigate={navigate} curriculumId={currentRoute.slice(currentRoute.indexOf('/') + 1).split(/[/?]/)[0]} />;
         }
         if (currentRoute.startsWith('library/')) {
           return <LibraryPage key={currentRoute} navigate={navigate} focusId={currentRoute.slice('library/'.length)} />;
@@ -351,6 +354,11 @@ function MainApp() {
         onBack={() => navigate('portal')}
       />
     );
+  }
+
+  // منصة «دروس زون»: المناهج الدراسية بشكلها المستقل (البيانات والإدارة من English Zone)
+  if (currentRoute === 'durus' || currentRoute.startsWith('durus/') || currentRoute === 'school-lessons' || currentRoute.startsWith('school-lessons/')) {
+    return <DurusLayout navigate={navigate}>{renderCurrentPage()}</DurusLayout>;
   }
 
   // خارج الحساب (الصفحة الرئيسية، المدونة، المكتبة، الغرف…): زر «حسابي» بدل زر الرد الآلي
