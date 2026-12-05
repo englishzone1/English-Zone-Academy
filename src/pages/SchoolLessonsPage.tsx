@@ -245,12 +245,13 @@ const DAYS = [
   { k: 'mon', ar: 'الاثنين', short: 'اثنين', en: 'Monday', enShort: 'Mon' },
   { k: 'tue', ar: 'الثلاثاء', short: 'ثلاثاء', en: 'Tuesday', enShort: 'Tue' },
   { k: 'wed', ar: 'الأربعاء', short: 'أربعاء', en: 'Wednesday', enShort: 'Wed' },
-  { k: 'thu', ar: 'الخميس', short: 'خميس', en: 'Thursday', enShort: 'Thu' },
-  { k: 'fri', ar: 'الجمعة', short: 'جمعة', en: 'Friday', enShort: 'Fri' }
+  { k: 'thu', ar: 'الخميس', short: 'خميس', en: 'Thursday', enShort: 'Thu' }
 ];
-const HOURS = [14, 15, 16, 17, 18, 19, 20, 21];
+// من 12 ظهرًا حتى 9 مساءً، والجمعة إجازة
+const HOURS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 const hourLabel = (h: number, isAr: boolean) => {
   const x = h > 12 ? h - 12 : h;
+  if (h === 12) return isAr ? '12 ظ' : '12 pm';
   return isAr ? `${x} م` : `${x} pm`;
 };
 const EN_AR: Record<string, string> = { 'Social studies': 'الدراسات الاجتماعية', History: 'التاريخ', Geography: 'الجغرافيا', English: 'اللغة الإنجليزية', Maths: 'الرياضيات', Science: 'العلوم', Physics: 'الفيزياء', Chemistry: 'الكيمياء', Biology: 'الأحياء', Arabic: 'اللغة العربية' };
