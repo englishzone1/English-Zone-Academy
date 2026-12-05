@@ -4,9 +4,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
-import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN } from '../components/home/SchoolLessonsBox';
+import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
-import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS } from '../services/schoolPricing';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience } from '../services/schoolPricing';
 
 
 export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curriculumId?: string }> = ({ navigate, curriculumId }) => {
@@ -73,6 +73,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
                 <span key={c.en} className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30 text-xs font-bold">{isAr ? c.ar : c.en}</span>
               ))}
             </div>
+            <p className="text-sm font-bold">📖 {isAr ? SL_RELIGION_AR : SL_RELIGION_EN}</p>
             <p className="text-sm font-bold">👩‍🏫👨‍🏫 {isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
           </div>
           <p className="text-center text-sm text-gray-200">
@@ -235,6 +236,22 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
   );
 };
 
+const DAYS = [
+  { k: 'sat', ar: 'السبت', short: 'سبت', en: 'Saturday', enShort: 'Sat' },
+  { k: 'sun', ar: 'الأحد', short: 'أحد', en: 'Sunday', enShort: 'Sun' },
+  { k: 'mon', ar: 'الاثنين', short: 'اثنين', en: 'Monday', enShort: 'Mon' },
+  { k: 'tue', ar: 'الثلاثاء', short: 'ثلاثاء', en: 'Tuesday', enShort: 'Tue' },
+  { k: 'wed', ar: 'الأربعاء', short: 'أربعاء', en: 'Wednesday', enShort: 'Wed' },
+  { k: 'thu', ar: 'الخميس', short: 'خميس', en: 'Thursday', enShort: 'Thu' },
+  { k: 'fri', ar: 'الجمعة', short: 'جمعة', en: 'Friday', enShort: 'Fri' }
+];
+const HOURS = [14, 15, 16, 17, 18, 19, 20, 21];
+const hourLabel = (h: number, isAr: boolean) => {
+  const x = h > 12 ? h - 12 : h;
+  return isAr ? `${x} م` : `${x} pm`;
+};
+const EN_AR: Record<string, string> = { English: 'اللغة الإنجليزية', Maths: 'الرياضيات', Science: 'العلوم', Physics: 'الفيزياء', Chemistry: 'الكيمياء', Biology: 'الأحياء', Arabic: 'اللغة العربية' };
+
 const BookingForm: React.FC<{
   isAr: boolean;
   curriculum: SLCurriculum;
@@ -263,6 +280,19 @@ const BookingForm: React.FC<{
   const [showTerms, setShowTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  // المواد: اختيار بالضغط (مواد الصف + القرآن الكريم والتربية الإسلامية)
+  const subjectOptions = useMemo(() => {
+    const ar = (grade.subjectsAr || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+    const en = (grade.subjectsEn || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
+    const list = ar.map((a, i) => ({ ar: /^[A-Za-z]/.test(a) ? (EN_AR[en[i] || a] || a) : a, en: en[i] || a }));
+    if (!list.some((x) => /arabic/i.test(x.en))) list.push({ ar: 'اللغة العربية', en: 'Arabic' });
+    SL_RELIGION.forEach((r) => !list.some((x) => x.en === r.en) && list.push(r));
+    return list;
+  }, [grade]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [slots, setSlots] = useState<string[]>([]); // "day|hour"
+  const togglePick = (en: string) => setPicked((p) => (p.includes(en) ? p.filter((x) => x !== en) : [...p, en]));
+  const toggleSlot = (k: string) => setSlots((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
 
   const set = (k: keyof typeof f, v: any) => setF((p) => ({ ...p, [k]: v }));
   const inp = 'w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-red-500';
@@ -287,15 +317,29 @@ const BookingForm: React.FC<{
   };
 
   const priceLine = (v: number) => (country ? fmtPrice(v, country, isAr) : '');
+  const rel = country ? slReligionPrice(country) : null;
   const priceNote = price
     ? isAr
-      ? `السعر المعروض: ${priceLine(price.lesson)} للحصة، الباقة ${priceLine(price.pack)}${price.scienceLesson ? `، العلمي ${priceLine(price.scienceLesson)} للحصة` : ''}`
-      : `Price shown: ${priceLine(price.lesson)} per lesson, package ${priceLine(price.pack)}${price.scienceLesson ? `, science ${priceLine(price.scienceLesson)} per lesson` : ''}`
+      ? `السعر المعروض: ${priceLine(price.lesson)} للحصة، الباقة ${priceLine(price.pack)}${price.scienceLesson ? `، العلمي ${priceLine(price.scienceLesson)} للحصة` : ''}${rel ? `، القرآن والتربية الإسلامية ${priceLine(rel.lesson)} للحصة` : ''}`
+      : `Price shown: ${priceLine(price.lesson)} per lesson, package ${priceLine(price.pack)}${price.scienceLesson ? `, science ${priceLine(price.scienceLesson)} per lesson` : ''}${rel ? `, Quran and Islamic studies ${priceLine(rel.lesson)} per lesson` : ''}`
     : '';
+
+  const subjectsText = subjectOptions
+    .filter((o) => picked.includes(o.en))
+    .map((o) => (isAr ? o.ar : o.en))
+    .join(isAr ? '، ' : ', ');
+  const timesText = DAYS.filter((d) => slots.some((k) => k.startsWith(d.k + '|')))
+    .map((d) => `${isAr ? d.ar : d.en}: ${HOURS.filter((h) => slots.includes(`${d.k}|${h}`)).map((h) => hourLabel(h, isAr)).join(isAr ? '، ' : ', ')}`)
+    .join(isAr ? ' | ' : ' | ');
+
+  const waText = isAr
+    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالدولة: ${countryName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${subjectsText}\nالمواعيد المناسبة: ${timesText}`
+    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCountry: ${countryName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${subjectsText}\nPreferred times: ${timesText}`;
 
   const submit = async () => {
     setErr('');
-    if (f.subjects.trim().length < 2) return setErr(tr('Please write the subjects you need.', 'يرجى كتابة المواد المطلوبة.'));
+    if (picked.length === 0) return setErr(tr('Please choose the subjects you need.', 'يرجى اختيار المواد المطلوبة.'));
+    if (slots.length === 0) return setErr(tr('Please choose suitable days and times.', 'يرجى اختيار الأيام والأوقات المناسبة.'));
     if (!agreed) return setErr(tr('Please agree to the terms to continue.', 'يرجى الموافقة على الشروط للمتابعة.'));
     setBusy(true);
     try {
@@ -307,23 +351,21 @@ const BookingForm: React.FC<{
         curriculumName: curName.slice(0, 120),
         gradeId: grade.id,
         gradeName: gradeName.slice(0, 120),
-        subjects: f.subjects.trim().slice(0, 300),
-        preferredTimes: f.preferredTimes.trim().slice(0, 300),
+        subjects: subjectsText.slice(0, 300),
+        preferredTimes: timesText.slice(0, 300),
         sessionsPerMonth: Math.max(1, Math.min(40, Math.round(Number(f.sessionsPerMonth) || 8))),
         notes: [priceNote, f.notes.trim()].filter(Boolean).join('\n').slice(0, 1000),
         agreed: true
       });
       setStep(3);
+      // بعد استلام الحجز: تحويل مباشر إلى واتساب الأكاديمية برسالة جاهزة
+      if (whatsapp) window.location.href = whatsappWithText(whatsapp, waText);
     } catch (e: any) {
       setErr(tr('Could not send the booking. Please try again.', 'تعذر إرسال الحجز. يرجى المحاولة مرة أخرى.'));
     } finally {
       setBusy(false);
     }
   };
-
-  const waText = isAr
-    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالدولة: ${countryName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${f.subjects}\nالمواعيد المناسبة: ${f.preferredTimes}`
-    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCountry: ${countryName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${f.subjects}\nPreferred times: ${f.preferredTimes}`;
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -344,7 +386,7 @@ const BookingForm: React.FC<{
           <div className="text-center space-y-4 py-2">
             <CheckCircle2 className="w-14 h-14 text-green-600 mx-auto" />
             <p className="text-sm text-gray-700 leading-relaxed">
-              {tr('Your booking reached the academy. Complete it on WhatsApp so we can confirm the schedule and the teacher.', 'وصل طلب الحجز إلى الأكاديمية. {أكمل|أكملي} الحجز عبر واتساب لنؤكد المواعيد والمعلم أو المعلمة.')}
+              {tr('Opening WhatsApp… If it does not open, tap the button.', 'جارٍ فتح واتساب… إن لم يُفتح {اضغط|اضغطي} الزر.')}
             </p>
             {whatsapp && (
               <a href={whatsappWithText(whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="w-full py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold flex items-center justify-center gap-2">
@@ -433,6 +475,11 @@ const BookingForm: React.FC<{
                     <p className="text-[10px] font-bold text-green-700">{tr('10% off', 'خصم 10%')}</p>
                   </div>
                 </div>
+                {rel && (
+                  <p className="text-xs font-bold text-green-800 text-center bg-green-50 border border-green-200 rounded-xl px-2 py-1.5">
+                    {tr('Holy Quran and Islamic studies (special price):', 'القرآن الكريم والتربية الإسلامية (سعر خاص):')} {priceLine(rel.lesson)} {tr('per lesson', 'للحصة')} · {priceLine(rel.pack)} {tr('package', 'للباقة')}
+                  </p>
+                )}
                 {price.scienceLesson && price.sciencePack && (
                   <p className="text-xs font-bold text-[#0A192F] text-center">
                     {tr('Science subjects:', 'المواد العلمية:')} {priceLine(price.scienceLesson)} {tr('per lesson', 'للحصة')} · {priceLine(price.sciencePack)} {tr('package', 'للباقة')}
@@ -445,24 +492,73 @@ const BookingForm: React.FC<{
               </p>
             )}
 
-            <label className="block space-y-1">
-              <span className="text-xs font-bold text-gray-700">{tr('Subjects needed', 'المواد المطلوبة')}</span>
-              <input className={inp} value={f.subjects} onChange={(e) => set('subjects', e.target.value)} maxLength={300} placeholder={isAr ? grade.subjectsAr : grade.subjectsEn} />
-            </label>
-            <label className="block space-y-1">
-              <span className="text-xs font-bold text-gray-700">{tr('Suitable days and times', 'الأيام والأوقات المناسبة')}</span>
-              <input className={inp} value={f.preferredTimes} onChange={(e) => set('preferredTimes', e.target.value)} maxLength={300} />
-            </label>
-            <label className="block space-y-1">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-gray-700">{tr('Subjects needed (tap to choose)', 'المواد المطلوبة ({اضغط|اضغطي} للاختيار)')}</span>
+              <div className="flex flex-wrap gap-2">
+                {subjectOptions.map((o) => {
+                  const on = picked.includes(o.en);
+                  const relig = isReligion(o.en);
+                  return (
+                    <button
+                      key={o.en}
+                      type="button"
+                      onClick={() => togglePick(o.en)}
+                      className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${on ? (relig ? 'bg-green-600 border-green-600 text-white' : 'bg-red-600 border-red-600 text-white') : relig ? 'bg-green-50 border-green-200 text-green-800' : 'bg-white border-gray-200 text-[#0A192F]'}`}
+                    >
+                      {on ? '✓ ' : ''}
+                      {isAr ? o.ar : o.en}
+                      {isScience(o.en) && price?.scienceLesson ? <span className="text-[10px] opacity-80"> {tr('(science)', '(علمي)')}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-gray-700">{tr('Suitable days and times (tap the boxes)', 'الأيام والأوقات المناسبة ({اضغط|اضغطي} على المربعات)')}</span>
+              <div className="overflow-x-auto rounded-xl border border-gray-200">
+                <table className="w-full text-center text-[11px] border-collapse">
+                  <thead>
+                    <tr className="bg-[#0A192F] text-[#F3E5AB]">
+                      <th className="p-1.5"></th>
+                      {DAYS.map((d) => (
+                        <th key={d.k} className="p-1.5 font-bold">{isAr ? d.short : d.enShort}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {HOURS.map((h) => (
+                      <tr key={h} className="border-t border-gray-100">
+                        <td className="p-1 font-bold text-gray-600 whitespace-nowrap">{hourLabel(h, isAr)}</td>
+                        {DAYS.map((d) => {
+                          const k = `${d.k}|${h}`;
+                          const on = slots.includes(k);
+                          return (
+                            <td key={k} className="p-0.5">
+                              <button type="button" onClick={() => toggleSlot(k)} aria-label={`${isAr ? d.ar : d.en} ${hourLabel(h, isAr)}`} className={`w-full h-7 rounded-md border ${on ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-gray-200 hover:border-red-300'}`}>
+                                {on ? '✓' : ''}
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-gray-500">{tr('Times are in your local time.', 'الأوقات بتوقيت بلدك.')}</p>
+            </div>
+
+            <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Lessons per month (per subject)', 'عدد الحصص شهريًا (للمادة الواحدة)')}</span>
-              <select className={inp} value={f.sessionsPerMonth} onChange={(e) => set('sessionsPerMonth', Number(e.target.value))}>
+              <div className="grid grid-cols-4 gap-2">
                 {[4, 8, 12, 16].map((n) => (
-                  <option key={n} value={n}>
+                  <button key={n} type="button" onClick={() => set('sessionsPerMonth', n)} className={`py-2 rounded-xl text-sm font-bold border-2 ${f.sessionsPerMonth === n ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
                     {n}
-                  </option>
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+            </div>
             <label className="block space-y-1">
               <span className="text-xs font-bold text-gray-700">{tr('Notes', 'ملاحظات')}</span>
               <textarea className={inp} rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} maxLength={800} />
