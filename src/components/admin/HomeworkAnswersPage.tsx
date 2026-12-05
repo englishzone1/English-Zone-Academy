@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, XCircle, Mic, Save, Trash2, PencilLine, RotateCcw, Check, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { studentHubService, HomeworkResult, HomeworkAnswer, HomeworkAudio } from '../../services/studentHubService';
+import { withSpeaking, studentHubService, HomeworkResult, HomeworkAnswer, HomeworkAudio } from '../../services/studentHubService';
 
 interface Props {
   resultId: string;
@@ -185,6 +185,10 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
               <div className="flex flex-wrap gap-2">
                 <span className={`px-3 py-1.5 rounded-xl font-bold text-sm ${color(result.percent)}`}>
                   {result.score}/{result.total} ({result.percent}%)
+                  {result.speakingScore !== undefined && Number(result.speakingMax) > 0 && (() => {
+                    const f = withSpeaking(result);
+                    return ` ← ${tr('final with speaking', 'النهائية مع المحادثة')}: ${f.score}/${f.total} (${f.percent}%)`;
+                  })()}
                 </span>
                 {result.manual && (
                   <span className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 flex items-center gap-1">
