@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, fmtPrice } from '../../services/schoolPricing';
 import { Loader2, Save, Plus, Trash2, ChevronDown, MessageCircle, RefreshCw, Wand2 } from 'lucide-react';
 import {
   schoolLessonsService,
@@ -211,7 +212,7 @@ export const AdminSchoolLessons: React.FC<{ isAr: boolean; onNotice: (m: string)
             <input type="number" className={numInp} value={cfg.sessionMinutes} onChange={(e) => setCfg({ ...cfg, sessionMinutes: Number(e.target.value) || 60 })} />
           </label>
         </div>
-        <p className="text-xs text-gray-500">{tr('Prices are in US dollars.', 'الأسعار بالدولار الأمريكي.')}</p>
+        <SLPriceTable isAr={isAr} />
       </section>
 
       {/* المناهج والصفوف */}
@@ -250,25 +251,6 @@ export const AdminSchoolLessons: React.FC<{ isAr: boolean; onNotice: (m: string)
                         <input className={inp} dir="ltr" value={g.subjectsEn} onChange={(e) => setG(c.id, g.id, { subjectsEn: e.target.value })} placeholder="Subjects (English)" />
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-gray-600">
-                        <label className="flex items-center gap-1">
-                          {tr('Lesson $', 'الحصة $')}
-                          <input type="number" className={numInp} value={g.price} onChange={(e) => setG(c.id, g.id, { price: Number(e.target.value) || 0 })} />
-                        </label>
-                        <label className="flex items-center gap-1">
-                          {tr('Package $', 'الباقة $')}
-                          <input type="number" className={numInp} value={g.packagePrice} onChange={(e) => setG(c.id, g.id, { packagePrice: Number(e.target.value) || 0 })} />
-                        </label>
-                        <label className="flex items-center gap-1">
-                          {tr('Science lesson $', 'حصة علمي $')}
-                          <input type="number" className={numInp} value={g.sciencePrice || 0} onChange={(e) => setG(c.id, g.id, { sciencePrice: Number(e.target.value) || 0 })} />
-                        </label>
-                        <label className="flex items-center gap-1">
-                          {tr('Science package $', 'باقة علمي $')}
-                          <input type="number" className={numInp} value={g.sciencePackagePrice || 0} onChange={(e) => setG(c.id, g.id, { sciencePackagePrice: Number(e.target.value) || 0 })} />
-                        </label>
-                        <span className="text-gray-400">
-                          {money(g.price)} / {money(g.packagePrice)}
-                        </span>
                         <button
                           onClick={() => setC(c.id, { grades: c.grades.filter((x) => x.id !== g.id) })}
                           className="ms-auto p-1.5 rounded-lg text-red-600 hover:bg-red-50"
@@ -314,6 +296,54 @@ export const AdminSchoolLessons: React.FC<{ isAr: boolean; onNotice: (m: string)
         </button>
         <p className="text-xs text-gray-500">{tr('Changes appear on the site after you press Save.', 'التغييرات تظهر في الموقع بعد الضغط على «حفظ».')}</p>
       </section>
+    </div>
+  );
+};
+
+// جدول الأسعار حسب الدولة (يراه ولي الأمر بعد كتابة بياناته برقم من دولته)
+const SLPriceTable: React.FC<{ isAr: boolean }> = ({ isAr }) => {
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const [k, setK] = useState<SLCountry>('sa');
+  const grades = Array.from({ length: 12 }, (_, i) => i + 1);
+  return (
+    <div className="rounded-xl border border-gray-200 p-3 space-y-2 bg-[#FAF8F5]">
+      <p className="text-xs font-bold text-[#0A192F]">
+        {tr('Prices by country (per lesson, one subject). Parents see only their country’s price after entering a phone number from it.', 'الأسعار حسب الدولة (للحصة، للمادة الواحدة). يرى ولي الأمر سعر دولته فقط بعد كتابة رقم منها.')}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {SL_COUNTRY_ORDER.map((c) => (
+          <button key={c} onClick={() => setK(c)} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${k === c ? 'bg-[#0A192F] text-white border-[#0A192F]' : 'bg-white border-gray-200'}`}>
+            {isAr ? SL_COUNTRIES[c].ar : SL_COUNTRIES[c].en}
+          </button>
+        ))}
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs text-center">
+          <thead>
+            <tr className="text-gray-500">
+              <th className="p-1">{tr('Grade', 'الصف')}</th>
+              <th className="p-1">{tr('National', 'وطني')}</th>
+              <th className="p-1">{tr('Science', 'علمي')}</th>
+              <th className="p-1">{tr('International', 'دولي')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {grades.map((g) => {
+              const n = slPrice(k, 'national', g)!;
+              const i = slPrice(k, 'international', g)!;
+              return (
+                <tr key={g} className="border-t border-gray-200">
+                  <td className="p-1 font-bold">{g}</td>
+                  <td className="p-1">{fmtPrice(n.lesson, k, isAr)}</td>
+                  <td className="p-1">{n.scienceLesson ? fmtPrice(n.scienceLesson, k, isAr) : '—'}</td>
+                  <td className="p-1">{fmtPrice(i.lesson, k, isAr)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-gray-500">{tr('Monthly package = 8 lessons with 10% off.', 'الباقة الشهرية = 8 حصص بخصم 10%.')}</p>
     </div>
   );
 };

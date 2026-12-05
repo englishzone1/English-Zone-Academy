@@ -6,16 +6,8 @@ import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
 import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS } from '../services/schoolPricing';
 
-const COUNTRIES: [string, string][] = [
-  ['السعودية', 'Saudi Arabia'],
-  ['قطر', 'Qatar'],
-  ['الإمارات', 'UAE'],
-  ['البحرين', 'Bahrain'],
-  ['عُمان', 'Oman'],
-  ['الكويت', 'Kuwait'],
-  ['أخرى', 'Other']
-];
 
 export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curriculumId?: string }> = ({ navigate, curriculumId }) => {
   const { language } = useLanguage();
@@ -219,7 +211,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
             )}
 
             <button onClick={() => setBooking(true)} className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-base">
-              {tr('Book now', '{احجز|احجزي} الآن')}
+              {tr('See the price and book', '{اعرض|اعرضي} السعر {واحجز|واحجزي}')}
             </button>
           </div>
         </div>
@@ -255,10 +247,13 @@ const BookingForm: React.FC<{
   const { user } = useAuth();
   const curName = isAr ? curriculum.nameAr : curriculum.nameEn;
   const gradeName = isAr ? grade.nameAr : grade.nameEn;
+  // المنهج الوطني مرتبط بدولته، والدولي يختار ولي الأمر دولته
+  const fixed = (SL_COUNTRY_ORDER as string[]).includes(curriculum.id) ? (curriculum.id as SLCountry) : null;
+  const [country, setCountry] = useState<SLCountry | ''>(fixed || '');
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [f, setF] = useState({
     parentName: String((user as any)?.fullName || ''),
-    whatsapp: '',
-    country: '',
+    phone: '',
     subjects: '',
     preferredTimes: '',
     sessionsPerMonth: 8,
@@ -268,24 +263,46 @@ const BookingForm: React.FC<{
   const [showTerms, setShowTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [done, setDone] = useState(false);
 
   const set = (k: keyof typeof f, v: any) => setF((p) => ({ ...p, [k]: v }));
   const inp = 'w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:border-red-500';
+  const info = country ? SL_COUNTRIES[country] : null;
+  const local = country ? cleanLocal(country, f.phone) : null;
+  const fullPhone = info && local ? `+${info.dial}${local}` : '';
+  const price = country ? slPrice(country, curriculum.kind, gradeNumber(grade.id)) : null;
+  const countryName = info ? (isAr ? info.ar : info.en) : '';
+
+  const showPrice = () => {
+    setErr('');
+    if (f.parentName.trim().length < 2) return setErr(tr('Please enter the parent’s name.', 'يرجى كتابة اسم ولي الأمر.'));
+    if (!country || !info) return setErr(tr('Please choose the country.', 'يرجى اختيار الدولة.'));
+    if (!local)
+      return setErr(
+        tr(
+          `Please enter a valid ${info.en} mobile number (${info.len} digits after +${info.dial}).`,
+          `يرجى كتابة رقم جوال صحيح من ${info.ar} (${info.len} أرقام بعد ‎+${info.dial}).`
+        )
+      );
+    setStep(2);
+  };
+
+  const priceLine = (v: number) => (country ? fmtPrice(v, country, isAr) : '');
+  const priceNote = price
+    ? isAr
+      ? `السعر المعروض: ${priceLine(price.lesson)} للحصة، الباقة ${priceLine(price.pack)}${price.scienceLesson ? `، العلمي ${priceLine(price.scienceLesson)} للحصة` : ''}`
+      : `Price shown: ${priceLine(price.lesson)} per lesson, package ${priceLine(price.pack)}${price.scienceLesson ? `, science ${priceLine(price.scienceLesson)} per lesson` : ''}`
+    : '';
 
   const submit = async () => {
     setErr('');
-    if (f.parentName.trim().length < 2) return setErr(tr('Please enter the parent’s name.', 'يرجى كتابة اسم ولي الأمر.'));
-    if (f.whatsapp.replace(/\D/g, '').length < 7) return setErr(tr('Please enter a valid WhatsApp number.', 'يرجى كتابة رقم واتساب صحيح.'));
-    if (!f.country) return setErr(tr('Please choose the country.', 'يرجى اختيار الدولة.'));
     if (f.subjects.trim().length < 2) return setErr(tr('Please write the subjects you need.', 'يرجى كتابة المواد المطلوبة.'));
     if (!agreed) return setErr(tr('Please agree to the terms to continue.', 'يرجى الموافقة على الشروط للمتابعة.'));
     setBusy(true);
     try {
       await schoolLessonsService.createBooking({
         parentName: f.parentName.trim().slice(0, 80),
-        whatsapp: f.whatsapp.trim().slice(0, 30),
-        country: f.country,
+        whatsapp: fullPhone.slice(0, 30),
+        country: countryName.slice(0, 60),
         curriculumId: curriculum.id,
         curriculumName: curName.slice(0, 120),
         gradeId: grade.id,
@@ -293,10 +310,10 @@ const BookingForm: React.FC<{
         subjects: f.subjects.trim().slice(0, 300),
         preferredTimes: f.preferredTimes.trim().slice(0, 300),
         sessionsPerMonth: Math.max(1, Math.min(40, Math.round(Number(f.sessionsPerMonth) || 8))),
-        notes: f.notes.trim().slice(0, 1000),
+        notes: [priceNote, f.notes.trim()].filter(Boolean).join('\n').slice(0, 1000),
         agreed: true
       });
-      setDone(true);
+      setStep(3);
     } catch (e: any) {
       setErr(tr('Could not send the booking. Please try again.', 'تعذر إرسال الحجز. يرجى المحاولة مرة أخرى.'));
     } finally {
@@ -305,8 +322,8 @@ const BookingForm: React.FC<{
   };
 
   const waText = isAr
-    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${f.subjects}\nالمواعيد المناسبة: ${f.preferredTimes}`
-    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${f.subjects}\nPreferred times: ${f.preferredTimes}`;
+    ? `مرحبًا، أرسلت طلب حجز دروس خصوصية من المنصة:\nالاسم: ${f.parentName}\nالدولة: ${countryName}\nالمنهج: ${curName}\nالصف: ${gradeName}\nالمواد: ${f.subjects}\nالمواعيد المناسبة: ${f.preferredTimes}`
+    : `Hello, I sent a private lessons booking from the platform:\nName: ${f.parentName}\nCountry: ${countryName}\nCurriculum: ${curName}\nGrade: ${gradeName}\nSubjects: ${f.subjects}\nPreferred times: ${f.preferredTimes}`;
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
@@ -314,26 +331,23 @@ const BookingForm: React.FC<{
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-red-700">{curName}</p>
-            <h2 className="font-bold text-lg text-[#0A192F]">{done ? tr('Booking received', 'تم استلام طلب الحجز') : tr(`Book: ${gradeName}`, `حجز: ${gradeName}`)}</h2>
+            <h2 className="font-bold text-lg text-[#0A192F]">
+              {step === 3 ? tr('Booking received', 'تم استلام طلب الحجز') : step === 2 ? tr('Your price', 'السعر') : tr(`Book: ${gradeName}`, `حجز: ${gradeName}`)}
+            </h2>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl hover:bg-gray-100" aria-label={tr('Close', 'إغلاق')}>
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {done ? (
+        {step === 3 && (
           <div className="text-center space-y-4 py-2">
             <CheckCircle2 className="w-14 h-14 text-green-600 mx-auto" />
             <p className="text-sm text-gray-700 leading-relaxed">
-              {tr('Your booking reached the academy. Complete it on WhatsApp so we can confirm the schedule and the teacher.', 'وصل طلب الحجز إلى الأكاديمية. {أكمل|أكملي} الحجز عبر واتساب لنؤكد المواعيد والمعلمة.')}
+              {tr('Your booking reached the academy. Complete it on WhatsApp so we can confirm the schedule and the teacher.', 'وصل طلب الحجز إلى الأكاديمية. {أكمل|أكملي} الحجز عبر واتساب لنؤكد المواعيد والمعلم أو المعلمة.')}
             </p>
             {whatsapp && (
-              <a
-                href={whatsappWithText(whatsapp, waText)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold flex items-center justify-center gap-2"
-              >
+              <a href={whatsappWithText(whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="w-full py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold flex items-center justify-center gap-2">
                 <MessageCircle className="w-5 h-5" />
                 {tr('Complete the booking on WhatsApp', '{أكمل|أكملي} الحجز عبر واتساب')}
               </a>
@@ -342,26 +356,47 @@ const BookingForm: React.FC<{
               {tr('Back', 'رجوع')}
             </button>
           </div>
-        ) : (
+        )}
+
+        {step === 1 && (
           <div className="space-y-3">
+            <p className="text-sm text-gray-600 leading-relaxed">{tr('Enter your details to see the price for your country.', '{اكتب|اكتبي} بياناتك لعرض السعر الخاص ببلدك.')}</p>
             <label className="block space-y-1">
               <span className="text-xs font-bold text-gray-700">{tr('Parent’s name', 'اسم ولي الأمر')}</span>
               <input className={inp} value={f.parentName} onChange={(e) => set('parentName', e.target.value)} maxLength={80} />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-bold text-gray-700">{tr('WhatsApp number (with country code)', 'رقم الواتساب (مع رمز الدولة)')}</span>
-              <input className={inp} dir="ltr" inputMode="tel" value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} maxLength={30} placeholder="+966 5x xxx xxxx" />
+              <span className="text-xs font-bold text-gray-700">{tr('Country', 'الدولة')}</span>
+              {fixed ? (
+                <div className={`${inp} bg-[#FAF8F5] font-bold`}>{countryName}</div>
+              ) : (
+                <select className={inp} value={country} onChange={(e) => setCountry(e.target.value as SLCountry)}>
+                  <option value="">{tr('Choose…', '{اختر|اختاري}…')}</option>
+                  {SL_COUNTRY_ORDER.map((k) => (
+                    <option key={k} value={k}>
+                      {isAr ? SL_COUNTRIES[k].ar : SL_COUNTRIES[k].en}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-bold text-gray-700">{tr('Country', 'الدولة')}</span>
-              <select className={inp} value={f.country} onChange={(e) => set('country', e.target.value)}>
-                <option value="">{tr('Choose…', '{اختر|اختاري}…')}</option>
-                {COUNTRIES.map(([ar, en]) => (
-                  <option key={en} value={isAr ? ar : en}>
-                    {isAr ? ar : en}
-                  </option>
-                ))}
-              </select>
+              <span className="text-xs font-bold text-gray-700">
+                {info ? tr(`WhatsApp number from ${info.en} only`, `رقم واتساب من ${info.ar} فقط`) : tr('WhatsApp number', 'رقم الواتساب')}
+              </span>
+              <div className="flex gap-2" dir="ltr">
+                <span className="px-3 py-2.5 rounded-xl bg-gray-100 border border-gray-300 text-sm font-bold text-gray-700 whitespace-nowrap">{info ? `+${info.dial}` : '+…'}</span>
+                <input
+                  className={inp}
+                  dir="ltr"
+                  inputMode="tel"
+                  value={f.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  maxLength={20}
+                  disabled={!info}
+                  placeholder={info ? `${info.starts[0]}${'x'.repeat(info.len - 1)}` : ''}
+                />
+              </div>
             </label>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-xl bg-[#FAF8F5] border border-gray-200 px-3 py-2">
@@ -373,6 +408,43 @@ const BookingForm: React.FC<{
                 <span className="font-bold text-[#0A192F]">{gradeName}</span>
               </div>
             </div>
+            {err && <p className="text-sm font-bold text-red-700">{err}</p>}
+            <button onClick={showPrice} className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold">
+              {tr('Show the price', '{اعرض|اعرضي} السعر')}
+            </button>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-3">
+            {price ? (
+              <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-4 space-y-2">
+                <p className="text-xs font-bold text-gray-600">
+                  {gradeName} · {countryName} · {tr('one subject', 'للمادة الواحدة')}
+                </p>
+                <div className="grid grid-cols-2 gap-2 text-center">
+                  <div className="rounded-xl bg-white border border-red-100 p-3">
+                    <p className="text-[11px] font-bold text-gray-500">{tr('One lesson (60 min)', 'الحصة الواحدة (60 دقيقة)')}</p>
+                    <p className="text-xl font-extrabold text-red-700">{priceLine(price.lesson)}</p>
+                  </div>
+                  <div className="rounded-xl bg-white border border-red-100 p-3">
+                    <p className="text-[11px] font-bold text-gray-500">{tr(`Monthly package (${SL_PACKAGE_LESSONS} lessons)`, `الباقة الشهرية (${SL_PACKAGE_LESSONS} حصص)`)}</p>
+                    <p className="text-xl font-extrabold text-red-700">{priceLine(price.pack)}</p>
+                    <p className="text-[10px] font-bold text-green-700">{tr('10% off', 'خصم 10%')}</p>
+                  </div>
+                </div>
+                {price.scienceLesson && price.sciencePack && (
+                  <p className="text-xs font-bold text-[#0A192F] text-center">
+                    {tr('Science subjects:', 'المواد العلمية:')} {priceLine(price.scienceLesson)} {tr('per lesson', 'للحصة')} · {priceLine(price.sciencePack)} {tr('package', 'للباقة')}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-[#FAF8F5] border border-gray-200 p-3 text-sm text-gray-700">
+                {tr('We will send you the price for this grade on WhatsApp.', 'سنرسل لك سعر هذا الصف عبر واتساب.')}
+              </p>
+            )}
+
             <label className="block space-y-1">
               <span className="text-xs font-bold text-gray-700">{tr('Subjects needed', 'المواد المطلوبة')}</span>
               <input className={inp} value={f.subjects} onChange={(e) => set('subjects', e.target.value)} maxLength={300} placeholder={isAr ? grade.subjectsAr : grade.subjectsEn} />
@@ -382,7 +454,7 @@ const BookingForm: React.FC<{
               <input className={inp} value={f.preferredTimes} onChange={(e) => set('preferredTimes', e.target.value)} maxLength={300} />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-bold text-gray-700">{tr('Lessons per month', 'عدد الحصص شهريًا')}</span>
+              <span className="text-xs font-bold text-gray-700">{tr('Lessons per month (per subject)', 'عدد الحصص شهريًا (للمادة الواحدة)')}</span>
               <select className={inp} value={f.sessionsPerMonth} onChange={(e) => set('sessionsPerMonth', Number(e.target.value))}>
                 {[4, 8, 12, 16].map((n) => (
                   <option key={n} value={n}>
@@ -393,7 +465,7 @@ const BookingForm: React.FC<{
             </label>
             <label className="block space-y-1">
               <span className="text-xs font-bold text-gray-700">{tr('Notes', 'ملاحظات')}</span>
-              <textarea className={inp} rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} maxLength={1000} />
+              <textarea className={inp} rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} maxLength={800} />
             </label>
 
             <div className="rounded-2xl border-2 border-red-200 bg-red-50/50 p-3 space-y-2">
