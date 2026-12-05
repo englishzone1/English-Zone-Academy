@@ -1245,7 +1245,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                         {tr('Copy link', 'نسخ الرابط')}
                       </button>
                     </div>
-                    <p className="text-[11px] text-gray-500">{tr('The student signs in (or signs up free), then the test below opens directly.', 'يسجّل الطالب دخوله أو يسجّل مجانًا، ثم يُفتح الاختبار المكتوب رابطه في الأسفل مباشرة.')}</p>
+                    <p className="text-[11px] text-gray-500">{tr('Visitors sign up first; signed-in students see a page with a “Tap here to take the test” button that opens the test below.', 'غير المسجّل يسجّل أولًا، والمسجّل تظهر له صفحة فيها زر «اضغط هنا للاختبار» يفتح الاختبار المكتوب رابطه في الأسفل.')}</p>
                   </div>
                   {settingFields.map((f) => (
                     <div key={f.key as string}>
