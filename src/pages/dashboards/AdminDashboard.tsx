@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { copyText } from '../../utils/copyText';
 import { collection, getDocs, doc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useLanguage } from '../../context/LanguageContext';
@@ -1228,6 +1229,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                       />
                     )}
                     <p className="text-[11px] text-gray-500 mt-1">{tr('Write prices in this currency in Pricing & Stages.', 'اكتبي الأسعار في «الأسعار والمراحل» بهذه العملة نفسها.')}</p>
+                  </div>
+                  <div className="md:col-span-2 rounded-2xl border-2 border-[#D4AF37] bg-[#FAF8F5] p-4 space-y-2">
+                    <p className="text-sm font-bold text-[#0A192F]">{tr('Placement test link to send to students', 'رابط اختبار تحديد المستوى لإرساله للطلاب')}</p>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      <code dir="ltr" className="flex-1 min-w-0 truncate px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs">{`${window.location.origin}/#/level-test`}</code>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ok = await copyText(`${window.location.origin}/#/level-test`);
+                          notify(ok ? tr('Link copied', 'تم نسخ الرابط') : tr('Could not copy', 'تعذر النسخ'), 3000);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold"
+                      >
+                        {tr('Copy link', 'نسخ الرابط')}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-gray-500">{tr('The student signs in (or signs up free), then the test below opens directly.', 'يسجّل الطالب دخوله أو يسجّل مجانًا، ثم يُفتح الاختبار المكتوب رابطه في الأسفل مباشرة.')}</p>
                   </div>
                   {settingFields.map((f) => (
                     <div key={f.key as string}>

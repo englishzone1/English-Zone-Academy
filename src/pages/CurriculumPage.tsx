@@ -45,6 +45,8 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
   // المناهج التي تنشرها من لوحة الإدارة لهذا المستوى
   const publishedCourses = usePublishedCourses();
   const levelCourses = publishedCourses.filter((c) => !c.level || c.level === activeLevel);
+  // A1 و A2: منهج أكسفورد بمراحله ودروسه بدل الوصف العام
+  const oxfordId = activeLevel === 'A1' ? 'ef5-a1' : activeLevel === 'A2' ? 'ef5-a2' : '';
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] py-12">
@@ -91,8 +93,6 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* منهج أكسفورد: التقسيم وشكل الكتب (فسيفساء) */}
-        <OxfordMosaic isAr={language === 'ar'} onRegister={() => navigate('register')} />
         
         {/* Level Summary Banner */}
         <div className="bg-white rounded-3xl p-8 border border-[#D4AF37]/30 shadow-md mb-8">
@@ -131,6 +131,7 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
           </div>
 
           {/* 3 Internal Stages Tabs */}
+          {!oxfordId && (
           <div className="pt-6">
             <span className="text-xs uppercase tracking-wider font-bold text-gray-500 block mb-3">
               {language === 'ar' ? 'اختر المرحلة الداخلية (شهران لكل مرحلة):' : 'Select Internal Stage (2 Months each):'}
@@ -169,7 +170,10 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
               })}
             </div>
           </div>
+          )}
         </div>
+
+        {oxfordId && <OxfordMosaic key={oxfordId} levelId={oxfordId} isAr={language === 'ar'} onRegister={() => navigate('register')} />}
 
         {levelCourses.length > 0 && (
           <div className="mb-10 space-y-4">
@@ -200,6 +204,7 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
         )}
 
         {/* Stage Units Detailed Accordion / Cards */}
+        {!oxfordId && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="font-serif-luxury font-bold text-xl text-[#0A192F] flex items-center gap-2">
@@ -292,6 +297,7 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({ navigate, initia
           </div>
 
         </div>
+        )}
 
       </div>
     </div>

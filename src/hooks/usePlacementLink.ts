@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 export const usePlacementLink = (): { href: string; target?: string; rel?: string; loggedIn: boolean; label: (isAr: boolean) => string } => {
   const { isAuthenticated } = useAuth();
   return {
-    href: isAuthenticated ? '#/portal' : '#/join-us',
+    href: isAuthenticated ? '#/level-test' : '#/join-us',
     loggedIn: isAuthenticated,
     label: (isAr: boolean) =>
       isAuthenticated
