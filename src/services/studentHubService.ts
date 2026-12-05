@@ -316,13 +316,32 @@ export const MAX_MEDIA_CHARS = 700_000;
 
 // الدرجة النهائية تشمل درجة المحادثة التي تضعها المعلمة بعد سماع التسجيلات:
 // مثلًا اختبار 40/50 + محادثة 8/10 = 48/60. الدرجة الأصلية تبقى محفوظة في autoScore وautoTotal
-export const withSpeaking = (r: HomeworkResult): HomeworkResult => {
+// الاختبار التراكمي (PT1، PT2): الكتابة في الكتاب من 10، وكانت في الموقع من 5 قبل 6 ديسمبر 2026.
+// النتائج القديمة تُصحَّح عند القراءة: درجة الكتابة تتضاعف (مثلًا 4/5 تصبح 8/10) والمجموع يزيد 5
+export const fixOldWriting = (r: HomeworkResult): HomeworkResult => {
+  if (!['PT1', 'PT2'].includes(String(r.itemId)) || !Array.isArray(r.sections)) return r;
+  const w = r.sections.find((x) => /^writing$/i.test(String(x.name || '').trim()));
+  if (!w || Number(w.n) !== 5) return r;
+  const add = Number(w.ok) || 0;
+  const score = Math.round((Number(r.score) + add) * 100) / 100;
+  const total = Number(r.total) + 5;
+  return {
+    ...r,
+    score,
+    total,
+    percent: total ? Math.round((score / total) * 100) : 0,
+    sections: r.sections.map((x) => (x === w ? { ...x, ok: add * 2, n: 10 } : x))
+  };
+};
+
+export const withSpeaking = (r0: HomeworkResult): HomeworkResult => {
+  const r = fixOldWriting(r0);
   const sp = Number(r.speakingScore);
   const mx = Number(r.speakingMax);
   if (r.speakingScore === undefined || !Number.isFinite(sp) || !Number.isFinite(mx) || mx <= 0) return r;
   const score = Math.round((Number(r.score) + sp) * 100) / 100;
   const total = Number(r.total) + mx;
-  return { ...r, autoScore: r.score, autoTotal: r.total, score, total, percent: total ? Math.round((score / total) * 100) : 0 } as HomeworkResult;
+  return { ...r, autoScore: r0.score, autoTotal: r0.total, score, total, percent: total ? Math.round((score / total) * 100) : 0 } as HomeworkResult;
 };
 
 export const studentHubService = {
