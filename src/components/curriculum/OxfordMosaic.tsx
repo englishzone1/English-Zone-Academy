@@ -59,7 +59,7 @@ export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister, levelId }) => 
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6">
         {/* الفسيفساء: صفحات كتاب المرحلة مصغّرة جدًا */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 min-w-0">
           <div className="relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-white/5 p-2">
             <img
               src={`/curriculum/preview/${level.id}-s${st + 1}.png`}
@@ -93,9 +93,9 @@ export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister, levelId }) => 
         </div>
 
         {/* التقسيم: الوحدات والدروس */}
-        <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
           {stage.units.map((u) => (
-            <div key={u.n} className="rounded-2xl bg-white/5 border border-white/10 p-3">
+            <div key={u.n} className="rounded-2xl bg-white/5 border border-white/10 p-3 min-w-0">
               <p className="text-xs font-bold text-[#D4AF37] mb-2 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
                 {tr('Unit', 'الوحدة')} {u.n}
@@ -107,7 +107,7 @@ export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister, levelId }) => 
                       <span className="px-1.5 py-0.5 rounded bg-[#D4AF37]/90 text-[#0A192F] font-bold whitespace-nowrap">
                         {l.code.startsWith('PE') ? 'PE' : l.code === 'Revise and Check' ? 'R&C' : l.code}
                       </span>
-                      <span className="truncate text-gray-100" dir="ltr">{l.title}</span>
+                      <span className="truncate text-gray-100 min-w-0" dir="ltr">{l.title}</span>
                       <span className="ms-auto flex items-center gap-1.5 text-gray-400 whitespace-nowrap">
                         {l.tracks > 0 && (<><Headphones className="w-3 h-3" />{l.tracks}</>)}
                         {l.videos > 0 && (<><PlayCircle className="w-3 h-3" />{l.videos}</>)}

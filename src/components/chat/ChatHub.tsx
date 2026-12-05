@@ -53,7 +53,7 @@ export const ChatHub: React.FC<Props> = ({ me, isAr, initial }) => {
             }`}
           >
             <i.icon className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
-            <span className="truncate">{i.label}</span>
+            <span className="truncate min-w-0">{i.label}</span>
           </button>
         ))}
       </div>

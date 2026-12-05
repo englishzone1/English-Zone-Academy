@@ -165,7 +165,7 @@ export const StudentMonthlyReport: React.FC<Props> = ({ uid, isAr, homework, gra
           <span className="text-[11px] text-gray-300 block">
             {isWeek ? (isAr ? '{نجم|نجمة} الأسبوع في المجموعة' : 'Star of the week') : isAr ? '{نجم|نجمة} الشهر في المجموعة' : 'Star of the month'}
           </span>
-          <span className="font-bold text-sm text-[#F3E5AB] block truncate">
+          <span className="font-bold text-sm text-[#F3E5AB] block truncate min-w-0">
             {starRow ? `${starRow.name}${starRow.me ? (isAr ? ' (أنت) 🎉' : ' (you) 🎉') : ''}` : dash}
           </span>
         </div>

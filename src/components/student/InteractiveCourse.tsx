@@ -7,7 +7,8 @@ const VER = Date.now().toString(36);
 // مقرر تفاعلي (صفحة مستقلة داخل المنصة): يُفتح باسم الطالب من حسابه، ونجومه تُحفظ في حسابه
 export const InteractiveCourse: React.FC<{ courseId: string; src: string; uid?: string; name: string; isAr: boolean; title: string }> = ({ courseId, src, uid, name, isAr, title }) => {
   const ref = useRef<HTMLIFrameElement | null>(null);
-  const [full, setFull] = useState(false);
+  // على الهاتف يُفتح المقرر بملء الشاشة مباشرة حتى يظهر واضحًا وكاملًا
+  const [full, setFull] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   const starsRef = useRef(0);
   const saveT = useRef<number | undefined>(undefined);
 
@@ -47,12 +48,12 @@ export const InteractiveCourse: React.FC<{ courseId: string; src: string; uid?: 
   }, [uid, courseId, name]);
 
   return (
-    <div className={full ? 'fixed inset-0 z-[80] bg-[#0b1026] flex flex-col' : 'space-y-3'}>
+    <div className={full ? 'fixed inset-0 z-[90] h-[100dvh] bg-[#0b1026] flex flex-col' : 'space-y-3'}>
       <div className={`flex items-center justify-between gap-2 ${full ? 'px-3 py-2' : ''}`}>
-        <h3 className={`font-bold text-lg ${full ? 'text-white' : 'text-[#0A192F]'}`}>{title}</h3>
+        <h3 className={`font-bold text-sm sm:text-lg truncate min-w-0 ${full ? 'text-white' : 'text-[#0A192F]'}`}>{title}</h3>
         <button
           onClick={() => setFull((f) => !f)}
-          className="px-3 py-1.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 border border-[#D4AF37]/50"
+          className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 border border-[#D4AF37]/50"
         >
           {full ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           {full ? (isAr ? 'تصغير' : 'Exit full screen') : isAr ? 'ملء الشاشة' : 'Full screen'}
@@ -64,7 +65,7 @@ export const InteractiveCourse: React.FC<{ courseId: string; src: string; uid?: 
         title={title}
         allow="autoplay; fullscreen"
         className={full ? 'flex-1 w-full border-0' : 'w-full rounded-2xl border border-gray-200'}
-        style={full ? undefined : { height: '82vh', minHeight: 560 }}
+        style={full ? undefined : { height: 'calc(100dvh - 110px)', minHeight: 520 }}
       />
     </div>
   );

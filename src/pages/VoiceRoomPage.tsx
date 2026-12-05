@@ -201,7 +201,7 @@ const FloatingVideo: React.FC<{
           </button>
         )}
       </div>
-      <span className="absolute bottom-1 start-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold max-w-[90%] truncate">{label}</span>
+      <span className="absolute bottom-1 start-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold max-w-[90%] truncate min-w-0">{label}</span>
     </div>
   );
 };
@@ -884,7 +884,7 @@ export const VoiceRoomPage: React.FC<{ roomId: string; navigate: (r: string) => 
           <ArrowRight className={`w-5 h-5 ${isAr ? '' : 'rotate-180'}`} />
         </button>
         <div className="min-w-0 flex-1">
-          <div className="font-bold text-[15px] text-[#F3E5AB] truncate">{room.title}</div>
+          <div className="font-bold text-[15px] text-[#F3E5AB] truncate min-w-0">{room.title}</div>
           <div className="flex items-center gap-1.5 text-[10px] text-gray-300">
             {room.level && <span className="px-1.5 rounded bg-[#D4AF37] text-[#0A192F] font-bold">{room.level}</span>}
             {room.privacy !== 'public' && <Lock className="w-3 h-3" />}
@@ -988,7 +988,7 @@ export const VoiceRoomPage: React.FC<{ roomId: string; navigate: (r: string) => 
                 {m.screen && <MonitorUp className="absolute -bottom-1 -end-1 w-5 h-5 p-0.5 rounded-full bg-[#D4AF37] text-[#0A192F]" />}
                 {m.cam && <Video className="absolute -bottom-1 -start-1 w-5 h-5 p-0.5 rounded-full bg-sky-500 text-white" />}
               </div>
-              <span className="text-[11px] font-bold truncate max-w-[80px]">{m.uid === uid ? tr('You', 'أنت') : m.name}</span>
+              <span className="text-[11px] font-bold truncate max-w-[80px] min-w-0">{m.uid === uid ? tr('You', 'أنت') : m.name}</span>
             </button>
           ) : (
             <button
@@ -1018,7 +1018,7 @@ export const VoiceRoomPage: React.FC<{ roomId: string; navigate: (r: string) => 
               <Avatar m={m} size="w-11 h-11" speaking={false} />
               {m.hand && <span className="absolute -top-1 -end-1 text-sm">✋</span>}
             </div>
-            <span className="text-[10px] truncate w-full text-center">{m.uid === uid ? tr('You', 'أنت') : m.name}</span>
+            <span className="text-[10px] truncate w-full text-center min-w-0">{m.uid === uid ? tr('You', 'أنت') : m.name}</span>
           </button>
         ))}
       </div>
@@ -1132,7 +1132,7 @@ export const VoiceRoomPage: React.FC<{ roomId: string; navigate: (r: string) => 
               <div key={m.uid} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Avatar m={m} size="w-9 h-9" />
-                  <span className="text-sm font-bold truncate">{m.name}</span>
+                  <span className="text-sm font-bold truncate min-w-0">{m.name}</span>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   <button onClick={() => mod.approve(m).catch(() => {})} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1">
@@ -1153,7 +1153,7 @@ export const VoiceRoomPage: React.FC<{ roomId: string; navigate: (r: string) => 
               <div key={m.uid} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Avatar m={m} size="w-9 h-9" />
-                  <span className="text-sm font-bold truncate">{m.name}</span>
+                  <span className="text-sm font-bold truncate min-w-0">{m.name}</span>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   <button onClick={() => mod.toStage(m).catch(() => {})} className="px-3 py-1.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">

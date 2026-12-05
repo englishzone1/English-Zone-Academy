@@ -67,7 +67,7 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
   return (
     <div id="book-reader" className="rounded-2xl border-2 border-[#D4AF37] bg-[#0A192F] p-2 sm:p-3 space-y-2">
       <div className="flex items-center justify-between text-[#F3E5AB] text-xs font-bold gap-2">
-        <span className="truncate">📖 {title}</span>
+        <span className="truncate min-w-0">📖 {title}</span>
         <button onClick={onClose} title={tr('Close', 'إغلاق')}>
           <X className="w-4 h-4" />
         </button>

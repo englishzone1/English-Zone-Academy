@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { SchoolLessonsBox } from '../../components/home/SchoolLessonsBox';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { AvatarRenderer } from '../../components/avatar/AvatarRenderer';
@@ -145,6 +144,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   }, [firebaseUser, isActive]);
 
   const myGroupId: string = String((user as any)?.groupId || '');
+  // طالب منهج مدرسي (مثل منهج الصف الرابع): لا يرى واجبات واختبارات أكسفورد
+  const myCurId: string = String((user as any)?.curriculumId || '');
+  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-');
 
   useEffect(() => {
     if (!firebaseUser || !isActive || !myGroupId) return;
@@ -432,7 +434,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                   </span>
                 )}
               </button>
-              {/* الواجبات والاختبارات: وصول سريع */}
+              {/* الواجبات والاختبارات: وصول سريع (لطلاب أكسفورد فقط) */}
+              {!isSchoolCourse && (
               <button
                 data-pv-ok
                 onClick={() => {
@@ -446,6 +449,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                 <BookOpenCheck className="w-4 h-4 text-[#AA820A]" />
                 <span>{isAr ? 'الواجبات والاختبارات' : 'Homework & tests'}</span>
               </button>
+              )}
               {/* المكتبة، والمنهج والمراحل، ومجموعتي: وصول سريع */}
               {(
                 [
@@ -454,7 +458,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                   { id: 'group', icon: Users, ar: 'مجموعتي', en: 'My group' },
                   { id: 'groupchat', icon: MessagesSquare, ar: 'شات المجموعة', en: 'Group chat' }
                 ] as const
-              ).map((b) => (
+              )
+                // مجموعتي وشاتها لمن أُضيف إلى مجموعة فقط
+                .filter((b) => (b.id !== 'group' && b.id !== 'groupchat') || !!myGroupId)
+                .map((b) => (
                 <button
                   key={b.id}
                   data-pv-ok
@@ -518,13 +525,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           </div>
         </div>
 
-        {/* المناهج الدراسية: مربع ظاهر دائمًا */}
-        <div className="mt-6">
-          <SchoolLessonsBox isAr={isAr} navigate={navigate} compact />
-        </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-2">
+        <div className="flex flex-wrap items-center gap-2 mt-6 pb-2">
           {[
             { id: 'overview', labelEn: 'Overview & Lessons', labelAr: 'نظرة عامة والدروس' },
             { id: 'community', labelEn: 'Community', labelAr: 'مجتمع English Zone' },
@@ -797,7 +800,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
 
         {/* TAB 3: CURRICULUM */}
         {activeTab === 'curriculum' && (student as any).curriculumId && (
-          <div className="bg-white rounded-3xl p-4 sm:p-10 border border-gray-200 shadow-sm mb-6">
+          <div className={`bg-white rounded-3xl border border-gray-200 shadow-sm mb-6 ${INTERACTIVE_COURSES[(student as any).curriculumId] ? 'p-2 sm:p-6' : 'p-4 sm:p-10'}`}>
             {INTERACTIVE_COURSES[(student as any).curriculumId] ? (
               <InteractiveCourse
                 courseId={(student as any).curriculumId}
@@ -843,7 +846,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
         )}
 
         {/* TAB 4: HOMEWORK & GRADES */}
-        {activeTab === 'homework' && (
+        {activeTab === 'homework' && !isSchoolCourse && (
           <HomeworkPlatform
             isAr={isAr}
             uid={firebaseUser.uid}

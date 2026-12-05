@@ -288,7 +288,7 @@ export const AdminDailyChallenge: React.FC<{ isAr: boolean; onNotice: (m: string
                 <span className={`text-[11px] font-bold ${c.date === today ? 'text-emerald-700' : 'text-gray-500'}`}>
                   {c.date} {c.date === today ? `· ${tr('today', 'اليوم')}` : ''}
                 </span>
-                <p className="text-sm font-bold text-[#0A192F] truncate" dir="auto">{c.question}</p>
+                <p className="text-sm font-bold text-[#0A192F] truncate min-w-0" dir="auto">{c.question}</p>
               </div>
               <div className="flex gap-1 shrink-0">
                 <button onClick={() => setEdit({ ...c, options: [...c.options] })} className="p-2 rounded-lg bg-gray-50 text-gray-600">
