@@ -182,11 +182,11 @@ const NATIONAL_SCIENCE: Record<number, [number, number]> = { 10: [32, 230], 11: 
 const INTL_PRICES = (g: number): [number, number] => (g <= 5 ? [30, 215] : g <= 8 ? [35, 250] : g <= 10 ? [40, 290] : [45, 325]);
 
 const nationalSubjects = (g: number): [string, string] =>
-  g <= 6
+  g <= 3
     ? ['اللغة الإنجليزية، الرياضيات، العلوم، اللغة العربية', 'English, Maths, Science, Arabic']
     : g <= 9
-    ? ['اللغة الإنجليزية، الرياضيات، العلوم، اللغة العربية', 'English, Maths, Science, Arabic']
-    : ['اللغة الإنجليزية، الرياضيات، الفيزياء، الكيمياء، الأحياء، اللغة العربية', 'English, Maths, Physics, Chemistry, Biology, Arabic'];
+    ? ['اللغة الإنجليزية، الرياضيات، العلوم، اللغة العربية، الدراسات الاجتماعية', 'English, Maths, Science, Arabic, Social studies']
+    : ['اللغة الإنجليزية، الرياضيات، الفيزياء، الكيمياء، الأحياء، اللغة العربية، التاريخ، الجغرافيا', 'English, Maths, Physics, Chemistry, Biology, Arabic, History, Geography'];
 
 const intlSubjects = (g: number): [string, string] =>
   g <= 8

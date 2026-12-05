@@ -6,7 +6,7 @@ import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
 import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
-import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience } from '../services/schoolPricing';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience, slSubjectPrice } from '../services/schoolPricing';
 
 
 export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curriculumId?: string }> = ({ navigate, curriculumId }) => {
@@ -252,7 +252,7 @@ const hourLabel = (h: number, isAr: boolean) => {
   const x = h > 12 ? h - 12 : h;
   return isAr ? `${x} م` : `${x} pm`;
 };
-const EN_AR: Record<string, string> = { English: 'اللغة الإنجليزية', Maths: 'الرياضيات', Science: 'العلوم', Physics: 'الفيزياء', Chemistry: 'الكيمياء', Biology: 'الأحياء', Arabic: 'اللغة العربية' };
+const EN_AR: Record<string, string> = { 'Social studies': 'الدراسات الاجتماعية', History: 'التاريخ', Geography: 'الجغرافيا', English: 'اللغة الإنجليزية', Maths: 'الرياضيات', Science: 'العلوم', Physics: 'الفيزياء', Chemistry: 'الكيمياء', Biology: 'الأحياء', Arabic: 'اللغة العربية' };
 
 const BookingForm: React.FC<{
   isAr: boolean;
@@ -288,6 +288,12 @@ const BookingForm: React.FC<{
     const en = (grade.subjectsEn || '').split(/[،,]/).map((x) => x.trim()).filter(Boolean);
     const list = ar.map((a, i) => ({ ar: /^[A-Za-z]/.test(a) ? (EN_AR[en[i] || a] || a) : a, en: en[i] || a }));
     if (!list.some((x) => /arabic/i.test(x.en))) list.push({ ar: 'اللغة العربية', en: 'Arabic' });
+    const gn = gradeNumber(grade.id);
+    if (curriculum.kind === 'national' && gn >= 4 && gn <= 9 && !list.some((x) => /social/i.test(x.en))) list.push({ ar: 'الدراسات الاجتماعية', en: 'Social studies' });
+    if (curriculum.kind === 'national' && gn >= 10) {
+      if (!list.some((x) => /history/i.test(x.en))) list.push({ ar: 'التاريخ', en: 'History' });
+      if (!list.some((x) => /geograph/i.test(x.en))) list.push({ ar: 'الجغرافيا', en: 'Geography' });
+    }
     SL_RELIGION.forEach((r) => !list.some((x) => x.en === r.en) && list.push(r));
     return list;
   }, [grade]);
@@ -301,7 +307,9 @@ const BookingForm: React.FC<{
   const info = country ? SL_COUNTRIES[country] : null;
   const local = country ? cleanLocal(country, f.phone) : null;
   const fullPhone = info && local ? `+${info.dial}${local}` : '';
-  const price = country ? slPrice(country, curriculum.kind, gradeNumber(grade.id)) : null;
+  const gNo = gradeNumber(grade.id);
+  const priceOf = (en: string) => (country ? slSubjectPrice(country, curriculum.kind, gNo, en) : null);
+  const canPrice = !!country && gNo > 0;
   const countryName = info ? (isAr ? info.ar : info.en) : '';
 
   const showPrice = () => {
@@ -319,11 +327,13 @@ const BookingForm: React.FC<{
   };
 
   const priceLine = (v: number) => (country ? fmtPrice(v, country, isAr) : '');
-  const rel = country ? slReligionPrice(country) : null;
-  const priceNote = price
-    ? isAr
-      ? `السعر المعروض: ${priceLine(price.lesson)} للحصة، الباقة ${priceLine(price.pack)}${price.scienceLesson ? `، العلمي ${priceLine(price.scienceLesson)} للحصة` : ''}${rel ? `، القرآن والتربية الإسلامية ${priceLine(rel.lesson)} للحصة` : ''}`
-      : `Price shown: ${priceLine(price.lesson)} per lesson, package ${priceLine(price.pack)}${price.scienceLesson ? `, science ${priceLine(price.scienceLesson)} per lesson` : ''}${rel ? `, Quran and Islamic studies ${priceLine(rel.lesson)} per lesson` : ''}`
+  const pickedRows = subjectOptions.filter((o) => picked.includes(o.en)).map((o) => ({ o, p: priceOf(o.en) }));
+  const totLesson = pickedRows.reduce((a, r) => a + (r.p?.lesson || 0), 0);
+  const totPack = pickedRows.reduce((a, r) => a + (r.p?.pack || 0), 0);
+  const priceNote = pickedRows.length && canPrice
+    ? (isAr ? 'الأسعار المعروضة: ' : 'Prices shown: ') +
+      pickedRows.map((r) => `${isAr ? r.o.ar : r.o.en} ${r.p ? priceLine(r.p.lesson) : ''}`).join(isAr ? '، ' : ', ') +
+      (isAr ? ` (للحصة). مجموع الباقات: ${priceLine(totPack)}` : ` (per lesson). Packages total: ${priceLine(totPack)}`)
     : '';
 
   const subjectsText = subjectOptions
@@ -461,39 +471,6 @@ const BookingForm: React.FC<{
 
         {step === 2 && (
           <div className="space-y-3">
-            {price ? (
-              <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-4 space-y-2">
-                <p className="text-xs font-bold text-gray-600">
-                  {gradeName} · {countryName} · {tr('one subject', 'للمادة الواحدة')}
-                </p>
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="rounded-xl bg-white border border-red-100 p-3">
-                    <p className="text-[11px] font-bold text-gray-500">{tr('One lesson (60 min)', 'الحصة الواحدة (60 دقيقة)')}</p>
-                    <p className="text-xl font-extrabold text-red-700">{priceLine(price.lesson)}</p>
-                  </div>
-                  <div className="rounded-xl bg-white border border-red-100 p-3">
-                    <p className="text-[11px] font-bold text-gray-500">{tr(`Monthly package (${SL_PACKAGE_LESSONS} lessons)`, `الباقة الشهرية (${SL_PACKAGE_LESSONS} حصص)`)}</p>
-                    <p className="text-xl font-extrabold text-red-700">{priceLine(price.pack)}</p>
-                    <p className="text-[10px] font-bold text-green-700">{tr('10% off', 'خصم 10%')}</p>
-                  </div>
-                </div>
-                {rel && (
-                  <p className="text-xs font-bold text-green-800 text-center bg-green-50 border border-green-200 rounded-xl px-2 py-1.5">
-                    {tr('Holy Quran and Islamic studies:', 'القرآن الكريم والتربية الإسلامية:')} {priceLine(rel.lesson)} {tr('per lesson', 'للحصة')} · {priceLine(rel.pack)} {tr('package', 'للباقة')}
-                  </p>
-                )}
-                {price.scienceLesson && price.sciencePack && (
-                  <p className="text-xs font-bold text-[#0A192F] text-center">
-                    {tr('Science subjects:', 'المواد العلمية:')} {priceLine(price.scienceLesson)} {tr('per lesson', 'للحصة')} · {priceLine(price.sciencePack)} {tr('package', 'للباقة')}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <p className="rounded-2xl bg-[#FAF8F5] border border-gray-200 p-3 text-sm text-gray-700">
-                {tr('We will send you the price for this grade on WhatsApp.', 'سنرسل لك سعر هذا الصف عبر واتساب.')}
-              </p>
-            )}
-
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Subjects needed (tap to choose)', 'المواد المطلوبة ({اضغط|اضغطي} للاختيار)')}</span>
               {subjectOptions.filter((o) => /english/i.test(o.en)).map((o) => (
@@ -521,12 +498,51 @@ const BookingForm: React.FC<{
                     >
                       {on ? '✓ ' : ''}
                       {isAr ? o.ar : o.en}
-                      {isScience(o.en) && price?.scienceLesson ? <span className="text-[10px] opacity-80"> {tr('(science)', '(علمي)')}</span> : null}
                     </button>
                   );
                 })}
               </div>
             </div>
+
+            {canPrice && (
+              <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-3 space-y-2">
+                <p className="text-xs font-bold text-gray-600">
+                  {gradeName} · {countryName}
+                </p>
+                {pickedRows.length === 0 ? (
+                  <p className="text-sm font-bold text-red-700 text-center py-2">{tr('Tap a subject to see its price.', '{اضغط|اضغطي} على المادة ليظهر سعرها.')}</p>
+                ) : (
+                  <>
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="text-[11px] text-gray-500">
+                          <th className="text-start p-1">{tr('Subject', 'المادة')}</th>
+                          <th className="p-1">{tr('Lesson (60 min)', 'الحصة (60 دقيقة)')}</th>
+                          <th className="p-1">{tr(`Package (${SL_PACKAGE_LESSONS})`, `الباقة (${SL_PACKAGE_LESSONS} حصص)`)}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pickedRows.map((r) => (
+                          <tr key={r.o.en} className="border-t border-red-100">
+                            <td className="p-1 font-bold text-[#0A192F]">{isAr ? r.o.ar : r.o.en}</td>
+                            <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.lesson) : '—'}</td>
+                            <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.pack) : '—'}</td>
+                          </tr>
+                        ))}
+                        {pickedRows.length > 1 && (
+                          <tr className="border-t-2 border-red-300">
+                            <td className="p-1 font-extrabold text-[#0A192F]">{tr('Total', 'المجموع')}</td>
+                            <td className="p-1 text-center font-extrabold text-[#0A192F]">{priceLine(totLesson)}</td>
+                            <td className="p-1 text-center font-extrabold text-[#0A192F]">{priceLine(totPack)}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                    <p className="text-[11px] font-bold text-green-700 text-center">{tr('The monthly package includes a 10% discount.', 'الباقة الشهرية فيها خصم 10%.')}</p>
+                  </>
+                )}
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Suitable days and times (tap the boxes)', 'الأيام والأوقات المناسبة ({اضغط|اضغطي} على المربعات)')}</span>
