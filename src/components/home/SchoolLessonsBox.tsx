@@ -83,7 +83,6 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
             {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
             <span className="text-xs font-bold text-gray-600"> {isAr ? '(للمادة الواحدة) أو ما يعادلها بعملة بلدك' : '(one subject), or the equivalent in your currency'}</span>
           </p>
-          <p className="text-xs font-bold text-green-800 mt-1">{isAr ? SL_RELIGION_AR : SL_RELIGION_EN}</p>
           <p className="text-xs text-gray-600 mt-1">{isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
         </div>
 
