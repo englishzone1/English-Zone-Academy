@@ -187,9 +187,9 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
               <div className="flex flex-wrap gap-2">
                 <span className={`px-3 py-1.5 rounded-xl font-bold text-sm ${color(result.percent)}`}>
                   {result.score}/{result.total} ({result.percent}%)
-                  {result.speakingScore !== undefined && Number(result.speakingMax) > 0 && (() => {
+                  {((result.speakingScore !== undefined && Number(result.speakingMax) > 0) || withSpeaking(result).total !== result.total) && (() => {
                     const f = withSpeaking(result);
-                    return ` ← ${tr('final with speaking', 'النهائية مع المحادثة')}: ${f.score}/${f.total} (${f.percent}%)`;
+                    return ` ← ${tr('final score', 'الدرجة النهائية')}: ${f.score}/${f.total} (${f.percent}%)`;
                   })()}
                 </span>
                 {result.manual && (
