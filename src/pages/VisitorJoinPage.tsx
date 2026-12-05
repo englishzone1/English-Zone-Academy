@@ -10,7 +10,7 @@ import { EnglishZoneEmblem } from '../components/common/Logo';
 // ومن لوحتها تضغط «للاشتراك في الكورس» متى أرادت
 // workshop: رابط التسجيل في الورش المجانية (#/free-workshops): نفس التسجيل العادي بعنوان الورش،
 // وبعد الدخول تظهر أولًا نافذة الانضمام لقناة تيليغرام
-export const VisitorJoinPage: React.FC<{ navigate: (route: string) => void; hideWhatsapp?: boolean; workshop?: boolean }> = ({ navigate, hideWhatsapp, workshop }) => {
+export const VisitorJoinPage: React.FC<{ navigate: (route: string) => void; hideWhatsapp?: boolean; workshop?: boolean; redirect?: string }> = ({ navigate, hideWhatsapp, workshop, redirect }) => {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const tr = (en: string, ar: string) => (isAr ? ar : en);
@@ -26,7 +26,7 @@ export const VisitorJoinPage: React.FC<{ navigate: (route: string) => void; hide
 
   // بعد العودة من صفحة Google (على الجوال) ندخلها مباشرة إلى صفحتها
   useEffect(() => {
-    if (isAuthenticated) navigate('portal');
+    if (isAuthenticated) navigate(redirect || 'portal');
   }, [isAuthenticated]);
 
   const benefits = [
@@ -67,7 +67,7 @@ export const VisitorJoinPage: React.FC<{ navigate: (route: string) => void; hide
     setBusy(true);
     const r = await registerVisitor({ name: '', google: true });
     setBusy(false);
-    if (r.success) navigate('portal');
+    if (r.success) navigate(redirect || 'portal');
     else setError(errText(r.code));
   };
 
@@ -82,7 +82,7 @@ export const VisitorJoinPage: React.FC<{ navigate: (route: string) => void; hide
     markWorkshop();
     const r = await registerVisitor({ name: '', email, password });
     setBusy(false);
-    if (r.success) navigate('portal');
+    if (r.success) navigate(redirect || 'portal');
     else setError(errText(r.code));
   };
 

@@ -271,7 +271,7 @@ function MainApp() {
         // صفحة الورشة العامة وصفحة التحقق من الشهادة
         if (currentRoute === 'level-test') {
           if (isLoading) return <LoadingScreen />;
-          if (!isAuthenticated) return <LoginPage navigate={navigate} targetRedirect="level-test" />;
+          if (!isAuthenticated) return <VisitorJoinPage navigate={navigate} redirect="level-test" />;
           return <LevelTestPage navigate={navigate} />;
         }
         if (currentRoute.startsWith('book/')) {
