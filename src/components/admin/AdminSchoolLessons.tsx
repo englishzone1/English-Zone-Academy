@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, fmtPrice } from '../../services/schoolPricing';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, fmtPrice, slSubjectRow, slIntlRow, SL_BANDS } from '../../services/schoolPricing';
 import { Loader2, Save, Plus, Trash2, ChevronDown, MessageCircle, RefreshCw, Wand2 } from 'lucide-react';
 import {
   schoolLessonsService,
@@ -304,7 +304,6 @@ export const AdminSchoolLessons: React.FC<{ isAr: boolean; onNotice: (m: string)
 const SLPriceTable: React.FC<{ isAr: boolean }> = ({ isAr }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const [k, setK] = useState<SLCountry>('sa');
-  const grades = Array.from({ length: 12 }, (_, i) => i + 1);
   return (
     <div className="rounded-xl border border-gray-200 p-3 space-y-2 bg-[#FAF8F5]">
       <p className="text-xs font-bold text-[#0A192F]">
@@ -321,25 +320,32 @@ const SLPriceTable: React.FC<{ isAr: boolean }> = ({ isAr }) => {
         <table className="w-full text-xs text-center">
           <thead>
             <tr className="text-gray-500">
-              <th className="p-1">{tr('Grade', 'الصف')}</th>
-              <th className="p-1">{tr('National', 'وطني')}</th>
-              <th className="p-1">{tr('Science', 'علمي')}</th>
-              <th className="p-1">{tr('International', 'دولي')}</th>
+              <th className="p-1 text-start">{tr('Subject', 'المادة')}</th>
+              {SL_BANDS.map((b) => (
+                <th key={b} className="p-1">{tr('Grades', 'الصفوف')} {b}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {grades.map((g) => {
-              const n = slPrice(k, 'national', g)!;
-              const i = slPrice(k, 'international', g)!;
-              return (
-                <tr key={g} className="border-t border-gray-200">
-                  <td className="p-1 font-bold">{g}</td>
-                  <td className="p-1">{fmtPrice(n.lesson, k, isAr)}</td>
-                  <td className="p-1">{n.scienceLesson ? fmtPrice(n.scienceLesson, k, isAr) : '—'}</td>
-                  <td className="p-1">{fmtPrice(i.lesson, k, isAr)}</td>
+            {(() => {
+              const t = slSubjectRow(k);
+              const rows: [string, (number | null)[]][] = [
+                [tr('Quran and Islamic studies', 'القرآن والتربية الإسلامية'), [t.religion, t.religion, t.religion, t.religion]],
+                [tr('Arabic and social studies', 'العربية والاجتماعيات'), t.arabic],
+                [tr('Maths and science', 'الرياضيات والعلوم'), t.math],
+                [tr('English', 'الإنجليزية'), t.english],
+                [tr('Physics, chemistry, biology', 'فيزياء، كيمياء، أحياء'), [null, null, null, t.sci]],
+                [tr('International: English, maths, science', 'الدولي: الإنجليزية والرياضيات والعلوم'), slIntlRow(k)]
+              ];
+              return rows.map(([label, vals]) => (
+                <tr key={label} className="border-t border-gray-200">
+                  <td className="p-1 font-bold text-start">{label}</td>
+                  {vals.map((v, i) => (
+                    <td key={i} className="p-1">{v == null ? '—' : fmtPrice(v, k, isAr)}</td>
+                  ))}
                 </tr>
-              );
-            })}
+              ));
+            })()}
           </tbody>
         </table>
       </div>

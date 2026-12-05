@@ -107,3 +107,34 @@ export const SL_RELIGION = [
 ];
 export const isReligion = (en: string) => SL_RELIGION.some((r) => r.en === en);
 export const isScience = (en: string) => /physics|chemistry|biology/i.test(en);
+
+// ===== السعر حسب المادة (المعتمد) =====
+// المراحل: 1–3، 4–6، 7–9، 10–12
+export type SLSubjectCat = 'religion' | 'arabic' | 'math' | 'english' | 'sci';
+interface SubjTable { religion: number; arabic: number[]; math: number[]; english: number[]; sci: number }
+const S_SA: SubjTable = { religion: 75, arabic: [80, 90, 100, 115], math: [85, 95, 110, 125], english: [90, 100, 115, 130], sci: 135 };
+const S_AE: SubjTable = { religion: 75, arabic: [115, 125, 140, 160], math: [120, 135, 155, 175], english: [125, 140, 160, 180], sci: 190 };
+const S_KW: SubjTable = { religion: 6, arabic: [9.5, 10.5, 11.5, 13.5], math: [10, 11.5, 13, 14.5], english: [10.5, 11.5, 13.5, 15], sci: 16 };
+const S_BH: SubjTable = { religion: 7.5, arabic: [8, 9, 10, 11.5], math: [8.5, 9.5, 11, 12.5], english: [9, 10, 11.5, 13], sci: 13.5 };
+const SUBJ: Record<SLCountry, SubjTable> = { sa: S_SA, ae: S_AE, qa: S_AE, kw: S_KW, bh: S_BH, om: S_BH };
+export const SL_BANDS = ['1–3', '4–6', '7–9', '10–12'];
+export const bandOf = (g: number) => (g <= 3 ? 0 : g <= 6 ? 1 : g <= 9 ? 2 : 3);
+
+export const subjectCat = (en: string): SLSubjectCat =>
+  /quran|islamic/i.test(en) ? 'religion' : /arabic|social|history|geograph/i.test(en) ? 'arabic' : /physics|chemistry|biology/i.test(en) ? 'sci' : /english/i.test(en) ? 'english' : 'math';
+
+export const slSubjectPrice = (country: SLCountry, kind: 'national' | 'international', gradeNo: number, subjectEn: string): SLPrice | null => {
+  const t = SUBJ[country];
+  if (!t || gradeNo < 1 || gradeNo > 12) return null;
+  const cat = subjectCat(subjectEn);
+  const b = bandOf(gradeNo);
+  let lesson: number;
+  if (cat === 'religion') lesson = t.religion;
+  else if (cat === 'arabic') lesson = t.arabic[b];
+  else if (kind === 'international') lesson = TABLES[country].intl[gradeNo - 1]; // الإنجليزية والرياضيات والعلوم في المناهج الدولية
+  else if (cat === 'sci') lesson = gradeNo >= 10 ? t.sci : t.math[b];
+  else lesson = (cat === 'english' ? t.english : t.math)[b];
+  return { lesson, pack: roundTo(lesson * SL_PACKAGE_LESSONS * 0.9, SL_COUNTRIES[country].small) };
+};
+export const slSubjectRow = (country: SLCountry) => SUBJ[country];
+export const slIntlRow = (country: SLCountry) => [1, 4, 7, 10].map((g) => TABLES[country].intl[g - 1]);
