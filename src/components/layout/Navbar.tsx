@@ -47,10 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
       >
         <School className={short ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
         {short ? (
-          language === 'ar' ? 'المناهج' : 'Curricula'
+          language === 'ar' ? 'المناهج الدراسية' : 'School curricula'
         ) : (
           <>
-            <span className="2xl:hidden">{language === 'ar' ? 'المناهج' : 'Curricula'}</span>
+            <span className="2xl:hidden">{language === 'ar' ? 'المناهج الدراسية' : 'School curricula'}</span>
             <span className="hidden 2xl:inline">{language === 'ar' ? 'المناهج الدراسية' : 'School curricula'}</span>
           </>
         )}
