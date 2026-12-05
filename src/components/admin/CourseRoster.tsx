@@ -3,7 +3,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { Loader2, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { studentHubService } from '../../services/studentHubService';
-import { certRosterService, phoneKey, RosterEntry } from '../../services/workshopService';
+import { certRosterService, phoneKey, emailKey, RosterEntry } from '../../services/workshopService';
 
 // اختبارات منصة الواجبات (منهج أكسفورد A1)
 export const COURSE_TESTS: { id: string; ar: string }[] = [
@@ -67,7 +67,7 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
           percent,
           done: g.n,
           waiting: g.waiting,
-          include: percent >= min && g.waiting === 0 && phoneKey(u.phone || '').length >= 7
+          include: percent >= min && g.waiting === 0 && (phoneKey(u.phone || '').length >= 7 || !!emailKey(u.email || ''))
         };
       });
       out.sort((a, b) => b.percent - a.percent);
@@ -87,9 +87,8 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
     let n = 0;
     try {
       for (const r of list) {
-        if (phoneKey(r.phone).length < 7 || !r.name.trim()) continue;
-        await certRosterService.save({ workshopId, phoneKey: r.phone, name: r.name, email: r.email, percent: r.percent, uid: r.uid });
-        n++;
+        if (!r.name.trim()) continue;
+        if ((await certRosterService.save({ workshopId, phoneKey: '', phone: r.phone, name: r.name, email: r.email, percent: r.percent, uid: r.uid })) > 0) n++;
       }
       onNotice(tr(`${n} students can now get the certificate.`, `${n} طالبة يمكنها الآن استلام الشهادة.`));
       await loadSaved();
@@ -115,7 +114,7 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
       <p className="text-[11px] text-gray-600">
         {tr(
           'The percentage is the average of the chosen tests (with writing and speaking). You can edit any percentage, name or phone before saving.',
-          'النسبة = معدل الاختبارات المختارة (مع الكتابة والمحادثة). تستطيعين تعديل أي نسبة أو اسم أو رقم قبل الحفظ. الطالبة تكتب رقمها في صفحة الشهادة فيظهر اسمها ونسبتها.'
+          'النسبة = معدل الاختبارات المختارة (مع الكتابة والمحادثة). تستطيعين تعديل أي نسبة أو اسم أو رقم قبل الحفظ. الطالبة تكتب رقمها أو بريدها في صفحة الشهادة فيظهر اسمها ونسبتها.'
         )}
       </p>
 
@@ -127,11 +126,12 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
                 <input type="checkbox" checked={r.include} onChange={(e) => set(i, { include: e.target.checked })} />
                 <input value={r.name} onChange={(e) => set(i, { name: e.target.value })} className={`${inp} flex-1 min-w-[120px]`} placeholder={tr('Name', 'الاسم')} />
                 <input value={r.phone} onChange={(e) => set(i, { phone: e.target.value })} dir="ltr" className={`${inp} w-32`} placeholder={tr('Phone', 'الهاتف')} />
+                <input value={r.email} onChange={(e) => set(i, { email: e.target.value })} dir="ltr" className={`${inp} w-44`} placeholder={tr('Email', 'البريد')} />
                 <input value={r.percent} onChange={(e) => set(i, { percent: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} inputMode="numeric" className={`${inp} w-14 text-center`} />
                 <span className="font-bold">%</span>
                 <span className="text-gray-500">{tr(`${r.done} tests`, `${r.done} اختبار`)}</span>
                 {r.waiting > 0 && <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">{tr('speaking not graded', 'بانتظار درجة المحادثة')}</span>}
-                {phoneKey(r.phone).length < 7 && <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">{tr('no phone', 'لا يوجد رقم')}</span>}
+                {phoneKey(r.phone).length < 7 && !emailKey(r.email) && <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">{tr('no phone or email', 'لا يوجد رقم ولا بريد')}</span>}
                 {r.percent < min && <span className="px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 font-bold">{tr('below pass mark', 'أقل من حد النجاح')}</span>}
               </div>
             ))}
@@ -149,15 +149,16 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
           <p className="text-[11px] text-gray-500">{tr('Nobody yet.', 'لا أحد بعد.')}</p>
         ) : (
           saved
+            .filter((e, i, a) => a.findIndex((x) => (e.uid ? x.uid === e.uid : x.name === e.name)) === i)
             .sort((a, b) => b.percent - a.percent)
             .map((e) => (
               <div key={e.phoneKey} className="flex items-center justify-between gap-2 text-xs p-1.5 rounded-lg bg-white border border-gray-200">
                 <span className="truncate min-w-0">
-                  <b>{e.name}</b> · <span dir="ltr">…{e.phoneKey.slice(-4)}</span> · {e.percent}%
+                  <b>{e.name}</b> · {e.percent}%
                 </span>
                 <button
                   type="button"
-                  onClick={() => certRosterService.remove(workshopId, e.phoneKey).then(loadSaved)}
+                  onClick={() => certRosterService.removeStudent(workshopId, e, saved).then(loadSaved)}
                   className="p-1 text-red-600 hover:bg-red-50 rounded"
                   aria-label={tr('Remove', 'حذف')}
                 >

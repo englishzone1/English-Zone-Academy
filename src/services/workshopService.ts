@@ -80,28 +80,40 @@ export interface RosterEntry {
 }
 
 // قائمة طالبات شهادة الكورس: cert_roster/{workshopId}_{phoneKey} (الإدارة تكتب، والطالبة تقرأ سطرها برقمها فقط)
+// مفتاح البريد: يبدأ بـ e_ (أحرف وأرقام فقط)
+export const emailKey = (e: string) => {
+  const v = String(e || '').trim().toLowerCase();
+  return /^\S+@\S+\.\S+$/.test(v) ? 'e_' + v.replace(/[^a-z0-9]/g, '_').slice(0, 120) : '';
+};
+// مفتاح ما تكتبه الطالبة: بريد إن كان فيه @، وإلا رقم هاتف
+export const lookupKey = (input: string) => (String(input || '').includes('@') ? emailKey(input) : phoneKey(input));
+
+// قائمة طالبات شهادة الكورس: cert_roster/{workshopId}_{key} لكل طالبة سطران (رقم الهاتف والبريد)،
+// الإدارة تكتب، والطالبة تقرأ سطرها فقط بما تكتبه (رقم أو بريد)
 export const certRosterService = {
   async list(workshopId: string): Promise<RosterEntry[]> {
     const snap = await getDocs(query(collection(db, 'cert_roster'), where('workshopId', '==', workshopId)));
     return snap.docs.map((d) => d.data() as RosterEntry);
   },
-  async save(e: RosterEntry): Promise<void> {
-    const key = phoneKey(e.phoneKey);
-    if (key.length < 7) return;
-    await setDoc(doc(db, 'cert_roster', `${e.workshopId}_${key}`), {
+  async save(e: RosterEntry & { phone?: string }): Promise<number> {
+    const base: any = {
       workshopId: e.workshopId,
-      phoneKey: key,
       name: e.name.trim().slice(0, 80),
       email: (e.email || '').trim().slice(0, 150),
       percent: Math.max(0, Math.min(100, Math.round(Number(e.percent) || 0))),
       ...(e.uid ? { uid: e.uid } : {})
-    });
+    };
+    const keys = [phoneKey(e.phone || e.phoneKey), emailKey(e.email)].filter((k) => k.length >= 7);
+    for (const k of keys) await setDoc(doc(db, 'cert_roster', `${e.workshopId}_${k}`), { ...base, phoneKey: k });
+    return keys.length;
   },
-  async remove(workshopId: string, key: string): Promise<void> {
-    await deleteDoc(doc(db, 'cert_roster', `${workshopId}_${key}`));
+  // حذف الطالبة من القائمة (سطر الرقم وسطر البريد معًا)
+  async removeStudent(workshopId: string, entry: RosterEntry, all: RosterEntry[]): Promise<void> {
+    const same = all.filter((x) => (entry.uid ? x.uid === entry.uid : x.name === entry.name));
+    for (const x of same) await deleteDoc(doc(db, 'cert_roster', `${workshopId}_${x.phoneKey}`));
   },
-  async find(workshopId: string, phone: string): Promise<RosterEntry | null> {
-    const key = phoneKey(phone);
+  async find(workshopId: string, input: string): Promise<RosterEntry | null> {
+    const key = lookupKey(input);
     if (key.length < 7) return null;
     const snap = await getDoc(doc(db, 'cert_roster', `${workshopId}_${key}`));
     return snap.exists() ? (snap.data() as RosterEntry) : null;

@@ -61,7 +61,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     try {
       const r = await certRosterService.find(ws.id, form.phone);
       if (r) setFound(r);
-      else setError(tr('This number is not on the list for this certificate. Please contact the academy.', 'هذا الرقم غير مسجّل في هذه الشهادة، {تواصل|تواصلي} مع الأكاديمية.'));
+      else setError(tr('This number or email is not on the list for this certificate. Please contact the academy.', 'هذا الرقم أو البريد غير مسجّل في هذه الشهادة، {تواصل|تواصلي} مع الأكاديمية.'));
     } catch {
       setError(tr('Could not check the number, please try again.', 'تعذر التحقق من الرقم، {حاول|حاولي} مرة أخرى.'));
     } finally {
@@ -76,7 +76,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     setSending(true);
     setError('');
     try {
-      const c = await workshopService.registerCourse(ws, found, form.phone, form);
+      const c = await workshopService.registerCourse(ws, found, form.phone.includes('@') ? '' : form.phone, form);
       try {
         localStorage.setItem(savedKey(ws.id), JSON.stringify(c));
       } catch {
@@ -222,11 +222,12 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           <form onSubmit={submitCourse} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
             <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Get your course certificate', '{استلم|استلمي} شهادة الكورس')}</h2>
             <div>
-              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your phone number (as registered in the academy) *', 'رقم {هاتفك|هاتفكِ} المسجّل في الأكاديمية *')}</label>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your phone number or email (as registered in the academy) *', 'رقم {هاتفك|هاتفكِ} أو {بريدك|بريدكِ} الإلكتروني المسجّل في الأكاديمية *')}</label>
               <div className="flex gap-2">
                 <input
-                  type="tel"
+                  type="text"
                   dir="ltr"
+                  inputMode="email"
                   value={form.phone}
                   onChange={(e) => {
                     setForm({ ...form, phone: e.target.value });
@@ -235,7 +236,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
                   className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white"
                 />
                 {!found && (
-                  <button type="button" onClick={checkPhone} disabled={checking || form.phone.replace(/[^0-9]/g, '').length < 7} className="px-4 py-3 rounded-xl [background:var(--btn)] text-[var(--btnInk)] text-xs font-bold disabled:opacity-50 flex items-center gap-1.5">
+                  <button type="button" onClick={checkPhone} disabled={checking || (form.phone.includes('@') ? form.phone.trim().length < 6 : form.phone.replace(/[^0-9]/g, '').length < 7)} className="px-4 py-3 rounded-xl [background:var(--btn)] text-[var(--btnInk)] text-xs font-bold disabled:opacity-50 flex items-center gap-1.5">
                     {checking && <Loader2 className="w-4 h-4 animate-spin" />}
                     {tr('Next', 'التالي')}
                   </button>
