@@ -88,7 +88,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
       <main className="flex-grow">{children}</main>
 
       <footer className="bg-gradient-to-b from-[#3B0909] to-[#1F0404] text-white border-t-[3px] border-[#D4AF37]">
-        <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-2 text-sm">
+        <div className="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3 text-sm">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <img src="/durus/logo-sm.jpg" alt="" className="w-9 h-9 rounded-lg border border-[#D4AF37] object-cover" />
@@ -117,6 +117,12 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
                 {tr('Contact us on WhatsApp', 'تواصل معنا على واتساب')}
               </a>
             )}
+          </div>
+          <div className="space-y-2">
+            <p className="font-bold text-[#F3E5AB]">{tr('Our English academy', 'أكاديميتنا للغة الإنجليزية')}</p>
+            <button onClick={() => navigate('home')} className="block text-xs text-gray-200 hover:text-white">
+              English Zone Academy
+            </button>
           </div>
         </div>
         <p className="text-center text-[11px] text-gray-400 pb-5">© {new Date().getFullYear()} {tr('Durus Zone', 'دروس زون')}</p>
