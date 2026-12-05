@@ -64,6 +64,52 @@ export const ProgramsPage: React.FC<ProgramsPageProps> = ({ navigate }) => {
         </div>
       </div>
 
+      {/* الدروس الخصوصية: نظام واضح ومنضبط */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+        <div className="rounded-3xl bg-[#0A192F] text-white p-6 sm:p-10 border-2 border-[#D4AF37] shadow-xl space-y-5">
+          <div className="text-center space-y-2">
+            <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#F3E5AB]">
+              {language === 'ar' ? 'دروس خصوصية في اللغة الإنجليزية — نظام واضح ومتابعة حقيقية' : 'Private English lessons — a clear system and real follow-up'}
+            </h2>
+            <p className="text-sm sm:text-base text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              {language === 'ar'
+                ? 'مصممة لمن يريد تطورًا حقيقيًا في الفهم والنطق والتحدث، بخطة واضحة ومتابعة مستمرة من أول حصة.'
+                : 'Designed for learners who want real progress in understanding, pronunciation and speaking, with a clear plan and steady follow-up from the first lesson.'}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {(language === 'ar'
+              ? [
+                  { t: 'ما يميّز العمل معنا', d: 'التزام بالمواعيد، ومتابعة للواجبات والتطبيق، وتصحيح مستمر للأخطاء.' },
+                  { t: 'نعالج ما يعيق التقدّم', d: 'نحوّل الكلمات المحفوظة إلى كلام مستعمل، ونكسر رهبة التحدث، ونتابعك بين الحصص.' },
+                  { t: 'لمن هذه الدروس؟', d: 'لكل من يريد نتيجة واضحة ويلتزم معنا بالخطة، ونحن نلتزم معه بالمتابعة.' }
+                ]
+              : [
+                  { t: 'What makes us different', d: 'Punctual lessons, homework and practice follow-up, and steady error correction.' },
+                  { t: 'We fix what blocks progress', d: 'Memorised words become real speech, speaking fear goes away, and we follow you between lessons.' },
+                  { t: 'Who is it for?', d: 'Anyone who wants clear results and commits to the plan, while we commit to the follow-up.' }
+                ]
+            ).map((x) => (
+              <div key={x.t} className="rounded-2xl bg-white/5 border border-[#D4AF37]/40 p-4 space-y-1">
+                <h3 className="font-bold text-[#D4AF37]">{x.t}</h3>
+                <p className="text-sm text-gray-200 leading-relaxed">{x.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="text-center space-y-2">
+            <p className="text-sm font-bold text-[#F3E5AB]">
+              {language === 'ar' ? 'خطوة البداية: {سجّل|سجّلي} بياناتك وحدّد مستواك، ونقترح لك المسار والباقة المناسبة.' : 'First step: register and take the level check, and we will suggest the right track and package.'}
+            </p>
+            <button
+              onClick={() => navigate('level-test')}
+              className="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#0A192F] shadow"
+            >
+              {language === 'ar' ? '{ابدأ|ابدئي} بتحديد مستواك' : 'Start with your level check'}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* CEFR LEVELS BANNER */}

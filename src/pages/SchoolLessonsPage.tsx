@@ -110,6 +110,32 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
         )}
 
         {/* قائمة المناهج */}
+        {/* كيف نعمل: نظام واضح لولي الأمر */}
+        {!cur && (
+          <section className="rounded-3xl border-2 border-[#D4AF37] bg-gradient-to-b from-[#FFFBF0] to-white p-5 sm:p-7 space-y-4">
+            <div className="text-center space-y-1">
+              <h2 className="font-extrabold text-xl sm:text-2xl text-[#8E1616]">{tr('How we work', 'كيف نعمل؟')}</h2>
+              <p className="text-sm text-gray-600">{tr('A clear plan for every child, from the first lesson.', 'خطة واضحة لكل طفل من أول حصة.')}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                { n: '1', t: tr('Free trial lesson', 'حصة تجريبية مجانية'), d: tr('20 minutes to know your child’s level and the best way to teach them.', '20 دقيقة نتعرّف فيها على مستوى طفلك وأنسب طريقة لتدريسه.') },
+                { n: '2', t: tr('A personal plan', 'خطة خاصة بطفلك'), d: tr('Lessons that follow his school curriculum, step by step.', 'دروس تسير مع منهج مدرسته خطوة بخطوة.') },
+                { n: '3', t: tr('Fixed times', 'مواعيد ثابتة'), d: tr('A specialist teacher and regular times that suit you.', 'معلم أو معلمة متخصصة، ومواعيد منتظمة تناسبكم.') },
+                { n: '4', t: tr('Follow-up and reports', 'متابعة وتقارير'), d: tr('Homework follow-up and regular reports for parents.', 'متابعة للواجبات وتقارير منتظمة لولي الأمر.') }
+              ].map((st) => (
+                <div key={st.n} className="rounded-2xl bg-white border border-[#E9D9A6] p-4 space-y-1.5 shadow-sm">
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-[#F3E5AB] font-extrabold flex items-center justify-center border-2 border-[#D4AF37]">{st.n}</span>
+                  <h3 className="font-extrabold text-[#4A0D0D]">{st.t}</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">{st.d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-center text-sm font-bold text-[#8E1616]">
+              {tr('We are committed to times and follow-up, and we help your child build the same commitment, so the results show.', 'نلتزم بالمواعيد والمتابعة، ونساعد طفلك على الالتزام نفسه، فتظهر النتيجة بوضوح.')}
+            </p>
+          </section>
+        )}
         {!cur && active.length > 0 && (
           <h2 className="text-center font-extrabold text-xl sm:text-2xl text-[#8E1616]">{tr('Choose your country’s curriculum', '{اختر|اختاري} منهج بلدك')}</h2>
         )}
