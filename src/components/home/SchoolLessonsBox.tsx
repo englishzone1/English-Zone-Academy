@@ -27,10 +27,10 @@ export const SL_TRIAL_AR = 'حصة تجريبية مجانية مدتها 20 د�
 export const SL_TRIAL_EN = 'A free 20-minute trial lesson to assess the student’s level and choose the best way to teach them';
 export const SL_HYPE_AR = 'منهج أبنائك كما هو في مدرستهم… لكن بطريقة تجعلهم يحبون الدراسة!';
 export const SL_HYPE_EN = "Your child's school curriculum, exactly as it is… taught in a way that makes them love studying!";
-export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية';
+export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية، حصص فردية ومجموعات صغيرة';
 export const SL_RELIGION_AR = 'والقرآن الكريم والتربية الإسلامية بسعر خاص أقل';
 export const SL_RELIGION_EN = 'Holy Quran and Islamic studies at a special lower price';
-export const SL_TEACHERS_EN = 'Specialist male and female teachers for every subject, with high-quality teaching';
+export const SL_TEACHERS_EN = 'Specialist male and female teachers for every subject, high-quality teaching, private lessons and small groups';
 
 // مربع «المناهج الدراسية» الظاهر دائمًا: المناهج والخدمات، وكل منهج يفتح صفحته
 export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) => void; compact?: boolean }> = ({ isAr, navigate, compact }) => {

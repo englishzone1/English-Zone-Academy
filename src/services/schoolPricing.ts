@@ -138,3 +138,12 @@ export const slSubjectPrice = (country: SLCountry, kind: 'national' | 'internati
 };
 export const slSubjectRow = (country: SLCountry) => SUBJ[country];
 export const slIntlRow = (country: SLCountry) => [1, 4, 7, 10].map((g) => TABLES[country].intl[g - 1]);
+
+// مجموعة صغيرة (2–4 طلاب): الطالب يدفع 70% من سعر الفردي، ولا ينزل السعر عن «يبدأ من» (سعر القرآن الفردي)
+export const SL_GROUP_RATE = 0.7;
+export const slGroupPrice = (country: SLCountry, p: SLPrice): SLPrice => {
+  const small = SL_COUNTRIES[country].small;
+  const floor = SUBJ[country].religion;
+  const lesson = Math.max(floor, roundTo(p.lesson * SL_GROUP_RATE, small));
+  return { lesson, pack: roundTo(lesson * SL_PACKAGE_LESSONS * 0.9, small) };
+};

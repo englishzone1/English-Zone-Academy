@@ -6,7 +6,7 @@ import { useSchoolLessons } from '../hooks/useSchoolLessons';
 import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
 import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN, SL_TRIAL_AR, SL_TRIAL_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
-import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience, slSubjectPrice } from '../services/schoolPricing';
+import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience, slSubjectPrice, slGroupPrice } from '../services/schoolPricing';
 
 
 export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curriculumId?: string }> = ({ navigate, curriculumId }) => {
@@ -309,7 +309,12 @@ const BookingForm: React.FC<{
   const local = country ? cleanLocal(country, f.phone) : null;
   const fullPhone = info && local ? `+${info.dial}${local}` : '';
   const gNo = gradeNumber(grade.id);
-  const priceOf = (en: string) => (country ? slSubjectPrice(country, curriculum.kind, gNo, en) : null);
+  const [group, setGroup] = useState(false);
+  const priceOf = (en: string) => {
+    if (!country) return null;
+    const p = slSubjectPrice(country, curriculum.kind, gNo, en);
+    return p && group ? slGroupPrice(country, p) : p;
+  };
   const canPrice = !!country && gNo > 0;
   const countryName = info ? (isAr ? info.ar : info.en) : '';
 
@@ -336,7 +341,8 @@ const BookingForm: React.FC<{
   const small = country ? SL_COUNTRIES[country].small : false;
   const discPack = multi ? (small ? Math.round(totPack * 0.85 * 2) / 2 : Math.round((totPack * 0.85) / 5) * 5) : totPack;
   const priceNote = pickedRows.length && canPrice
-    ? (isAr ? 'الأسعار المعروضة: ' : 'Prices shown: ') +
+    ? (group ? (isAr ? 'مجموعة صغيرة (2–4 طلاب). ' : 'Small group (2–4 students). ') : isAr ? 'حصص فردية. ' : 'Private lessons. ') +
+      (isAr ? 'الأسعار المعروضة: ' : 'Prices shown: ') +
       pickedRows.map((r) => `${isAr ? r.o.ar : r.o.en} ${r.p ? priceLine(r.p.lesson) : ''}`).join(isAr ? '، ' : ', ') +
       (isAr ? ` (للحصة). مجموع الباقات: ${priceLine(totPack)}` : ` (per lesson). Packages total: ${priceLine(totPack)}`) +
       (multi ? (isAr ? `، وبعد خصم 15% لأول 3 أشهر: ${priceLine(discPack)}` : `, after 15% off for the first 3 months: ${priceLine(discPack)}`) : '')
@@ -478,6 +484,19 @@ const BookingForm: React.FC<{
         {step === 2 && (
           <div className="space-y-3">
             <div className="space-y-1.5">
+              <span className="text-xs font-bold text-gray-700">{tr('Lesson type', 'نوع الحصص')}</span>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setGroup(false)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${!group ? 'bg-[#0A192F] border-[#0A192F] text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
+                  {tr('Private (one student)', 'فردي (طالب واحد)')}
+                </button>
+                <button type="button" onClick={() => setGroup(true)} className={`py-2.5 rounded-xl text-sm font-bold border-2 ${group ? 'bg-[#0A192F] border-[#0A192F] text-white' : 'bg-white border-gray-200 text-[#0A192F]'}`}>
+                  {tr('Small group (2–4)', 'مجموعة صغيرة (2–4 طلاب)')}
+                </button>
+              </div>
+              {group && <p className="text-[11px] text-gray-500">{tr('Students from the same grade and curriculum. Price per student.', 'طلاب من نفس الصف والمنهج. السعر للطالب الواحد.')}</p>}
+            </div>
+
+            <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-700">{tr('Subjects needed (tap to choose)', 'المواد المطلوبة ({اضغط|اضغطي} للاختيار)')}</span>
               {subjectOptions.filter((o) => /english/i.test(o.en)).map((o) => (
                 <button
@@ -513,7 +532,7 @@ const BookingForm: React.FC<{
             {canPrice && (
               <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-3 space-y-2">
                 <p className="text-xs font-bold text-gray-600">
-                  {gradeName} · {countryName}
+                  {gradeName} · {countryName} · {group ? tr('small group, per student', 'مجموعة صغيرة، للطالب الواحد') : tr('private', 'فردي')}
                 </p>
                 {pickedRows.length === 0 ? (
                   <p className="text-sm font-bold text-red-700 text-center py-2">{tr('Tap a subject to see its price.', '{اضغط|اضغطي} على المادة ليظهر سعرها.')}</p>
