@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { drawQR } from './qr';
 
@@ -22,6 +22,8 @@ export interface CertLayout {
   name: TextSpot;
   date: TextSpot;
   serial: TextSpot;
+  // شهادة الكورس: نسبة الطالبة (تُكتب تلقائيًا من نتائجها)
+  percent?: TextSpot;
   qr: { x: number; y: number; size: number; show: boolean }; // x,y = الزاوية العليا ٪، size = ٪ من العرض
 }
 
@@ -36,6 +38,8 @@ export interface Workshop {
   type?: 'workshop' | 'certificate'; // ورشة (صفحة تسجيل) أو شهادة؛ القديمة بلا نوع تحمل الاثنين
   layout: CertLayout;
   createdAt: string;
+  // شهادة كورس: الاختبارات التي تُحسب منها النسبة، والحد الأدنى للنجاح
+  course?: { tests: string[]; min: number };
 }
 
 export interface WorkshopReg {
@@ -58,7 +62,51 @@ export interface CertificateRecord {
   workshopTitle: string;
   name: string;
   issuedAt: string; // YYYY-MM-DD
+  percent?: number;
 }
+
+export const DEFAULT_PERCENT_SPOT: TextSpot = { x: 61, y: 76, size: 2, color: '#0A3A7A', font: 'Plus Jakarta Sans', show: true };
+
+// مفتاح رقم الهاتف: آخر 9 أرقام (يتجاهل رمز الدولة والصفر والمسافات)
+export const phoneKey = (p: string) => String(p || '').replace(/[^0-9]/g, '').slice(-9);
+
+export interface RosterEntry {
+  workshopId: string;
+  phoneKey: string;
+  name: string;
+  email: string;
+  percent: number;
+  uid?: string;
+}
+
+// قائمة طالبات شهادة الكورس: cert_roster/{workshopId}_{phoneKey} (الإدارة تكتب، والطالبة تقرأ سطرها برقمها فقط)
+export const certRosterService = {
+  async list(workshopId: string): Promise<RosterEntry[]> {
+    const snap = await getDocs(query(collection(db, 'cert_roster'), where('workshopId', '==', workshopId)));
+    return snap.docs.map((d) => d.data() as RosterEntry);
+  },
+  async save(e: RosterEntry): Promise<void> {
+    const key = phoneKey(e.phoneKey);
+    if (key.length < 7) return;
+    await setDoc(doc(db, 'cert_roster', `${e.workshopId}_${key}`), {
+      workshopId: e.workshopId,
+      phoneKey: key,
+      name: e.name.trim().slice(0, 80),
+      email: (e.email || '').trim().slice(0, 150),
+      percent: Math.max(0, Math.min(100, Math.round(Number(e.percent) || 0))),
+      ...(e.uid ? { uid: e.uid } : {})
+    });
+  },
+  async remove(workshopId: string, key: string): Promise<void> {
+    await deleteDoc(doc(db, 'cert_roster', `${workshopId}_${key}`));
+  },
+  async find(workshopId: string, phone: string): Promise<RosterEntry | null> {
+    const key = phoneKey(phone);
+    if (key.length < 7) return null;
+    const snap = await getDoc(doc(db, 'cert_roster', `${workshopId}_${key}`));
+    return snap.exists() ? (snap.data() as RosterEntry) : null;
+  }
+};
 
 export const DEFAULT_LAYOUT: CertLayout = {
   name: { x: 50, y: 48, size: 4.2, color: '#0A192F', font: 'Tajawal', show: true },
@@ -223,6 +271,8 @@ export const workshopService = {
     if (w.template !== undefined) data.template = w.template;
     if (w.type) data.type = w.type;
     if (w.theme) data.theme = w.theme;
+    if (w.course) data.course = { tests: (w.course.tests || []).map(String).slice(0, 20), min: Math.max(0, Math.min(100, Number(w.course.min) || 0)) };
+    else if (w.type === 'certificate' && w.id) data.course = deleteField();
     await setDoc(doc(db, 'workshops', id), data, { merge: true });
     return id;
   },
@@ -270,6 +320,30 @@ export const workshopService = {
     return cert;
   },
 
+  // شهادة الكورس: الاسم والنسبة من قائمة الإدارة، والطالبة تكتب رقمها وتقييمها فقط
+  async registerCourse(w: Workshop, e: RosterEntry, phone: string, p: { rating: number; benefit: number; feedback: string }): Promise<CertificateRecord> {
+    const serial = newSerial();
+    const issuedAt = todayIso();
+    const reg: any = {
+      serial,
+      workshopId: w.id,
+      workshopTitle: w.title,
+      name: e.name,
+      email: e.email && e.email.length >= 5 ? e.email : `phone-${e.phoneKey}`,
+      phone: phone.trim().slice(0, 30),
+      rating: Math.min(5, Math.max(1, Math.round(p.rating))),
+      benefit: Math.min(10, Math.max(1, Math.round(p.benefit))),
+      feedback: p.feedback.trim().slice(0, 2000),
+      percent: e.percent,
+      phoneKey: e.phoneKey,
+      createdAt: new Date().toISOString()
+    };
+    await setDoc(doc(db, 'workshop_regs', serial), reg);
+    const cert: CertificateRecord = { serial, workshopId: w.id, workshopTitle: w.title, name: e.name, issuedAt, percent: e.percent };
+    await setDoc(doc(db, 'certificates', serial), cert);
+    return cert;
+  },
+
   async getCertificate(serial: string): Promise<CertificateRecord | null> {
     const snap = await getDoc(doc(db, 'certificates', serial));
     return snap.exists() ? (snap.data() as CertificateRecord) : null;
@@ -293,7 +367,7 @@ export const renderCertificate = async (
   canvas: HTMLCanvasElement,
   template: string,
   layout: CertLayout,
-  data: { name: string; issuedAt: string; serial: string; dateLang?: 'ar' | 'en' }
+  data: { name: string; issuedAt: string; serial: string; dateLang?: 'ar' | 'en'; percent?: number }
 ) => {
   const img = await loadImage(template);
   canvas.width = img.naturalWidth;
@@ -304,7 +378,7 @@ export const renderCertificate = async (
   const H = canvas.height;
   ctx.drawImage(img, 0, 0, W, H);
 
-  const fonts = new Set([layout.name.font, layout.date.font, layout.serial.font]);
+  const fonts = new Set([layout.name.font, layout.date.font, layout.serial.font, ...(layout.percent ? [layout.percent.font] : [])]);
   try {
     await Promise.all(Array.from(fonts).map((f) => (document as any).fonts?.load(`700 40px '${f}'`)));
   } catch {
@@ -331,6 +405,7 @@ export const renderCertificate = async (
   text(layout.name, data.name);
   text(layout.date, formatCertDate(data.issuedAt, data.dateLang || 'en'), 600);
   text(layout.serial, data.serial, 600);
+  if (layout.percent && data.percent !== undefined && data.percent !== null) text(layout.percent, `${data.percent}%`, 600);
   if (layout.qr.show) {
     const s = (layout.qr.size / 100) * W;
     drawQR(ctx, verifyUrl(data.serial), (layout.qr.x / 100) * W, (layout.qr.y / 100) * H, s);

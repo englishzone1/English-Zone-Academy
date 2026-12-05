@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '../../utils/copyText';
 import { RegPageStrip } from './WorkshopRegPage';
+import { CourseRoster, COURSE_TESTS } from './CourseRoster';
 import { workshopReviewsService, firstName, PublicWorkshopReview } from '../../services/workshopReviewsService';
 import { WsThemePicker, WsTheme } from '../common/WorkshopTheme';
 import { Plus, Copy, Trash2, Edit3, Upload, Save, Download, Link as LinkIcon, Eye, EyeOff, Loader2, X, Star, Files } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
   compressTemplate,
   compressPoster,
   DEFAULT_LAYOUT,
+  DEFAULT_PERCENT_SPOT,
   Workshop,
   WorkshopReg,
   CertLayout,
@@ -56,9 +58,9 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
   const shown = useMemo(() => regs.filter((r) => !filter || r.workshopId === filter), [regs, filter]);
 
   const exportCsv = () => {
-    const head = ['Serial', 'Workshop', 'Name', 'Email', 'WhatsApp', 'Country', 'Rating', 'Benefit/10', 'Feedback', 'Date'];
+    const head = ['Serial', 'Workshop', 'Name', 'Email', 'WhatsApp', 'Country', 'Rating', 'Benefit/10', 'Feedback', 'Date', 'Percent'];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = shown.map((r) => [r.serial, r.workshopTitle, r.name, r.email, r.phone, r.country, r.rating, r.benefit, r.feedback, r.createdAt?.slice(0, 10)].map(esc).join(','));
+    const rows = shown.map((r) => [r.serial, r.workshopTitle, r.name, r.email, r.phone, r.country, r.rating, r.benefit, r.feedback, r.createdAt?.slice(0, 10), (r as any).percent ?? ''].map(esc).join(','));
     const blob = new Blob(['﻿' + [head.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -225,6 +227,7 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
               <div key={r.serial} className="p-3 rounded-xl border border-gray-200 text-xs space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <b className="text-[#0A192F]">{r.name}</b>
+                  {(r as any).percent !== undefined && <span className="ms-1 px-1.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#7a5a0c] text-[11px] font-bold">{(r as any).percent}%</span>}
                   <span className="text-[10px] text-gray-400">{r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</span>
                 </div>
                 <div className="text-gray-500" dir="auto">
@@ -319,13 +322,15 @@ const WorkshopEditor: React.FC<{
       renderCertificate(canvasRef.current!, w.template!, layout, {
         name: sample,
         issuedAt: new Date().toISOString().slice(0, 10),
-        serial: 'EZ-2026-SAMPLE'
+        serial: 'EZ-2026-SAMPLE',
+        percent: w.course ? 93 : undefined
       }).catch((e) => console.error(e));
     }, 150);
     return () => clearTimeout(t);
-  }, [w.template, JSON.stringify(layout), sample]);
+  }, [w.template, JSON.stringify(layout), sample, !!w.course]);
 
-  const setSpot = (k: 'name' | 'date' | 'serial', patch: Partial<TextSpot>) => setW((p) => ({ ...p, layout: { ...(p.layout as CertLayout), [k]: { ...(p.layout as any)[k], ...patch } } }));
+  const setSpot = (k: 'name' | 'date' | 'serial' | 'percent', patch: Partial<TextSpot>) =>
+    setW((p) => ({ ...p, layout: { ...(p.layout as CertLayout), [k]: { ...((p.layout as any)[k] || DEFAULT_PERCENT_SPOT), ...patch } } }));
   const setQr = (patch: Partial<CertLayout['qr']>) => setW((p) => ({ ...p, layout: { ...(p.layout as CertLayout), qr: { ...(p.layout as CertLayout).qr, ...patch } } }));
 
   const save = async () => {
@@ -356,8 +361,8 @@ const WorkshopEditor: React.FC<{
     </label>
   );
 
-  const SpotControls = ({ k, label }: { k: 'name' | 'date' | 'serial'; label: string }) => {
-    const s = layout[k];
+  const SpotControls = ({ k, label }: { k: 'name' | 'date' | 'serial' | 'percent'; label: string }) => {
+    const s = layout[k] || DEFAULT_PERCENT_SPOT;
     return (
       <div className="p-3 rounded-2xl border border-gray-200 space-y-2">
         <label className="flex items-center gap-2 text-xs font-bold text-[#0A192F]">
@@ -495,6 +500,7 @@ const WorkshopEditor: React.FC<{
             {SpotControls({ k: 'name', label: tr('Student name', 'اسم المتدربة') })}
             {SpotControls({ k: 'date', label: tr('Date', 'التاريخ') })}
             {SpotControls({ k: 'serial', label: tr('Serial number', 'الرقم التسلسلي') })}
+            {w.course && SpotControls({ k: 'percent', label: tr('Percentage (e.g. 93%)', 'النسبة (مثل 93%)') })}
             <div className="p-3 rounded-2xl border border-gray-200 space-y-2">
               <label className="flex items-center gap-2 text-xs font-bold text-[#0A192F]">
                 <input type="checkbox" checked={layout.qr.show} onChange={(e) => setQr({ show: e.target.checked })} />
@@ -509,6 +515,68 @@ const WorkshopEditor: React.FC<{
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {w.type === 'certificate' && (
+        <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-gray-200 space-y-3">
+          <label className="flex items-center gap-2 text-xs font-bold text-[#0A192F]">
+            <input
+              type="checkbox"
+              checked={!!w.course}
+              onChange={(e) =>
+                setW((p) => ({
+                  ...p,
+                  course: e.target.checked ? { tests: [], min: 50 } : undefined,
+                  layout: e.target.checked && !(p.layout as CertLayout).percent ? { ...(p.layout as CertLayout), percent: { ...DEFAULT_PERCENT_SPOT } } : (p.layout as CertLayout)
+                }))
+              }
+            />
+            {tr('Course certificate (percentage from the tests)', 'شهادة كورس (بنسبة من الاختبارات)')}
+          </label>
+          {w.course && (
+            <>
+              <p className="text-[11px] text-gray-500">
+                {tr(
+                  'The student writes only her phone number and her review; her name and percentage come from the list below.',
+                  'الطالبة تكتب رقم هاتفها وتقييمها فقط، واسمها ونسبتها يأتيان من القائمة في الأسفل.'
+                )}
+              </p>
+              <div className="text-[11px] font-bold text-[#0A192F]">{tr('Tests that count', 'الاختبارات التي تُحسب منها النسبة')}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {COURSE_TESTS.map((t) => {
+                  const on = w.course!.tests.includes(t.id);
+                  return (
+                    <button
+                      type="button"
+                      key={t.id}
+                      onClick={() =>
+                        setW((p) => ({ ...p, course: { ...p.course!, tests: on ? p.course!.tests.filter((x) => x !== t.id) : [...p.course!.tests, t.id] } }))
+                      }
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${on ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-gray-700 border-gray-300'}`}
+                    >
+                      {t.ar}
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="flex items-center gap-2 text-[11px] font-bold text-[#0A192F]">
+                {tr('Pass mark', 'حد النجاح')}
+                <input
+                  value={w.course.min}
+                  onChange={(e) => setW((p) => ({ ...p, course: { ...p.course!, min: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 } }))}
+                  inputMode="numeric"
+                  className="w-14 px-2 py-1 rounded-lg border border-gray-300 text-xs text-center"
+                />
+                %
+              </label>
+              {w.id ? (
+                <CourseRoster isAr={isAr} workshopId={w.id} tests={w.course.tests} min={w.course.min} onNotice={onNotice} />
+              ) : (
+                <p className="text-[11px] font-bold text-amber-700">{tr('Save the certificate first, then open it again to prepare the students list.', 'احفظي الشهادة أولًا، ثم افتحيها مرة أخرى لتجهيز قائمة الطالبات.')}</p>
+              )}
+            </>
+          )}
         </div>
       )}
 
