@@ -94,3 +94,16 @@ export const fmtPrice = (v: number, country: SLCountry, isAr: boolean) => {
   const n = Number.isInteger(v) ? String(v) : v.toFixed(1);
   return isAr ? `${n} ${c.curAr}` : `${c.curEn} ${n}`;
 };
+
+// القرآن الكريم والتربية الإسلامية: سعر خاص أرخص، واحد لكل الصفوف
+const RELIGION: Record<SLCountry, number> = { sa: 55, ae: 80, qa: 80, kw: 6.5, bh: 5.5, om: 5.5 };
+export const slReligionPrice = (country: SLCountry): SLPrice => {
+  const lesson = RELIGION[country];
+  return { lesson, pack: roundTo(lesson * SL_PACKAGE_LESSONS * 0.9, SL_COUNTRIES[country].small) };
+};
+export const SL_RELIGION = [
+  { ar: 'القرآن الكريم', en: 'Holy Quran' },
+  { ar: 'التربية الإسلامية', en: 'Islamic studies' }
+];
+export const isReligion = (en: string) => SL_RELIGION.some((r) => r.en === en);
+export const isScience = (en: string) => /physics|chemistry|biology/i.test(en);

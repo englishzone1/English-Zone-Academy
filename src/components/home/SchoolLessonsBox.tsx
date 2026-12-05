@@ -22,6 +22,8 @@ export const SL_FROM_LOCAL: { ar: string; en: string }[] = [
 export const SL_HYPE_AR = 'منهج أبنائك كما هو في مدرستهم… لكن بطريقة تجعلهم يحبون الدراسة!';
 export const SL_HYPE_EN = "Your child's school curriculum, exactly as it is… taught in a way that makes them love studying!";
 export const SL_TEACHERS_AR = 'معلمون ومعلمات متخصصون في كل مادة، بجودة تعليم عالية';
+export const SL_RELIGION_AR = 'والقرآن الكريم والتربية الإسلامية بسعر خاص أقل';
+export const SL_RELIGION_EN = 'Holy Quran and Islamic studies at a special lower price';
 export const SL_TEACHERS_EN = 'Specialist male and female teachers for every subject, with high-quality teaching';
 
 // مربع «المناهج الدراسية» الظاهر دائمًا: المناهج والخدمات، وكل منهج يفتح صفحته
@@ -72,6 +74,7 @@ export const SchoolLessonsBox: React.FC<{ isAr: boolean; navigate: (r: string) =
             {isAr ? `الأسعار تبدأ من ${SL_FROM_USD} دولارًا للحصة` : `Prices start from $${SL_FROM_USD} per lesson`}
             <span className="text-xs font-bold text-gray-600"> {isAr ? '(للمادة الواحدة) أو ما يعادلها بعملة بلدك' : '(one subject), or the equivalent in your currency'}</span>
           </p>
+          <p className="text-xs font-bold text-green-800 mt-1">{isAr ? SL_RELIGION_AR : SL_RELIGION_EN}</p>
           <p className="text-xs text-gray-600 mt-1">{isAr ? SL_TEACHERS_AR : SL_TEACHERS_EN}</p>
         </div>
 
