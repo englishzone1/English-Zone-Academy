@@ -13,6 +13,7 @@ import { HomePage } from './pages/HomePage';
 import { ProgramsPage } from './pages/ProgramsPage';
 import { CurriculumPage } from './pages/CurriculumPage';
 import { BookPage } from './pages/BookPage';
+import { LevelTestPage } from './pages/LevelTestPage';
 import { PricingPage } from './pages/PricingPage';
 import { OffersPage } from './pages/OffersPage';
 import { AboutPage } from './pages/AboutPage';
@@ -268,6 +269,11 @@ function MainApp() {
           return <LoadingScreen />;
         }
         // صفحة الورشة العامة وصفحة التحقق من الشهادة
+        if (currentRoute === 'level-test') {
+          if (isLoading) return <LoadingScreen />;
+          if (!isAuthenticated) return <LoginPage navigate={navigate} targetRedirect="level-test" />;
+          return <LevelTestPage navigate={navigate} />;
+        }
         if (currentRoute.startsWith('book/')) {
           return <BookPage key={currentRoute} data={currentRoute.slice('book/'.length)} navigate={navigate} />;
         }

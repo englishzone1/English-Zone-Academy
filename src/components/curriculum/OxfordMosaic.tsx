@@ -6,17 +6,17 @@ import { OXFORD_OUTLINE } from '../../data/curricula/oxfordOutline';
 interface Props {
   isAr: boolean;
   onRegister: () => void;
+  levelId: string; // ef5-a1 أو ef5-a2
 }
 
 const STAGE_AR = ['المرحلة الأولى', 'المرحلة الثانية', 'المرحلة الثالثة'];
 
 // عرض عام لمنهج أكسفورد: التقسيم كاملًا (المستويات والمراحل والوحدات والدروس)
 // وصفحات الكتاب على شكل فسيفساء تُظهر التنسيق والألوان دون أن يُقرأ المحتوى
-export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister }) => {
+export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister, levelId }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
-  const [lv, setLv] = useState(0);
   const [st, setSt] = useState(0);
-  const level = OXFORD_LEVELS[lv];
+  const level = OXFORD_LEVELS.find((l) => l.id === levelId) || OXFORD_LEVELS[0];
   const stages = OXFORD_OUTLINE[level.id] || [];
   const stage = stages[Math.min(st, stages.length - 1)];
   if (!stage) return null;
@@ -28,26 +28,18 @@ export const OxfordMosaic: React.FC<Props> = ({ isAr, onRegister }) => {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-[#D4AF37]">Oxford · English File</span>
-          <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#F3E5AB] mt-1">{tr('The Oxford curriculum', 'منهج أكسفورد')}</h2>
+          <h2 className="font-serif-luxury font-bold text-2xl sm:text-3xl text-[#F3E5AB] mt-1">{tr(`The Oxford curriculum — level ${level.level}`, `منهج أكسفورد — المستوى ${level.level}`)}</h2>
           <p className="text-xs sm:text-sm text-gray-300 mt-2 max-w-xl leading-relaxed">
             {tr(
-              'Every level is divided into three stages. Each lesson comes with recordings and an Arabic grammar explanation prepared by the academy.',
-              'كل مستوى مقسّم إلى ثلاث مراحل، ومع كل درس تسجيلاته الصوتية وشرح القواعد بالعربي من إعداد الأكاديمية.'
+              'This level is divided into three stages. Each lesson comes with recordings and an Arabic grammar explanation prepared by the academy.',
+              'هذا المستوى مقسّم إلى ثلاث مراحل، ومع كل درس تسجيلاته الصوتية وشرح القواعد بالعربي من إعداد الأكاديمية.'
             )}
           </p>
         </div>
-        <div className="flex gap-2">
-          {OXFORD_LEVELS.map((l, i) => (
-            <button
-              key={l.id}
-              onClick={() => { setLv(i); setSt(0); }}
-              className={`px-4 py-2.5 rounded-2xl text-sm font-bold border transition-all ${i === lv ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white/5 text-[#F3E5AB] border-white/20 hover:border-[#D4AF37]'}`}
-            >
-              {l.level}
-              <span className="block text-[10px] font-semibold opacity-80">{l.bookEn}</span>
-            </button>
-          ))}
-        </div>
+        <span className="px-4 py-2.5 rounded-2xl text-sm font-bold bg-[#D4AF37] text-[#0A192F]">
+          {level.level}
+          <span className="block text-[10px] font-semibold opacity-80">{level.bookEn}</span>
+        </span>
       </div>
 
       <div className="grid grid-cols-3 gap-2 mt-6">

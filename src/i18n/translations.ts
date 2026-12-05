@@ -12,7 +12,7 @@ export const translations = {
     nav: {
       home: 'Home',
       programs: 'Programs',
-      curriculum: 'Curriculum',
+      curriculum: 'Courses',
       pricing: 'Pricing',
       offers: 'Offers',
       about: 'About Us',
@@ -378,7 +378,7 @@ export const translations = {
     nav: {
       home: 'الرئيسية',
       programs: 'البرامج الأكاديمية',
-      curriculum: 'المنهج الدراسي',
+      curriculum: 'الدورات والكورسات',
       pricing: 'الأسعار والاشتراكات',
       offers: 'العروض الخاصة',
       about: 'عن الأكاديمية',

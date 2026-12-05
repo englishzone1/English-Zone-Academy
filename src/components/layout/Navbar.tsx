@@ -145,7 +145,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
                   key={link.id}
                   onClick={() => handleNav(link.id)}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    isActive
+                    link.id === 'curriculum'
+                      ? `bg-gradient-to-r from-[#D4AF37] to-[#AA820A] text-[#0A192F] font-bold shadow-[0_0_12px_rgba(212,175,55,0.55)] hover:brightness-110 ${isActive ? 'ring-2 ring-white/70' : ''}`
+                      : isActive
                       ? 'text-[#F3E5AB] bg-white/10 font-semibold'
                       : 'text-gray-200 hover:text-white hover:bg-white/5'
                   }`}
@@ -334,7 +336,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, navigate }) => {
                 key={link.id}
                 onClick={() => handleNav(link.id)}
                 className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium ${
-                  currentRoute === link.id
+                  link.id === 'curriculum'
+                    ? 'bg-gradient-to-r from-[#D4AF37] to-[#AA820A] text-[#0A192F] font-bold'
+                    : currentRoute === link.id
                     ? 'bg-[#D4AF37]/20 text-[#F3E5AB] font-bold'
                     : 'text-gray-200 hover:bg-white/5'
                 }`}
