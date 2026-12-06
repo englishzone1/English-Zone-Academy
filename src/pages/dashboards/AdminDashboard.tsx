@@ -1180,7 +1180,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
         {/* HOMEWORK SITE (preview) */}
         {activeTab === 'homework' && firebaseUser && (
-          <HomeworkPlatform isAr={isAr} uid={firebaseUser.uid} name={adminName} preview />
+          <div className="-mx-3 sm:mx-0">
+            <HomeworkPlatform isAr={isAr} uid={firebaseUser.uid} name={adminName} preview />
+          </div>
         )}
 
         {/* COMMUNITY */}
