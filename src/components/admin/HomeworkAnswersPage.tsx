@@ -57,6 +57,15 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
         ]);
         setAnswers(a);
         setBaseG(a.map((x) => x.g));
+        // تصحيح سابق لم تُحدَّث معه الأجزاء ونقاط القوة والضعف: نحدّثها الآن
+        if (a.length && (r.manual || a.some((x) => x.og !== undefined)) && !r.reviewed) {
+          try {
+            const rev = await studentHubService.markHomeworkReviewed(r, a);
+            setResult({ ...r, ...rev });
+          } catch {
+            setGradeNote(tr('Publish the latest rules so the review shows to the student.', 'انشري آخر ملف قواعد حتى تظهر المراجعة للطالبة.'));
+          }
+        }
         setScoreIn(String(r.score));
         setAudio(au);
       } catch (err: any) {
@@ -204,10 +213,10 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
                     return ` ← ${tr('final score', 'الدرجة النهائية')}: ${f.score}/${f.total} (${f.percent}%)`;
                   })()}
                 </span>
-                {result.manual && (
-                  <span className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 flex items-center gap-1">
+                {(result.manual || result.reviewed) && (
+                  <span className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 flex items-center gap-1">
                     <PencilLine className="w-3.5 h-3.5" />
-                    {tr(`Edited by hand (site gave ${result.origScore})`, `عُدّلت يدويًا (درجة الموقع ${result.origScore})`)}
+                    {tr('✅ Reviewed by the supervisor', '✅ تمت المراجعة من قبل الإشراف')}
                   </span>
                 )}
                 {result.speakingScore !== undefined && (
@@ -416,11 +425,6 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
                                 className="w-14 px-1 py-1 rounded-lg border border-gray-300 text-xs text-center bg-white"
                               />
                               <span className="text-[11px] text-gray-500">/{a.m}</span>
-                              {changed && a.og !== undefined && (
-                                <span className="text-[10px] text-indigo-700 font-bold" title={tr("Site's mark", 'درجة الموقع')}>
-                                  ({tr('site', 'الموقع')} {a.og})
-                                </span>
-                              )}
                             </span>
                           ) : (
                             <span className="flex items-center gap-1 font-bold whitespace-nowrap">
