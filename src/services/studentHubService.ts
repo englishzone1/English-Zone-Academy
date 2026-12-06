@@ -318,20 +318,33 @@ export const MAX_MEDIA_CHARS = 700_000;
 // مثلًا اختبار 40/50 + محادثة 8/10 = 48/60. الدرجة الأصلية تبقى محفوظة في autoScore وautoTotal
 // الاختبار التراكمي (PT1، PT2): الكتابة في الكتاب من 10، وكانت في الموقع من 5 قبل 6 ديسمبر 2026.
 // النتائج القديمة تُصحَّح عند القراءة: درجة الكتابة تتضاعف (مثلًا 4/5 تصبح 8/10) والمجموع يزيد 5
+// نتائج قديمة قبل 6 ديسمبر 2026 تُصحَّح عند القراءة لتطابق توزيع درجات الكتاب:
+// الكتابة في الاختبارين المرحليين والنهائي من 10 (كانت من 5)، ونطق الاختبار النهائي من 20 (كان من 15)
 export const fixOldWriting = (r: HomeworkResult): HomeworkResult => {
-  if (!['PT1', 'PT2'].includes(String(r.itemId)) || !Array.isArray(r.sections)) return r;
-  const w = r.sections.find((x) => /^writing$/i.test(String(x.name || '').trim()));
-  if (!w || Number(w.n) !== 5) return r;
-  const add = Number(w.ok) || 0;
+  if (!['PT1', 'PT2', 'END'].includes(String(r.itemId)) || !Array.isArray(r.sections)) return r;
+  let add = 0;
+  let addTotal = 0;
+  const sections = r.sections.map((x) => {
+    const nm = String(x.name || '').trim();
+    if (/^writing$/i.test(nm) && Number(x.n) === 5) {
+      const ok = Number(x.ok) || 0;
+      add += ok;
+      addTotal += 5;
+      return { ...x, ok: ok * 2, n: 10 };
+    }
+    if (String(r.itemId) === 'END' && /^pronunciation$/i.test(nm) && Number(x.n) === 15) {
+      const ok = Number(x.ok) || 0;
+      const nok = Math.round(((ok * 20) / 15) * 100) / 100;
+      add += nok - ok;
+      addTotal += 5;
+      return { ...x, ok: nok, n: 20 };
+    }
+    return x;
+  });
+  if (!addTotal) return r;
   const score = Math.round((Number(r.score) + add) * 100) / 100;
-  const total = Number(r.total) + 5;
-  return {
-    ...r,
-    score,
-    total,
-    percent: total ? Math.round((score / total) * 100) : 0,
-    sections: r.sections.map((x) => (x === w ? { ...x, ok: add * 2, n: 10 } : x))
-  };
+  const total = Number(r.total) + addTotal;
+  return { ...r, score, total, percent: total ? Math.round((score / total) * 100) : 0, sections };
 };
 
 export const withSpeaking = (r0: HomeworkResult): HomeworkResult => {
