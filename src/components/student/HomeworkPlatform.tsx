@@ -310,7 +310,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
   return (
     <div className="space-y-4">
       <div
-        className="bg-white rounded-3xl p-4 sm:p-6 border border-[#D4AF37]/40 shadow-sm space-y-4"
+        className="bg-white rounded-2xl sm:rounded-3xl p-1.5 pt-3 sm:p-6 border-0 sm:border border-[#D4AF37]/40 shadow-sm space-y-3 sm:space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif-luxury font-bold text-xl text-[#0A192F] flex items-center gap-2">
@@ -334,7 +334,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
             </button>
           </div>
         </div>
-        <p className="text-[11px] text-gray-500">
+        <p className="text-[11px] text-gray-500 px-1.5 sm:px-0">
           {preview
             ? isAr
               ? 'معاينة للإدارة: {تستطيع|تستطيعين} تصفّح الواجبات والاختبارات وتجربتها كما يراها الطالب، ونتائجك هنا لا تُحفظ.'
@@ -352,7 +352,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
         {saveError && (
           <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">{saveError}</div>
         )}
-        <div className="rounded-2xl overflow-hidden border border-gray-200 bg-[#FAF8F5]">
+        <div className="rounded-xl sm:rounded-2xl overflow-hidden border-0 sm:border border-gray-200 bg-[#FAF8F5]">
           <iframe
             ref={frameRef}
             src={homeworkUrl}

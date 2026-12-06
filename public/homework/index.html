@@ -245,6 +245,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .corw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 2px}
 .corw .cor{margin:3px 0 0;padding:0 6px;border-radius:6px;font-family:inherit;font-size:.78rem;line-height:1.45;white-space:nowrap}
 .corw .cor::before{content:"✓ "}
+
+/* الجوال: الدرس يأخذ عرض الشاشة كله، وخط أصغر قليلًا حتى تبقى الجملة في سطر واحد */
+@media(max-width:600px){
+  body{font-size:15px}
+  header{height:52px;padding:0 10px}
+  main{padding:62px 4px 30px}
+  .sec{padding:6px 4px}
+  .ex{padding:10px 8px;border-radius:10px}
+  summary{padding:10px 12px;font-size:1rem}
+  #lesson h2{font-size:1.15rem}
+  .ex h4{font-size:.93rem}
+  .q{font-size:.86rem;line-height:1.7}
+  .q input{width:5.2em}
+  .q input.w{width:min(20em,100%)}
+  .q select{max-width:100%}
+  .q .chk{padding:0 8px;font-size:.72rem}
+  .fb{font-size:.82rem}
+}
 </style>
 </head>
 <body>
@@ -1554,7 +1572,7 @@ const AUD3 = `استمعي إلى التسجيل وأكملي الجمل في ك
 
 const LESSON_9A = [
  {name:`Grammar`, review:`present continuous`, ex:[
-  {t:`1a. Complete the chart with the -ing form of the verbs.`, ea:`أغلب الأفعال + ing (cooking). الفعل المنتهي بـ e نحذف e ثم ing (giving). الفعل القصير الذي ينتهي بحرف ساكن-متحرك-ساكن نضاعف الحرف الأخير (shopping, swimming, travelling).`, ins:`Write the -ing form and choose the column. Examples: buy → buying (+ -ing), cycle → cycling (e + -ing), run → running (double consonant + -ing).`, wide:1, items:[[`cook`,`cooking`,`+ -ing`],[`give`,`giving`,`e + -ing`],[`have`,`having`,`e + -ing`],[`shop`,`shopping`,`double consonant + -ing`],[`swim`,`swimming`,`double consonant + -ing`],[`travel`,`travelling|traveling`,`double consonant + -ing`],[`use`,`using`,`e + -ing`],[`watch`,`watching`,`+ -ing`],[`work`,`working`,`+ -ing`]].map(r=>({p:[r[0]+` → `,[r[1]],`  column: `,{sel:r[2],o:[`+ -ing`,`e + -ing`,`double consonant + -ing`]}],e:`${r[0]} → ${r[1].split(`|`)[0]} (${r[2]}).`}))},
+  {t:`1a. Complete the chart with the -ing form of the verbs.`, ea:`أغلب الأفعال + ing (cooking). الفعل المنتهي بـ e نحذف e ثم ing (giving)، ولهذا e مشطوب عليها في رأس العمود. الفعل القصير الذي ينتهي بحرف ساكن-متحرك-ساكن نضاعف الحرف الأخير (shopping, swimming, travelling).`, ins:`Write the -ing form and choose the column. Examples: buy → buying (+ -ing), cycle → cycling (e̶ + -ing: take away the e), run → running (double consonant + -ing).`, wide:1, items:[[`cook`,`cooking`,`+ -ing`],[`give`,`giving`,`e̶ + -ing`],[`have`,`having`,`e̶ + -ing`],[`shop`,`shopping`,`double consonant + -ing`],[`swim`,`swimming`,`double consonant + -ing`],[`travel`,`travelling|traveling`,`double consonant + -ing`],[`use`,`using`,`e̶ + -ing`],[`watch`,`watching`,`+ -ing`],[`work`,`working`,`+ -ing`]].map(r=>({p:[r[0]+` → `,[r[1]],`  column: `,{sel:r[2],o:[`+ -ing`,`e̶ + -ing`,`double consonant + -ing`]}],e:`${r[0]} → ${r[1].split(`|`)[0]} (${r[2]}).`}))},
   {t:`1b. Complete the sentences with the verbs from a in the present continuous.`, ea:`المضارع المستمر: am / is / are + الفعل + ing. في السؤال نقدّم am / is / are: Are you using…؟`, ins:`Example: My brother's travelling in South Africa at the moment.`, wide:1, items:[{x:1,p:[`My brother's travelling in South Africa at the moment. (example)`]}].concat([
    [[``,`Are`,` you `,`using`,` the internet?`]],
    [[`They `,`are swimming|'re swimming`,` in the sea.`]],

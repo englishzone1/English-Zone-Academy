@@ -847,13 +847,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
 
         {/* TAB 4: HOMEWORK & GRADES */}
         {activeTab === 'homework' && !isSchoolCourse && (
-          <HomeworkPlatform
-            isAr={isAr}
-            uid={firebaseUser.uid}
-            name={student.fullName || ''}
-            groupId={(student as any).groupId}
-            teacherId={(student as any).teacherId}
-          />
+          // على الجوال: الواجب يأخذ عرض الشاشة كله
+          <div className="-mx-3 sm:mx-0">
+            <HomeworkPlatform
+              isAr={isAr}
+              uid={firebaseUser.uid}
+              name={student.fullName || ''}
+              groupId={(student as any).groupId}
+              teacherId={(student as any).teacherId}
+            />
+          </div>
         )}
         {/* TAB 5: SUBSCRIPTION */}
         {activeTab === 'subscription' && (
