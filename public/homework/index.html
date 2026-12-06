@@ -294,8 +294,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="tsLevels" class="hidden">
     <button class="back" id="backTS">⬅ Back</button>
     <h2>Tests <span class="arh">الاختبارات حسب المراحل</span></h2>
-    <button class="lesson" id="tL1">A1 level 1<b class="ar">المرحلة الأولى: اختبارات الوحدات 1–4</b><span>File Tests 1–4</span></button>
-    <button class="lesson" id="tL2">A1 level 2<b class="ar">المرحلة الثانية: اختبارات الوحدات 5–8 والاختبار المرحلي 1–6</b><span>File Tests 5–8 + Progress Test 1–6</span></button>
+    <button class="lesson" id="tL1">A1 level 1<b class="ar">المرحلة الأولى: اختبارات الوحدات 1–4 والاختبارات السريعة</b><span>File Tests 1–4 + Quick Tests 2–4</span></button>
+    <button class="lesson" id="tL2">A1 level 2<b class="ar">المرحلة الثانية: اختبارات الوحدات 5–8 والاختبار السريع 5 والاختبار المرحلي 1–6</b><span>File Tests 5–8 + Quick Test 5 + Progress Test 1–6</span></button>
     <button class="lesson" id="tL3">A1 level 3<b class="ar">المرحلة الثالثة: اختبارات الوحدات 9–12 والاختبار المرحلي 7–12 والنهائي</b><span>File Tests 9–12 + Progress Test 7–12 + Final exam</span></button>
   </section>
   <section id="tests1" class="hidden"><button class="back" id="backT1">⬅ Back to Tests</button><h2>Tests – A1 level 1 <span class="arh">المرحلة الأولى: الوحدات 1–4</span></h2><div class="tlist" data-lv="1"></div></section>
@@ -421,7 +421,7 @@ const LESSON_1A = [
   ].map(x=>({p:x[0],e:x[1]}))}
  ]}
 ];
-const IMG = {"pe3f1": "img/pe3f1.jpg", "pe3a1": "img/pe3a1.jpg", "pe3a2": "img/pe3a2.jpg", "pe3a3": "img/pe3a3.jpg", "pe3a4": "img/pe3a4.jpg", "pe3a5": "img/pe3a5.jpg", "pe3a6": "img/pe3a6.jpg", "pe3a8": "img/pe3a8.jpg", "pe3a9": "img/pe3a9.jpg", "pe3a10": "img/pe3a10.jpg", "pe3a11": "img/pe3a11.jpg", "pe3a12": "img/pe3a12.jpg", "pe3clk": "img/pe3clk.jpg", "pe3f2": "img/pe3f2.jpg", "pe3f3": "img/pe3f3.jpg", "pe3f4": "img/pe3f4.jpg", "pe3f5": "img/pe3f5.jpg", "b5fa": "img/b5fa.jpg", "b5rs": "img/b5rs.jpg", "b5v1": "img/b5v1.jpg", "b5v2": "img/b5v2.jpg", "b5v3": "img/b5v3.jpg", "b5v4": "img/b5v4.jpg", "b5v5": "img/b5v5.jpg", "b5v6": "img/b5v6.jpg", "b5v7": "img/b5v7.jpg", "b5v8": "img/b5v8.jpg", "b5v9": "img/b5v9.jpg", "b5v10": "img/b5v10.jpg", "b5v11": "img/b5v11.jpg", "b5v12": "img/b5v12.jpg", "b5v13": "img/b5v13.jpg", "b5v14": "img/b5v14.jpg", "b5v15": "img/b5v15.jpg", "fFruit": "img/fFruit.jpg", "fYog": "img/fYog.jpg", "fChe": "img/fChe.jpg", "fBut": "img/fBut.jpg", "fRice": "img/fRice.jpg", "fBrd": "img/fBrd.jpg", "fCof": "img/fCof.jpg", "fEgg": "img/fEgg.jpg", "fCer": "img/fCer.jpg", "fSug": "img/fSug.jpg", "dn1": "img/dn1.jpg", "dn2": "img/dn2.jpg", "dn3": "img/dn3.jpg", "dn4": "img/dn4.jpg", "kdm": "img/kdm.jpg", "aml": "img/aml.jpg", "lsz": "img/lsz.jpg", "fm": "img/fm.jpg", "wm": "img/wm.jpg", "logo": "img/logo.jpg", "rv": "img/rv.jpg", "th": "img/th.jpg", "bs": "img/bs.jpg", "bk": "img/bk.jpg", "ex": "img/ex.jpg", "cr": "img/cr.jpg", "ph": "img/ph.jpg", "dc": "img/dc.jpg", "ft": "img/ft.jpg", "lp": "img/lp.jpg", "dg": "img/dg.jpg", "gy": "img/gy.jpg", "ct": "img/ct.jpg", "cf": "img/cf.jpg", "hu": "img/hu.jpg", "lg": "img/lg.jpg", "em": "img/em.jpg", "c1": "img/c1.jpg", "d100": "img/d100.jpg", "e20": "img/e20.jpg", "e50": "img/e50.jpg", "p5": "img/p5.jpg", "b10": "img/b10.jpg", "ag": "img/ag.jpg", "hs": "img/hs.jpg", "s2": "img/s2.jpg", "s3": "img/s3.jpg", "ky": "img/ky.jpg", "gt": "img/gt.jpg", "mr": "img/mr.jpg", "ty": "img/ty.jpg", "pp": "img/pp.jpg", "nb": "img/nb.jpg", "tb": "img/tb.jpg", "mp": "img/mp.jpg", "wp": "img/wp.jpg", "gl": "img/gl.jpg", "ht": "img/ht.jpg", "w3": "img/w3.jpg", "m4": "img/m4.jpg", "sk": "img/sk.jpg", "jw": "img/jw.jpg", "m7": "img/m7.jpg", "ch": "img/ch.jpg", "vs": "img/vs.jpg", "bb": "img/bb.jpg", "cn": "img/cn.jpg", "es": "img/es.jpg", "br": "img/br.jpg", "jp": "img/jp.jpg", "eg": "img/eg.jpg", "ng": "img/ng.jpg", "mx": "img/mx.jpg"};
+const IMG = {"pe3f1": "img/pe3f1.jpg", "pe3a1": "img/pe3a1.jpg", "pe3a2": "img/pe3a2.jpg", "pe3a3": "img/pe3a3.jpg", "pe3a4": "img/pe3a4.jpg", "pe3a5": "img/pe3a5.jpg", "pe3a6": "img/pe3a6.jpg", "pe3a8": "img/pe3a8.jpg", "pe3a9": "img/pe3a9.jpg", "pe3a10": "img/pe3a10.jpg", "pe3a11": "img/pe3a11.jpg", "pe3a12": "img/pe3a12.jpg", "pe3clk": "img/pe3clk.jpg", "pe3f2": "img/pe3f2.jpg", "pe3f3": "img/pe3f3.jpg", "pe3f4": "img/pe3f4.jpg", "pe3f5": "img/pe3f5.jpg", "b5fa": "img/b5fa.jpg", "b5rs": "img/b5rs.jpg", "b5v1": "img/b5v1.jpg", "b5v2": "img/b5v2.jpg", "b5v3": "img/b5v3.jpg", "b5v4": "img/b5v4.jpg", "b5v5": "img/b5v5.jpg", "b5v6": "img/b5v6.jpg", "b5v7": "img/b5v7.jpg", "b5v8": "img/b5v8.jpg", "b5v9": "img/b5v9.jpg", "b5v10": "img/b5v10.jpg", "b5v11": "img/b5v11.jpg", "b5v12": "img/b5v12.jpg", "b5v13": "img/b5v13.jpg", "b5v14": "img/b5v14.jpg", "b5v15": "img/b5v15.jpg", "fFruit": "img/fFruit.jpg", "fYog": "img/fYog.jpg", "fChe": "img/fChe.jpg", "fBut": "img/fBut.jpg", "fRice": "img/fRice.jpg", "fBrd": "img/fBrd.jpg", "fCof": "img/fCof.jpg", "fEgg": "img/fEgg.jpg", "fCer": "img/fCer.jpg", "fSug": "img/fSug.jpg", "dn1": "img/dn1.jpg", "dn2": "img/dn2.jpg", "dn3": "img/dn3.jpg", "dn4": "img/dn4.jpg", "kdm": "img/kdm.jpg", "aml": "img/aml.jpg", "lsz": "img/lsz.jpg", "fm": "img/fm.jpg", "wm": "img/wm.jpg", "logo": "img/logo.jpg", "rv": "img/rv.jpg", "th": "img/th.jpg", "bs": "img/bs.jpg", "bk": "img/bk.jpg", "ex": "img/ex.jpg", "cr": "img/cr.jpg", "ph": "img/ph.jpg", "dc": "img/dc.jpg", "ft": "img/ft.jpg", "lp": "img/lp.jpg", "dg": "img/dg.jpg", "gy": "img/gy.jpg", "ct": "img/ct.jpg", "cf": "img/cf.jpg", "hu": "img/hu.jpg", "lg": "img/lg.jpg", "em": "img/em.jpg", "c1": "img/c1.jpg", "d100": "img/d100.jpg", "e20": "img/e20.jpg", "e50": "img/e50.jpg", "p5": "img/p5.jpg", "b10": "img/b10.jpg", "ag": "img/ag.jpg", "hs": "img/hs.jpg", "s2": "img/s2.jpg", "s3": "img/s3.jpg", "ky": "img/ky.jpg", "gt": "img/gt.jpg", "mr": "img/mr.jpg", "ty": "img/ty.jpg", "pp": "img/pp.jpg", "nb": "img/nb.jpg", "tb": "img/tb.jpg", "mp": "img/mp.jpg", "wp": "img/wp.jpg", "gl": "img/gl.jpg", "ht": "img/ht.jpg", "w3": "img/w3.jpg", "m4": "img/m4.jpg", "sk": "img/sk.jpg", "jw": "img/jw.jpg", "m7": "img/m7.jpg", "ch": "img/ch.jpg", "vs": "img/vs.jpg", "bb": "img/bb.jpg", "cn": "img/cn.jpg", "es": "img/es.jpg", "br": "img/br.jpg", "jp": "img/jp.jpg", "eg": "img/eg.jpg", "ng": "img/ng.jpg", "mx": "img/mx.jpg", "qt2_1": "img/qt2_1.jpg", "qt2_2": "img/qt2_2.jpg", "qt2_3": "img/qt2_3.jpg", "qt2_4": "img/qt2_4.jpg", "qt2_5": "img/qt2_5.jpg", "qt2_6": "img/qt2_6.jpg", "qt2_7": "img/qt2_7.jpg", "qt2_8": "img/qt2_8.jpg", "qt3_1": "img/qt3_1.jpg", "qt3_2": "img/qt3_2.jpg", "qt3_3": "img/qt3_3.jpg", "qt3_4": "img/qt3_4.jpg", "qt3_5": "img/qt3_5.jpg", "qt3_6": "img/qt3_6.jpg", "qt3_7": "img/qt3_7.jpg", "qt3_8": "img/qt3_8.jpg", "qt3_9": "img/qt3_9.jpg", "qt3_10": "img/qt3_10.jpg"};
 Object.assign(IMG,{"a6amy": "img/a6amy.jpg", "a6luis": "img/a6luis.jpg", "a6kate": "img/a6kate.jpg", "a6j2": "img/a6j2.jpg", "a6j3": "img/a6j3.jpg", "a6j4": "img/a6j4.jpg", "a6j5": "img/a6j5.jpg", "a6j6": "img/a6j6.jpg", "a6j7": "img/a6j7.jpg", "a6j8": "img/a6j8.jpg", "a6j9": "img/a6j9.jpg", "a6j10": "img/a6j10.jpg", "a6j11": "img/a6j11.jpg", "a6j12": "img/a6j12.jpg"});
 Object.assign(IMG,{"b6get": "img/b6get.jpg", "b6finish": "img/b6finish.jpg", "b6shop": "img/b6shop.jpg", "b6shower": "img/b6shower.jpg", "b6house": "img/b6house.jpg", "b6dinner": "img/b6dinner.jpg", "b6tv": "img/b6tv.jpg", "b6bed": "img/b6bed.jpg", "b6nurse": "img/b6nurse.jpg", "b6diego": "img/b6diego.jpg", "b6jen": "img/b6jen.jpg"});
 const AUDIO = {}; /* put the audio file path here, e.g. "audio/1.4.mp3" */
@@ -3292,7 +3292,280 @@ const END={id:`END`,wmax:10,lv:0,cls:`exam`,title:`End of course test`,ar:`ال�
  SPEAK([`Ask your partner questions and complete their profile: name, nationality, family, birthday, favourite food, breakfast this morning, usual lunch or dinner, free time, kinds of films, last weekend.`,`Now answer your partner's questions.`])
 ]};
 
-const TESTS=[FT1,FT2,FT3,FT4,FT5,FT6,PT1,FT7,FT8,FT9,FT10,FT11,FT12,PT2,END];
+// الاختبارات السريعة: بعد إنهاء كل وحدة وقبل اختبار الوحدة الكامل
+const QT2={id:`QT2`,lv:1,cls:`u2`,title:`Quick Test 2`,ar:`الاختبار السريع للوحدة الثانية`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 2`,parts:[
+ {name:`Grammar`, review:`Grammar: File 2`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:`Example: A: Are you on holiday? B: Yes, we are.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`A: How are you? B: I'm ___, thanks.`,[`fine`,`19`,`Brazilian`],0),
+   TQ.mc(`A: ___ are they? B: They're 18.`,[`How`,`How old`,`Old how`],1),
+   TQ.mc(`They're from Italy. They ___ German.`,[`aren't`,`isn't`,`not`],0),
+   TQ.mc(`A: ___ the next class? B: It's tomorrow at 10.00.`,[`Where's`,`What's`,`When's`],2),
+   TQ.mc(`A: ___ Miguel? B: He's a friend from school.`,[`Who is`,`How is`,`Who are`],0),
+   TQ.mc(`A: ___ your email? B: It's matt35@themail.com.`,[`Where's`,`What's`,`Who's`],1),
+   TQ.mc(`A: Are Tom and Tim brothers? B: Yes, ___.`,[`are they`,`they aren't`,`they are`],2),
+   TQ.mc(`Where are they ___?`,[`for`,`good`,`from`],2),
+   TQ.mc(`___ they in my class?`,[`Is`,`Are`,`Am`],1),
+   TQ.mc(`A: When's your birthday? B: ___ Tuesday.`,[`It's on`,`On it`,`It's to`],0),
+   TQ.mc(`___ Chinese. We're from Japan.`,[`They not`,`You're not`,`We're not`],2),
+   TQ.mc(`___ your friend's name?`,[`When's`,`Who's`,`What's`],2),
+   TQ.mc(`A: ___ phone number? B: It's 029 2018 0745.`,[`What you`,`What`,`What's your`],2),
+   TQ.mc(`___ Egyptian. They are from Cairo.`,[`They`,`There`,`They're`],2),
+   TQ.mc(`___ here on business.`,[`We're`,`Are we`,`We`],0),
+   TQ.mc(`___ I late?`,[`Is`,`Am`,`Are`],1),
+   TQ.mc(`A: ___ the number after eleven? B: It's twelve.`,[`When's`,`Where's`,`What's`],2),
+   TQ.mc(`They ___ class number two.`,[`are in`,`is in`,`in are`],0),
+   TQ.mc(`A: ___ they? B: They are students from Türkiye.`,[`Where are`,`How are`,`Who are`],2),
+   TQ.mc(`___ late?`,[`Are we`,`Am we`,`Is we`],0)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 2`, ex:[
+  {t:`a. Look at the picture and choose the correct word.`, ins:`Choose the name of the thing in the picture.`, ea:`انظري إلى الصورة واختاري اسمها الصحيح.`, items:[
+   {p:[{img:`qt2_1`,sm:1},`\n`,{sel:`a chair`,o:[`a chair`,`a table`,`a window`]}]},
+   {p:[{img:`qt2_2`,sm:1},`\n`,{sel:`a coat`,o:[`a board`,`a coat`,`a pen`]}]},
+   {p:[{img:`qt2_3`,sm:1},`\n`,{sel:`a laptop`,o:[`a laptop`,`a table`,`a book`]}]},
+   {p:[{img:`qt2_4`,sm:1},`\n`,{sel:`a door`,o:[`a laptop`,`a door`,`a window`]}]},
+   {p:[{img:`qt2_5`,sm:1},`\n`,{sel:`a window`,o:[`a laptop`,`a door`,`a window`]}]},
+   {p:[{img:`qt2_6`,sm:1},`\n`,{sel:`a piece of paper`,o:[`a dictionary`,`a piece of paper`,`a book`]}]},
+   {p:[{img:`qt2_7`,sm:1},`\n`,{sel:`a board`,o:[`a window`,`a door`,`a board`]}]},
+   {p:[{img:`qt2_8`,sm:1},`\n`,{sel:`a notebook`,o:[`a dictionary`,`a notebook`,`a piece of paper`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:`Example: What's your phone number?`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`They are ___.`,[`China`,`chinese`,`Chinese`],2),
+   TQ.mc(`___ your address?`,[`Where's`,`How's`,`What's`],2),
+   TQ.mc(`The class is on ___.`,[`Friday`,`morning`,`15`],0),
+   TQ.mc(`How ___ are you?`,[`from`,`old`,`name`],1),
+   TQ.mc(`Open your ___, please. Go to page 45.`,[`doors`,`laptops`,`books`],2),
+   TQ.mc(`___ are Swiss.`,[`They`,`He`,`She`],0),
+   TQ.mc(`___ morning.`,[`Sorry`,`Excuse`,`Good`],2),
+   TQ.mc(`What's your ___ number?`,[`address`,`name`,`phone`],2),
+   TQ.mc(`Yes. I'm ___.`,[`British`,`England`,`the UK`],0),
+   TQ.mc(`I'm Emily Parr. I ___ a reservation.`,[`not`,`have`,`am`],1),
+   TQ.mc(`Excuse me. How do you ___ your surname?`,[`spell`,`are`,`see`],0),
+   TQ.mc(`A: Can you ___ that, please? B: Yes. It's 0151 496 0289.`,[`see`,`repeat`,`spell`],1)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 2`, ex:[
+  {t:`a. Which word has a different sound?`, ins:`Example: phone · coat · book → book`, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`b[i]ke   ·   s[i]t   ·   [I]'m`,[`b[i]ke`,`s[i]t`,`[I]'m`],1),
+   TQ.mcS(`Spani[sh]   ·   busine[ss]   ·   Egyp[ti]an`,[`Spani[sh]`,`busine[ss]`,`Egyp[ti]an`],1),
+   TQ.mcS(`y[e]s   ·   p[e]n   ·   thr[ee]`,[`y[e]s`,`p[e]n`,`thr[ee]`],2),
+   TQ.mcS(`[g]reat   ·   [J]azz   ·   E[g]ypt`,[`[g]reat`,`[J]azz`,`E[g]ypt`],0),
+   TQ.mcS(`tea[ch]er   ·   s[ch]ool   ·   [Ch]inese`,[`tea[ch]er`,`s[ch]ool`,`[Ch]inese`],1)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`Example: American → a-ME-ri-can  (the strong syllable is in CAPITALS)`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`Italian`,[`I-ta-li-an`,`i-TA-li-an`,`i-ta-li-AN`],1),
+   TQ.mc(`seventeen`,[`SE-ven-teen`,`se-ven-TEEN`,`se-VEN-teen`],1),
+   TQ.mc(`Japanese`,[`JA-pan-ese`,`ja-PAN-ese`,`ja-pan-ESE`],2),
+   TQ.mc(`dictionary`,[`DIC-tion-ary`,`dic-TION-ary`,`dic-tion-ARY`],0),
+   TQ.mc(`Brazilian`,[`BRA-zil-i-an`,`bra-zil-i-AN`,`bra-ZIL-i-an`],2)
+  ]}
+ ]}
+]};
+const QT3={id:`QT3`,lv:1,cls:`u3`,title:`Quick Test 3`,ar:`الاختبار السريع للوحدة الثالثة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 3`,parts:[
+ {name:`Grammar`, review:`Grammar: File 3`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:`Example: What is this?`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`It's ___ purse.`,[`these`,`a`,`an`],1),
+   TQ.mc(`A: What are those? B: They're ___.`,[`dictionary`,`dictionaries`,`dictionarys`],1),
+   TQ.mc(`It's ___ ID card.`,[`a`,`an`,`two`],1),
+   TQ.mc(`Those are ___.`,[`T-shirt`,`a T-shirt`,`T-shirts`],2),
+   TQ.mc(`___ a pen.`,[`These are`,`It's`,`This are`],1),
+   TQ.mc(`I have two ___ in my bag.`,[`keyes`,`key`,`keys`],2),
+   TQ.mc(`How much are these ___?`,[`watchs`,`watches`,`watch`],1),
+   TQ.mc(`A: What is that? B: It's ___ purse.`,[`a`,`an`,`the`],0),
+   TQ.mc(`Those ___ nice sunglasses.`,[`is`,`am`,`are`],2),
+   TQ.mc(`Who are ___ boys over there?`,[`that`,`these`,`those`],2),
+   TQ.mc(`___ in your bag?`,[`Who's`,`What's`,`How's`],1),
+   TQ.mc(`A: What are those? B: They are ___.`,[`bank card`,`banks cards`,`bank cards`],2),
+   TQ.mc(`My English ___ are on Mondays and Tuesdays.`,[`class`,`classes`,`classies`],1),
+   TQ.mc(`___ those?`,[`What's`,`What're`,`What are`],2),
+   TQ.mc(`How much are these ___?`,[`muges`,`mug`,`mugs`],2),
+   TQ.mc(`___ is my coffee.`,[`This`,`These`,`The`],0),
+   TQ.mc(`A: Are ___ your books over there? B: No. These are my books.`,[`this`,`these`,`those`],2),
+   TQ.mc(`___ is your phone charger.`,[`Here`,`What`,`These`],0),
+   TQ.mc(`You're in room 31. This is ___ key.`,[`there`,`these`,`the`],2),
+   TQ.mc(`Who is ___?`,[`they`,`those`,`that`],2)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 3`, ex:[
+  {t:`a. Look at the picture and choose the correct word.`, ins:`Choose the name of the thing in the picture.`, ea:`انظري إلى الصورة واختاري اسمها الصحيح.`, items:[
+   {p:[{img:`qt3_1`,sm:1},`\n`,{sel:`a bag`,o:[`a coat`,`a mug`,`a bag`]}]},
+   {p:[{img:`qt3_2`,sm:1},`\n`,{sel:`glasses`,o:[`pens`,`glasses`,`keys`]}]},
+   {p:[{img:`qt3_3`,sm:1},`\n`,{sel:`a mobile phone`,o:[`a laptop`,`a mobile phone`,`a wallet`]}]},
+   {p:[{img:`qt3_4`,sm:1},`\n`,{sel:`a camera`,o:[`a camera`,`a watch`,`a laptop`]}]},
+   {p:[{img:`qt3_5`,sm:1},`\n`,{sel:`a photo`,o:[`a camera`,`a photo`,`a bank card`]}]},
+   {p:[{img:`qt3_6`,sm:1},`\n`,{sel:`a passport`,o:[`a passport`,`a photo`,`a bank card`]}]},
+   {p:[{img:`qt3_7`,sm:1},`\n`,{sel:`a watch`,o:[`a watch`,`a notebook`,`a T-shirt`]}]},
+   {p:[{img:`qt3_8`,sm:1},`\n`,{sel:`a bank card`,o:[`a purse`,`a photo`,`a bank card`]}]},
+   {p:[{img:`qt3_9`,sm:1},`\n`,{sel:`key rings`,o:[`glasses`,`umbrellas`,`key rings`]}]},
+   {p:[{img:`qt3_10`,sm:1},`\n`,{sel:`a wallet`,o:[`a wallet`,`a bank card`,`a bag`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:`Example: This is an email from my friend.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Are these your ___?`,[`T-shirt`,`cap`,`glasses`],2),
+   TQ.mc(`___ a nice teddy.`,[`That's`,`These`,`They're`],0),
+   TQ.mc(`A: How much is that? B: It's ___.`,[`£6.99`,`Saturday`,`those`],0),
+   TQ.mc(`That's a nice football ___.`,[`caps`,`scarf`,`shirts`],1),
+   TQ.mc(`There are three ___ here.`,[`passport`,`passeports`,`passports`],2),
+   TQ.mc(`___ your change.`,[`Here's`,`How's`,`Wait`],0),
+   TQ.mc(`That's twenty pounds, ___.`,[`please`,`much`,`these`],0),
+   TQ.mc(`Look at ___. It's great!`,[`those`,`these`,`this`],2),
+   TQ.mc(`___ much is that mug?`,[`How`,`That`,`What`],0),
+   TQ.mc(`A: Ice ___ lemon? B: No, thanks.`,[`an`,`and`,`that`],1)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 3`, ex:[
+  {t:`a. Which word has a different sound?`, ins:`Example: that · they · think → think`, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`class[es]   ·   bus[es]   ·   phon[es]`,[`class[es]`,`bus[es]`,`phon[es]`],2),
+   TQ.mcS(`[th]ose   ·   [th]is   ·   [th]ree`,[`[th]ose`,`[th]is`,`[th]ree`],2),
+   TQ.mcS(`[k]ey   ·   [c]ity   ·   [c]amera`,[`[k]ey`,`[c]ity`,`[c]amera`],1),
+   TQ.mcS(`mo[th]er   ·   [th]irty   ·   [th]ese`,[`mo[th]er`,`[th]irty`,`[th]ese`],1),
+   TQ.mcS(`tablet[s]   ·   pen[s]   ·   bag[s]`,[`tablet[s]`,`pen[s]`,`bag[s]`],0)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`Example: umbrella → um-BREL-la  (the strong syllable is in CAPITALS)`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`newspaper`,[`NEWS-pa-per`,`news-PA-per`,`news-pa-PER`],0),
+   TQ.mc(`sandwiches`,[`sand-wich-ES`,`sand-WICH-es`,`SAND-wich-es`],2),
+   TQ.mc(`sunglasses`,[`sun-glass-ES`,`SUN-glass-es`,`sun-GLASS-es`],1),
+   TQ.mc(`fifty-nine`,[`fif-ty-NINE`,`fif-TY-nine`,`FIF-ty-nine`],0),
+   TQ.mc(`European`,[`eu-RO-pe-an`,`eu-ro-PE-an`,`eu-ro-pe-AN`],1)
+  ]}
+ ]}
+]};
+const QT4={id:`QT4`,lv:1,cls:`u4`,title:`Quick Test 4`,ar:`الاختبار السريع للوحدة الرابعة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 4`,parts:[
+ {name:`Grammar`, review:`Grammar: File 4`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:`Example: She's from Germany. Her name is Steffi.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`A: What's ___ name? B: I'm Jia. I'm from China.`,[`her`,`your`,`their`],1),
+   TQ.mc(`Where are ___ bags?`,[`our`,`ours`,`we`],0),
+   TQ.mc(`Six hundred pounds? That ___.`,[`an expensive camera is`,`is a camera expensive`,`is an expensive camera`],2),
+   TQ.mc(`Is that ___ car?`,[`Carlos`,`Carloses`,`Carlos's`],2),
+   TQ.mc(`A: Are those your friends? B: No. ___ friends aren't here today.`,[`Her`,`Their`,`Our`],2),
+   TQ.mc(`A: Is your husband here? B: Yes. ___ husband is over there.`,[`Our`,`Your`,`My`],2),
+   TQ.mc(`These books are very ___.`,[`old`,`fast`,`slow`],0),
+   TQ.mc(`This is our ___ house.`,[`parents`,`parent's`,`parents'`],2),
+   TQ.mc(`Chantelle and Veronique are French. ___ husbands are Italian.`,[`Their`,`They`,`Her`],0),
+   TQ.mc(`Here are ___ sandwiches: one cheese, and one tuna.`,[`your`,`yours`,`your's`],0),
+   TQ.mc(`This is my new book. ___ very good.`,[`It`,`It's`,`Its`],1),
+   TQ.mc(`Alina is ___ sister.`,[`Brunos`,`Bruno`,`Bruno's`],2),
+   TQ.mc(`___ mother and father aren't from England.`,[`Their`,`They`,`There`],0),
+   TQ.mc(`I'm Ana, and this is my ___, Sara. She's a doctor.`,[`brother wife`,`brother's wife`,`wife's brother`],1),
+   TQ.mc(`This is ___ mother. My father isn't here.`,[`her`,`his`,`my`],2),
+   TQ.mc(`My father's name is Tom. ___ sister's name is Erica.`,[`His`,`Their`,`Her`],0),
+   TQ.mc(`Those are ___.`,[`cars fast`,`fast cars`,`fasts cars`],1),
+   TQ.mc(`It's a ___ car.`,[`cheap`,`Hiro's`,`your`],0),
+   TQ.mc(`Her ___ are nice.`,[`son`,`sons`,`son's`],1),
+   TQ.mc(`That's Marek's girlfriend. ___ Nigerian.`,[`Her's`,`She's`,`She`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 4`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:`Example: I'm married. I have two children: a boy and a girl.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`My father is married to my ___.`,[`mother`,`wife`,`daughter`],0),
+   TQ.mc(`My ___ is very nice. His name is Angelo.`,[`boyfriend`,`girlfriend`,`woman`],0),
+   TQ.mc(`Patricia is my ___.`,[`children`,`sister`,`friends`],1),
+   TQ.mc(`That's my ___. He is 15 today.`,[`children`,`daughter`,`son`],2),
+   TQ.mc(`My brother's married. His ___ name is Carmen. She's a teacher.`,[`wife's`,`husband's`,`sister's`],0),
+   TQ.mc(`These are my ___. Their names are Ashley and Miguel.`,[`man`,`people`,`friends`],2),
+   TQ.mc(`Sally is 21. Her ___ are 55.`,[`father`,`mother`,`mother and father`],2),
+   TQ.mc(`My friend has a very ___ name.`,[`cheap`,`fast`,`long`],2),
+   TQ.mc(`That coat is very ___.`,[`difficult`,`dirty`,`slow`],1),
+   TQ.mc(`That car is £500. Wow! That's ___!`,[`big`,`cheap`,`long`],1),
+   TQ.mc(`Your house is very ___.`,[`clean`,`fast`,`short`],0),
+   TQ.mc(`These sunglasses are very ___. They're £150.`,[`easy`,`expensive`,`long`],1),
+   TQ.mc(`That's an ___ bag. It's a nice colour. It's £250.`,[`an expensive`,`a big`,`a ugly`],0)
+  ]},
+  {t:`b. Which word is different?`, ins:`Three words go together. Choose the different word.`, ea:`ثلاث كلمات من نفس المجموعة وواحدة مختلفة. اختاري الكلمة المختلفة.`, items:[
+   TQ.mc(``,[`friend`,`husband`,`wife`],0),
+   TQ.mc(``,[`beautiful`,`slow`,`ugly`],1),
+   TQ.mc(``,[`yellow`,`big`,`blue`],1),
+   TQ.mc(``,[`child`,`easy`,`short`],0),
+   TQ.mc(``,[`big`,`small`,`red`],2),
+   TQ.mc(``,[`son`,`children`,`daughter`],1),
+   TQ.mc(``,[`fantastic`,`great`,`terrible`],2)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 4`, ex:[
+  {t:`a. Which word has a different sound?`, ins:`Example: mother · father · brother → father`, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`s[o]n   ·   h[u]sband   ·   c[o]mputer`,[`s[o]n`,`h[u]sband`,`c[o]mputer`],2),
+   TQ.mcS(`[aw]ful   ·   p[ar]k   ·   d[au]ghter`,[`[aw]ful`,`p[ar]k`,`d[au]ghter`],1),
+   TQ.mcS(`f[a]st   ·   sh[or]t   ·   sm[a]ll`,[`f[a]st`,`sh[or]t`,`sm[a]ll`],0),
+   TQ.mcS(`f[a]mily   ·   wom[a]n   ·   b[a]g`,[`f[a]mily`,`wom[a]n`,`b[a]g`],1),
+   TQ.mcS(`br[o]ther   ·   sp[or]t   ·   [aw]ful`,[`br[o]ther`,`sp[or]t`,`[aw]ful`],0)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`Example: expensive → ex-PEN-sive  (the strong syllable is in CAPITALS)`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`difficult`,[`diff-i-CULT`,`diff-I-cult`,`DIFF-i-cult`],2),
+   TQ.mc(`family`,[`FA-mi-ly`,`fa-MI-ly`,`fa-mi-LY`],0),
+   TQ.mc(`electric`,[`E-lec-tric`,`e-lec-TRIC`,`e-LEC-tric`],2),
+   TQ.mc(`museum`,[`mu-se-UM`,`mu-SE-um`,`MU-se-um`],1),
+   TQ.mc(`fantastic`,[`FAN-tas-tic`,`fan-TAS-tic`,`fan-tas-TIC`],1)
+  ]}
+ ]}
+]};
+const QT5={id:`QT5`,lv:2,cls:`u5`,title:`Quick Test 5`,ar:`الاختبار السريع للوحدة الخامسة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 5`,parts:[
+ {name:`Grammar`, review:`Grammar: File 5`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:`Example: We don't like meat.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`A: Do you drink coffee in the morning? B: Yes, ___.`,[`do I`,`I am`,`I do`],2),
+   TQ.mc(`We ___ TV in the morning.`,[`don't watch`,`are watch`,`not watch`],0),
+   TQ.mc(`___ you live in a house?`,[`Are`,`Do`,`Have`],1),
+   TQ.mc(`Marco and Giulia ___ Italian.`,[`speak`,`speaks`,`is speak`],0),
+   TQ.mc(`I ___ newspapers.`,[`don't read`,`read not`,`'m not read`],0),
+   TQ.mc(`I ___ chocolate.`,[`like`,`likes`,`are like`],0),
+   TQ.mc(`A: Do people in Germany have a big breakfast? B: No, they ___.`,[`not`,`don't`,`do`],1),
+   TQ.mc(`___ work at weekends?`,[`Do`,`Do you`,`You`],1),
+   TQ.mc(`We ___ coffee.`,[`don't drink`,`not drink`,`don't drinks`],0),
+   TQ.mc(`They ___ to the radio in the morning.`,[`are listen`,`listen`,`listens`],1),
+   TQ.mc(`A: Do you study English? B: Yes, we ___.`,[`are`,`do`,`is`],1),
+   TQ.mc(`They ___ three children.`,[`has`,`have`,`haves`],1),
+   TQ.mc(`Javier and Ellie ___ business at university.`,[`study`,`studies`,`studys`],0),
+   TQ.mc(`We don't ___ a dog.`,[`has`,`have`,`likes`],1),
+   TQ.mc(`I ___ in a bank.`,[`is work`,`works`,`work`],2),
+   TQ.mc(`A: Do you ___ a sandwich? B: Yes, please.`,[`eats`,`want`,`wants`],1),
+   TQ.mc(`I ___ cereal for breakfast.`,[`no eat`,`not eat`,`don't eat`],2),
+   TQ.mc(`A: Do you have a mobile phone? B: No, I ___.`,[`don't`,`do`,`not`],0),
+   TQ.mc(`___ tea?`,[`They drink`,`Are they drink`,`Do they drink`],2),
+   TQ.mc(`A: Do you live at home? B: Yes, I ___.`,[`live`,`am`,`do`],2)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 5`, ex:[
+  {t:`a. Which word is different from the bold word?`, ins:`Example: live → sugar (live, go and have are verbs; sugar is food)`, ea:`اختاري الكلمة التي ليست من نفس مجموعة الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>tea</b> → `,inl:1},{sel:`salad`,o:[`coffee`,`salad`,`milk`]}]},
+   {p:[{html:`<b>afternoon</b> → `,inl:1},{sel:`dinner`,o:[`evening`,`morning`,`dinner`]}]},
+   {p:[{html:`<b>cereal</b> → `,inl:1},{sel:`flat`,o:[`pasta`,`flat`,`bread`]}]},
+   {p:[{html:`<b>six</b> → `,inl:1},{sel:`afternoon`,o:[`ten`,`fifteen`,`afternoon`]}]},
+   {p:[{html:`<b>read</b> → `,inl:1},{sel:`sandwich`,o:[`watch`,`listen`,`sandwich`]}]},
+   {p:[{html:`<b>speak</b> → `,inl:1},{sel:`milk`,o:[`milk`,`study`,`work`]}]},
+   {p:[{html:`<b>eggs</b> → `,inl:1},{sel:`water`,o:[`water`,`rice`,`fruit`]}]},
+   {p:[{html:`<b>dinner</b> → `,inl:1},{sel:`eggs`,o:[`breakfast`,`lunch`,`eggs`]}]},
+   {p:[{html:`<b>drink</b> → `,inl:1},{sel:`don't`,o:[`eat`,`live`,`don't`]}]},
+   {p:[{html:`<b>newspaper</b> → `,inl:1},{sel:`watch`,o:[`watch`,`radio`,`TV`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:`Example: They speak German with their Swiss friends.`, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`It's ___ to nine.`,[`a half`,`o'clock`,`a quarter`],2),
+   TQ.mc(`For breakfast, I drink ___ or milk.`,[`cereal`,`cheese`,`juice`],2),
+   TQ.mc(`Are you ___? Do you want a drink?`,[`hungry`,`thirsty`,`tired`],1),
+   TQ.mc(`It's half ___ eight.`,[`past`,`o'clock`,`to`],0),
+   TQ.mc(`I want ___ in my sandwich, please.`,[`cheese`,`rice`,`juice`],0),
+   TQ.mc(`Do you ___ the newspaper in the morning?`,[`read`,`go`,`watch`],0),
+   TQ.mc(`I'm ___. It's time for bed.`,[`hot`,`hungry`,`tired`],2),
+   TQ.mc(`Do they ___ TV?`,[`listen`,`watch`,`read`],1),
+   TQ.mc(`I don't ___ meat. I don't like it.`,[`eat`,`drink`,`go to`],0),
+   TQ.mc(`We don't ___ long flights.`,[`like`,`live`,`work`],0)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 5`, ex:[
+  {t:`a. Which word has a different sound?`, ins:`Example: what · where · who → who`, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`t[w]o   ·   [w]ork   ·   [w]hen`,[`t[w]o`,`[w]ork`,`[w]hen`],0),
+   TQ.mcS(`bur[g]er   ·   su[g]ar   ·   oran[g]e`,[`bur[g]er`,`su[g]ar`,`oran[g]e`],2),
+   TQ.mcS(`s[o]n   ·   c[o]ffee   ·   cl[o]ck`,[`s[o]n`,`c[o]ffee`,`cl[o]ck`],0),
+   TQ.mcS(`[v]ery   ·   [w]ant   ·   ha[v]e`,[`[v]ery`,`[w]ant`,`ha[v]e`],1),
+   TQ.mcS(`[j]uice   ·   ve[g]etables   ·   yo[gh]urt`,[`[j]uice`,`ve[g]etables`,`yo[gh]urt`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`Example: cereal → CE-re-al  (the strong syllable is in CAPITALS)`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`potatoes`,[`PO-ta-toes`,`po-TA-toes`,`po-ta-TOES`],1),
+   TQ.mc(`vegetables`,[`vege-ta-BLES`,`vege-TA-bles`,`VEGE-ta-bles`],2),
+   TQ.mc(`traditional`,[`TRA-di-tion-al`,`tra-DI-tion-al`,`tra-di-TION-al`],1),
+   TQ.mc(`sandwiches`,[`SAND-wich-es`,`sand-WICH-es`,`sand-wich-ES`],0),
+   TQ.mc(`radio`,[`ra-DI-o`,`RA-di-o`,`ra-di-O`],1)
+  ]}
+ ]}
+]};
+const TESTS=[FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,FT6,PT1,FT7,FT8,FT9,FT10,FT11,FT12,PT2,END];
 
 $("cL3").onclick = ()=>show("lvl3");
 $("backL3").onclick = ()=>show("hwLevels");
