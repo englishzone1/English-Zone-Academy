@@ -57,6 +57,34 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     });
   };
   const valid = true;
+  // درجات الأسئلة بعد مراجعة الإشراف: تُرسل للموقع ليعرضها للطالبة
+  const reviews = useRef<Record<string, { partial: boolean; a: { a: string; c: string; g: number; m: number; n?: string }[] }>>({});
+  const sendReviews = (target?: Window | null) => {
+    [target, frameRef.current?.contentWindow, popupRef.current].forEach((w) => {
+      try {
+        if (w) w.postMessage({ source: 'ez-platform', type: 'reviews', data: reviews.current }, '*');
+      } catch {
+        /* الصفحة أُغلقت */
+      }
+    });
+  };
+  const loadReviews = async (list: HomeworkResult[]) => {
+    const out: typeof reviews.current = {};
+    const rev = list.filter((x) => x.reviewed && x.hasAnswers && x.kind === 'lesson');
+    // الأحدث أولًا: نحتفظ بأحدث مراجعة لكل درس
+    rev.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    for (const r of rev.slice(0, 30)) {
+      if (out[r.itemId]) continue;
+      try {
+        const ans = await studentHubService.getHomeworkAnswers(r.id);
+        if (ans.length) out[r.itemId] = { partial: !!r.partial, a: ans.map((x) => ({ a: x.a, c: x.c, g: x.g, m: x.m, n: x.n })) };
+      } catch {
+        /* لا إجابات */
+      }
+    }
+    reviews.current = out;
+    sendReviews();
+  };
 
 
   const loadResults = () =>
@@ -68,7 +96,9 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
         full.forEach((id) => doneIds.current.add(id));
         sendDone();
         r.filter((x) => x.partial && full.has(x.itemId)).forEach((x) => studentHubService.deletePartialResult(uid, x.itemId).catch(() => undefined));
-        setResults(r.filter((x) => !(x.partial && full.has(x.itemId))));
+        const shown = r.filter((x) => !(x.partial && full.has(x.itemId)));
+        setResults(shown);
+        loadReviews(shown);
       })
       .catch((err) => console.error('Error loading homework results:', err));
 
@@ -166,6 +196,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     }
     win.postMessage({ source: 'ez-platform', type: 'student', name }, '*');
     sendDone(win);
+    sendReviews(win);
   };
 
   useEffect(() => {
@@ -360,6 +391,11 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
                       <div key={r.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF8F5] border border-gray-100 text-xs">
                         <div className="min-w-0">
                           <span className="font-bold text-[#0A192F]">{r.title}</span>
+                          {r.reviewed && (
+                            <span className="ms-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                              {isAr ? '✅ تمت المراجعة من قبل الإشراف' : '✅ Reviewed by the supervisor'}
+                            </span>
+                          )}
                           {r.partial && (
                             <span className="ms-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
                               {isAr ? `غير مكتمل ${r.done}/${r.total}` : `unfinished ${r.done}/${r.total}`}
