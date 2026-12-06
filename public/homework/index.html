@@ -1834,7 +1834,7 @@ const LESSON_REV1112 = [
 ];
 
 let SECTIONS = LESSON_1A;
-function openLesson(t,s,b){REPSHOWN=false;PARTSENT=0;PARTFIN=0;BACKTO=b||`lvl1`;SECTIONS=s;$(`ltitle`).textContent=t;renderCover(t);build();show(`lesson`);const rn=restoreWork();updLesson();if(rn) toast(`📌 رجعنا إلى حيث توقفتِ في هذا الدرس، أكملي الحل.`); else if(itemDone(CURCARD)) toast(`✔ أنهيتِ هذا الواجب من قبل، ونتيجتك الأولى هي المحفوظة. يمكنك حله مرة ثانية للتدريب، ونتيجته تظهر لكِ فقط.`);}
+function openLesson(t,s,b){REPSHOWN=false;PARTSENT=0;PARTFIN=0;BACKTO=b||`lvl1`;SECTIONS=s;$(`ltitle`).textContent=t;renderCover(t);build();show(`lesson`);const rn=restoreWork();const fr=REVFRESH;REVFRESH=false;const ob=$(`revbn`);if(ob)ob.remove();if(applyReview(rn,fr))return;updLesson();if(rn) toast(`📌 رجعنا إلى حيث توقفتِ في هذا الدرس، أكملي الحل.`); else if(itemDone(CURCARD)) toast(`✔ أنهيتِ هذا الواجب من قبل، ونتيجتك الأولى هي المحفوظة. يمكنك حله مرة ثانية للتدريب، ونتيجته تظهر لكِ فقط.`);}
 const UCOL={u1:`#1b5faa`,u2:`#e0a800`,u3:`#2e9e5b`,u4:`#7b4bb7`,u5:`#ef6c00`,u6:`#00897b`,u7:`#c2185b`,u8:`#3949ab`,rev:`#d64545`};
 let CURCARD=null;
 function renderCover(t){
@@ -1982,7 +1982,7 @@ function workKey(){ return `ez_w_`+(student&&student.name?student.name.toLowerCa
 function lessonItems(){ return [...document.querySelectorAll(`#sections .item`)]; }
 function saveWork(){
   if(RESTORING||REPSHOWN||!CURCARD||$(`lesson`).classList.contains(`hidden`)) return;
-  const d=lessonItems().map(r=>{ const f=[...r.querySelectorAll(`input,select,textarea`)]; if(!f.length) return 0; const v=f.map(x=>x.value); const st=r.isOk?1:r.locked?2:(r.tries||0)?3:0; if(!st&&v.every(x=>!x)) return 0; return {v,st}; });
+  const d=lessonItems().map(r=>{ const f=[...r.querySelectorAll(`input,select,textarea`)]; if(!f.length) return 0; const v=f.map(x=>x.value); const st=r.isOk?1:r.locked?2:(r.tries||0)?3:0; if(!st&&v.every(x=>!x)) return 0; return r.rev?{v,st,rv:r.rev}:{v,st}; });
   try{ if(d.some(Boolean)) localStorage.setItem(workKey(),JSON.stringify({t:Date.now(),d})); }catch(e){}
 }
 function clearWork(){ try{ localStorage.removeItem(workKey()); }catch(e){} }
@@ -1998,6 +1998,7 @@ function restoreWork(){
     s.v.forEach((v,j)=>{ if(f[j]) f[j].value=v; }); n++;
     const b=r.querySelector(`.chk`); if(!b||r.isFree||b.disabled) return;
     // نعيد التصحيح كما كان: صحيح، أو مقفل بعد محاولتين، أو محاولة واحدة
+    if(s.rv){ revMark(r,s.rv); return; }
     if(s.st===1){ r.tries=0; b.click(); } else if(s.st===2){ r.tries=1; b.click(); } else if(s.st===3){ r.tries=0; b.click(); } });
   RESTORING=false; return n;
 }
@@ -2017,6 +2018,46 @@ window.addEventListener(`pagehide`,()=>{ saveWork(); saveTestWork(); sendPartial
 function lockRow(row){ row.locked=1; setTimeout(updLesson,0); row.querySelectorAll("input,select").forEach(f=>f.disabled=true); const b=row.querySelector(".chk"); if(b){ b.disabled=true; b.textContent=`🔒`; } }
 
 let student = {};
+
+/* ---------- مراجعة الإشراف ----------
+   المنصة ترسل درجات الأسئلة بعد أن تراجعها الإدارة أو المعلمة. نعرضها كإجابات صحيحة/خاطئة عادية
+   مع ملاحظة «تمت المراجعة من قبل الإشراف»، وتُحسب منها الدرجة ونقاط القوة والضعف. */
+let EZREV={}, REVFRESH=false;
+function revRows(){ return lessonItems().filter(r=>!r.isX&&!r.isFree); }
+function revMark(r,a){
+  const fields=[...r.querySelectorAll(`input,select,textarea`)];
+  r.querySelectorAll(`.corw`).forEach(w=>{ const inp=w.querySelector(`input,select,textarea`); if(inp) w.before(inp); w.remove(); });
+  r.querySelectorAll(`.cor`).forEach(c=>c.remove());
+  r.rev={g:a.g,c:a.c||``,n:a.n||``}; const m=rowMax(r), g=Math.max(0,Math.min(m,Number(a.g)||0)); r.got=g; r.isOk=g>=m; r.tries=0;
+  fields.forEach(f=>{ f.classList.toggle(`good`,r.isOk); f.classList.toggle(`bad`,!r.isOk); });
+  const fb=r.fbEl; if(fb){ fb.classList.remove(`hidden`); fb.dir=`auto`;
+    if(r.isOk){ fb.className=`fb ok`; fb.textContent=`✅ إجابة صحيحة. (تمت المراجعة من قبل الإشراف)`; }
+    else if(g>0){ fb.className=`fb try`; fb.textContent=`درجتك في هذا السؤال: ${fmtN(g)} من ${m}. (تمت المراجعة من قبل الإشراف)`+(a.c?`\nالإجابة الصحيحة: ${a.c}`:``); }
+    else { fb.className=`fb no`; fb.textContent=`❌ إجابة غير صحيحة. (تمت المراجعة من قبل الإشراف)`+(a.c?`\nالإجابة الصحيحة: ${a.c}`:``); } }
+  if(a.n){ const nt=document.createElement(`div`); nt.className=`fb`; nt.dir=`auto`; nt.textContent=`📝 ملاحظة الإشراف: ${a.n}`; fb&&fb.after(nt); }
+  lockRow(r); const b=r.querySelector(`.chk`); if(b) b.textContent=r.isOk?`✓`:`🔒`;
+  const ex=r.closest(`.ex`); if(ex) updScore(ex);
+}
+function applyReview(restored,fresh){
+  const R=EZREV[CURCARD]; if(!R||!Array.isArray(R.a)||fresh) return false;
+  const rows=revRows(); const val=r=>[...r.querySelectorAll(`input,select,textarea`)].map(x=>x.value.trim()).join(` / `);
+  if(restored){
+    // حل غير مكتمل: نطبّق المراجعة على الأسئلة التي ما زالت بنفس إجابة الطالبة
+    RESTORING=true; rows.forEach((r,i)=>{ const a=R.a[i]; if(a&&a.a&&val(r)===a.a) revMark(r,a); }); RESTORING=false;
+    updLesson(); toast(`✅ راجع الإشراف إجاباتك، وتظهر الدرجات بعد المراجعة. أكملي الحل.`); return true;
+  }
+  if(R.partial||R.a.length!==rows.length) return false;
+  // درس مكتمل: نعرض إجابات الطالبة كما راجعها الإشراف مع التقرير
+  RESTORING=true; REPSHOWN=true;
+  rows.forEach((r,i)=>{ const a=R.a[i]||{}; const f=[...r.querySelectorAll(`input,select,textarea`)]; const parts=String(a.a||``).split(` / `);
+    if(parts.length===f.length) f.forEach((x,j)=>{ x.value=parts[j]; }); else if(f.length===1) f[0].value=String(a.a||``);
+    revMark(r,a); });
+  RESTORING=false; updLesson();
+  const bn=document.createElement(`div`); bn.id=`revbn`; bn.className=`lp`; bn.dir=`rtl`; bn.style.cssText=`background:#e8f5e9;border:1px solid #66bb6a;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:700;color:#1b5e20`;
+  bn.innerHTML=`✅ تمت مراجعة هذا الواجب من قبل الإشراف.<br><span style="font-weight:600">هذه إجاباتك ودرجتك بعد المراجعة.</span> <button class="gonext" style="margin-top:8px" onclick="REVFRESH=true;openLesson($('ltitle').textContent,SECTIONS,BACKTO)">🔄 حلّ الدرس من جديد للتدريب</button>`;
+  const sec=$(`sections`); sec.parentNode.insertBefore(bn,sec);
+  setTimeout(()=>window.scrollTo({top:0}),50); return true;
+}
 /* ---------- ربط المنصة (English Zone Academy) ----------
    عند فتح الموقع داخل لوحة الطالب في المنصة: يُرسل نتائج الدروس والاختبارات
    وتقدّم الطالبة إلى المنصة لتُحفظ باسمها، ويستلم اسمها وتقدّمها المحفوظ. */
@@ -2032,6 +2073,7 @@ window.addEventListener(`message`,ev=>{
     try{ Object.keys(m.data).forEach(k=>{ if(k.indexOf(`ez_`)!==0) return; const cur=localStorage.getItem(k); if(!cur||cur.length<String(m.data[k]).length) localStorage.setItem(k,String(m.data[k])); }); }catch(e){}
     try{ markCards(); }catch(e){}
   }
+  if(m.type===`reviews`&&m.data&&typeof m.data===`object`){ EZREV=m.data; }
   if(m.type===`done`&&Array.isArray(m.ids)){ EZDONE=new Set(m.ids.map(String)); try{ markCards(); }catch(e){} }
   if(m.type===`student`&&m.name){
     student={name:String(m.name).slice(0,60)};

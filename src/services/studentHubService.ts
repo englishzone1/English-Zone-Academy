@@ -262,6 +262,8 @@ export interface HomeworkResult {
   // تصحيح يدوي من الإدارة أو المعلمة: الدرجة الأصلية التي أعطاها الموقع تبقى محفوظة
   manual?: boolean;
   origScore?: number;
+  // راجع الإشراف (الإدارة أو المعلمة) الأسئلة: تظهر للطالبة «تمت المراجعة من قبل الإشراف»
+  reviewed?: boolean;
   // حل غير مكتمل: يُحدَّث كلما تقدّمت الطالبة، ويُحذف عند إكمال الدرس
   partial?: boolean;
   done?: number;
@@ -733,6 +735,46 @@ export const studentHubService = {
     const origScore = r.origScore !== undefined ? r.origScore : r.score;
     await updateDoc(doc(db, 'homework_results', r.id), { score: sc, percent, origScore, manual: sc !== origScore });
     return { score: sc, percent, origScore };
+  },
+
+  // بعد مراجعة الإشراف: نعيد حساب كل جزء ونقاط القوة والضعف من درجات الأسئلة الجديدة
+  async markHomeworkReviewed(r: HomeworkResult, answers: HomeworkAnswer[]): Promise<Pick<HomeworkResult, 'sections' | 'strengths' | 'weaknesses' | 'reviewed'>> {
+    const old = Array.isArray(r.sections) ? r.sections : [];
+    // اسم كل جزء في التقرير كما حفظه الموقع (بالترتيب نفسه)
+    const st = [...(r.strengths || [])];
+    const wk = [...(r.weaknesses || [])];
+    const label = new Map<string, string>();
+    old.forEach((g) => {
+      if (!g.n) return;
+      const l = g.ok / g.n >= 0.8 ? st.shift() : wk.shift();
+      label.set(g.name, l || g.name);
+    });
+    const sum = new Map<string, { ok: number; n: number }>();
+    answers.forEach((a) => {
+      const k = String(a.s || '').slice(0, 60);
+      const x = sum.get(k) || { ok: 0, n: 0 };
+      x.ok += Number(a.g) || 0;
+      x.n += Number(a.m) || 0;
+      sum.set(k, x);
+    });
+    const names = old.length ? old.map((g) => g.name) : [...sum.keys()];
+    sum.forEach((_, k) => {
+      if (!names.includes(k)) names.push(k);
+    });
+    const sections = names.slice(0, 20).map((name) => {
+      const x = sum.get(name);
+      const g = old.find((o) => o.name === name);
+      return { name, ok: Math.round((x ? x.ok : g?.ok || 0) * 100) / 100, n: x ? x.n : g?.n || 0 };
+    });
+    const lb = (g: { name: string }) => (label.get(g.name) || g.name).slice(0, 80);
+    const out = {
+      sections,
+      strengths: sections.filter((g) => g.n && g.ok / g.n >= 0.8).map(lb).slice(0, 12),
+      weaknesses: sections.filter((g) => g.n && g.ok / g.n < 0.8).map(lb).slice(0, 12),
+      reviewed: true
+    };
+    await updateDoc(doc(db, 'homework_results', r.id), out);
+    return out;
   },
 
   // حفظ تصحيح الأسئلة يدويًا (درجة كل سؤال)

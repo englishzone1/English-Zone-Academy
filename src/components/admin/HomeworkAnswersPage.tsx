@@ -92,10 +92,21 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
       const delta = answers.reduce((s2, a, i) => s2 + (a.g - (baseG[i] ?? a.g)), 0);
       await studentHubService.saveHomeworkAnswers(result.id, answers);
       const out = await studentHubService.setHomeworkScore(result, result.score + delta);
-      setResult({ ...result, ...out, manual: out.score !== out.origScore });
+      let rev = {};
+      let revOk = true;
+      try {
+        rev = await studentHubService.markHomeworkReviewed({ ...result, ...out }, answers);
+      } catch {
+        revOk = false;
+      }
+      setResult({ ...result, ...out, ...rev, manual: out.score !== out.origScore });
       setScoreIn(String(out.score));
       setBaseG(answers.map((a) => a.g));
-      setGradeNote(tr('Marking saved.', 'تم حفظ التصحيح.'));
+      setGradeNote(
+        revOk
+          ? tr('Marking saved. The student sees: "Reviewed by the supervisor".', 'تم حفظ التصحيح. يظهر للطالبة: «تمت المراجعة من قبل الإشراف».')
+          : tr('Score saved. Publish the latest rules so strengths and weaknesses update too.', 'تم حفظ الدرجة. انشري آخر ملف قواعد حتى تتحدّث نقاط القوة والضعف أيضًا.')
+      );
     } catch (err: any) {
       setGradeNote(`${tr('Could not save (publish the latest rules):', 'تعذّر الحفظ (انشري آخر ملف قواعد):')} ${err?.code || ''}`);
     } finally {
