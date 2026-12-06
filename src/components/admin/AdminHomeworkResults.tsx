@@ -330,8 +330,8 @@ export const AdminHomeworkResults: React.FC<Props> = ({ onNotice, teacherMode = 
                     {tr(`unfinished: ${r.done}/${r.total} questions`, `غير مكتمل: حلّت ${r.done} من ${r.total} سؤالًا`)}
                   </span>
                 )}
-                {(r as any).manual && (
-                  <span className="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold whitespace-nowrap">{tr('edited', 'معدّلة يدويًا')}</span>
+                {((r as any).manual || (r as any).reviewed) && (
+                  <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold whitespace-nowrap">{tr('✅ reviewed', '✅ تمت المراجعة')}</span>
                 )}
                 {/* الإجابات والتصحيح اليدوي (للنتائج القديمة: تعديل الدرجة فقط) */}
                 <button
