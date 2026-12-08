@@ -412,6 +412,22 @@ const WorkshopEditor: React.FC<{
           <input type="checkbox" checked={w.active !== false} onChange={(e) => setW({ ...w, active: e.target.checked })} />
           {tr('Registration open', 'التسجيل مفتوح')}
         </label>
+        {!w.course && (
+          <div className="sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <label className="flex items-center gap-2 text-xs font-bold text-[#0A192F]">
+              <input type="checkbox" checked={!!w.hold} onChange={(e) => setW({ ...w, hold: e.target.checked })} />
+              {tr('Hide the certificate until the activation code', 'إخفاء الشهادة حتى كود التفعيل')}
+            </label>
+            <p className="text-[11px] text-gray-600">
+              {tr(
+                'After registering, people see: "You will receive the activation code soon". When they enter the code, their certificate appears with its barcode and serial number.',
+                'بعد التسجيل يظهر لهم: «ستحصلون على كود التفعيل قريبًا». وعندما يُدخلون الكود تظهر الشهادة بالباركود والرقم التسلسلي.'
+              )}
+            </p>
+            {w.hold && w.id && <UnlockCode isAr={isAr} workshopId={w.id} onNotice={onNotice} />}
+            {w.hold && !w.id && <p className="text-[11px] text-amber-800 font-bold">{tr('Save first, then create the code.', 'احفظي أولًا، ثم أنشئي الكود.')}</p>}
+          </div>
+        )}
       </div>
 
       {isWsType && (
@@ -670,6 +686,52 @@ const ReviewPublisher: React.FC<{ r: WorkshopReg; isAr: boolean; pub?: PublicWor
             {pub ? tr('Save on the site', 'حفظ في الموقع') : tr('Publish', 'نشر')}
           </button>
         </div>
+      )}
+    </div>
+  );
+};
+
+// كود تفعيل الشهادة: تنشئه الإدارة وتعلنه للمشاركين مع الرابط
+const UnlockCode: React.FC<{ isAr: boolean; workshopId: string; onNotice: (m: string) => void }> = ({ isAr, workshopId, onNotice }) => {
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    workshopService.getCode(workshopId).then(setCode).catch(() => undefined);
+  }, [workshopId]);
+  const make = async () => {
+    setBusy(true);
+    try {
+      setCode(await workshopService.newCode(workshopId));
+    } catch (e: any) {
+      onNotice(`${tr('Could not create the code. Publish the latest rules.', 'تعذر إنشاء الكود. انشري آخر ملف قواعد.')} ${e?.code || ''}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const link = `${workshopUrl(workshopId)}?code=${code}`;
+  return (
+    <div className="space-y-2">
+      {code ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-[#0A192F]">{tr('Activation code:', 'كود التفعيل:')}</span>
+          <span dir="ltr" className="px-3 py-1.5 rounded-lg bg-white border border-[#D4AF37] font-bold tracking-widest text-[#0A192F]">{code}</span>
+          <button type="button" onClick={async () => { if (await copyText(code)) onNotice(tr('Code copied.', 'تم نسخ الكود.')); }} className="px-3 py-1.5 rounded-lg border border-gray-300 text-[11px] font-bold bg-white">
+            {tr('Copy code', 'نسخ الكود')}
+          </button>
+          <button type="button" onClick={async () => { if (await copyText(link)) onNotice(tr('Link with code copied.', 'تم نسخ الرابط مع الكود.')); }} className="px-3 py-1.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] text-[11px] font-bold">
+            {tr('Copy link with code', 'نسخ الرابط مع الكود')}
+          </button>
+        </div>
+      ) : (
+        <button type="button" disabled={busy} onClick={make} className="px-4 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold disabled:opacity-60">
+          {tr('Create the activation code', 'إنشاء كود التفعيل')}
+        </button>
+      )}
+      {code && (
+        <p className="text-[11px] text-gray-600">
+          {tr('Send this code (or the link with the code) to participants when you want them to get their certificates.', 'أرسلي هذا الكود (أو الرابط مع الكود) للمشاركين عندما تريدين أن يستلموا شهاداتهم.')}
+        </p>
       )}
     </div>
   );

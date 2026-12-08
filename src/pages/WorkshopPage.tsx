@@ -28,6 +28,15 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [found, setFound] = useState<RosterEntry | null>(null);
   const [checking, setChecking] = useState(false);
   const isCourse = !!ws?.course;
+  // شهادة مؤجلة: تسجّل الطالبة الآن، وتظهر الشهادة بعد كود التفعيل
+  const [pending, setPending] = useState<CertificateRecord | null>(null);
+  const [code, setCode] = useState(() => {
+    const m = /[?&]code=([A-Za-z0-9]+)/.exec(window.location.hash + window.location.search);
+    return m ? m[1].toUpperCase() : '';
+  });
+  const [claimEmail, setClaimEmail] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
+  const [codeError, setCodeError] = useState('');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -37,7 +46,11 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
         setWs(w);
         try {
           const saved = localStorage.getItem(savedKey(workshopId));
-          if (saved) setCert(JSON.parse(saved));
+          if (saved) {
+            const c = JSON.parse(saved);
+            if (c.held && w?.hold) setPending(c);
+            else setCert(c);
+          }
         } catch {
           /* ignore */
         }
@@ -103,11 +116,14 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     try {
       const c = await workshopService.register(ws, form);
       try {
-        localStorage.setItem(savedKey(ws.id), JSON.stringify(c));
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold ? { ...c, held: true } : c));
       } catch {
         /* ignore */
       }
-      setCert(c);
+      if (ws.hold) {
+        setPending(c);
+        setClaimEmail(form.email.trim());
+      } else setCert(c);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       console.error(err);
@@ -116,6 +132,68 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
       setSending(false);
     }
   };
+
+  const unlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ws) return;
+    setCodeError('');
+    setUnlocking(true);
+    try {
+      if (!(await workshopService.codeOk(ws.id, code))) {
+        setCodeError(tr('This activation code is not correct.', 'كود التفعيل غير صحيح.'));
+        return;
+      }
+      let c: CertificateRecord | null = pending;
+      if (!c) {
+        if (!/^\S+@\S+\.\S+$/.test(claimEmail.trim())) {
+          setCodeError(tr('Write the email you registered with.', '{اكتب|اكتبي} البريد الذي {سجّلت|سجّلتِ} به.'));
+          return;
+        }
+        c = await workshopService.findHeld(ws.id, claimEmail);
+      }
+      if (!c) {
+        setCodeError(tr('No registration with this email. Please register first.', 'لا يوجد تسجيل بهذا البريد. {سجّل|سجّلي} أولًا من النموذج.'));
+        return;
+      }
+      const { held, ...clean } = c as any;
+      try {
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(clean));
+      } catch {
+        /* ignore */
+      }
+      setPending(null);
+      setCert(clean);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setCodeError(tr('Could not check the code, please try again.', 'تعذر التحقق من الكود، {حاول|حاولي} مرة أخرى.'));
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
+  const unlockBox = (
+    <form onSubmit={unlock} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[#D4AF37]/60 shadow-md space-y-3">
+      <h2 className="font-bold text-lg text-[var(--ink)] flex items-center gap-2">
+        <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
+        {tr('Do you have the activation code?', 'هل {معك|معكِ} كود التفعيل؟')}
+      </h2>
+      {!pending && (
+        <div>
+          <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('The email you registered with *', 'البريد الذي {سجّلت|سجّلتِ} به *')}</label>
+          <input type="email" dir="ltr" value={claimEmail} onChange={(e) => setClaimEmail(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+        </div>
+      )}
+      <div>
+        <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Activation code *', 'كود التفعيل *')}</label>
+        <input dir="ltr" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={20} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white tracking-widest font-bold text-center" />
+      </div>
+      {codeError && <p className="text-xs text-red-600">{codeError}</p>}
+      <button type="submit" disabled={unlocking} className="w-full py-3.5 rounded-xl [background:var(--btn)] text-[var(--btnInk)] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+        {unlocking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4 text-[#D4AF37]" />}
+        {tr('Show my certificate', '{أظهر|أظهري} {شهادتي|شهادتي}')}
+      </button>
+    </form>
+  );
 
   const download = () => {
     const c = canvasRef.current;
@@ -156,7 +234,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     );
   }
 
-  if (!ws || (!ws.active && !cert)) {
+  if (!ws || (!ws.active && !cert && !ws.hold)) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <Award className="w-12 h-12 mx-auto text-[#D4AF37]" />
@@ -280,9 +358,23 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               </button>
             )}
           </form>
+        ) : pending ? (
+          <div className="space-y-4">
+            <div className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-emerald-300 shadow-md space-y-2 text-center">
+              <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600" />
+              <h2 className="font-bold text-lg text-[var(--ink)]">{tr('You are registered ✅', 'تم {تسجيلك|تسجيلكِ} بنجاح ✅')}</h2>
+              <p className="text-sm text-[var(--ink)]">
+                {tr('Your certificate is ready. You will receive the activation code soon. Enter it here to get your certificate.', '{شهادتك|شهادتكِ} جاهزة. {ستحصل|ستحصلين} على كود التفعيل قريبًا، {أدخله|أدخليه} هنا {لتظهر|لتظهر} {شهادتك|شهادتكِ}.')}
+              </p>
+            </div>
+            {unlockBox}
+          </div>
+        ) : ws.hold && !ws.active ? (
+          unlockBox
         ) : (
+          <>
           <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
-            <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
+            <h2 className="font-bold text-lg text-[var(--ink)]">{ws.hold ? tr('Register for your certificate', '{سجّل|سجّلي} للحصول على {شهادتك|شهادتكِ}') : tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
             <div>
               <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Write your full name as you want it on the certificate *', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة *')}</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
@@ -325,9 +417,11 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
             {error && <p className="text-xs text-red-600">{error}</p>}
             <button type="submit" disabled={sending} className="w-full py-3.5 rounded-xl [background:var(--btn)] text-[var(--btnInk)] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4 text-[#D4AF37]" />}
-              {tr('Get my certificate', '{احصل|احصلي} على {شهادتك|شهادتكِ}')}
+              {ws.hold ? tr('Register', '{سجّل|سجّلي} الآن') : tr('Get my certificate', '{احصل|احصلي} على {شهادتك|شهادتكِ}')}
             </button>
           </form>
+          {ws.hold && unlockBox}
+          </>
         )}
 
       </div>

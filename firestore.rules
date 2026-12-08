@@ -454,6 +454,24 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // كود تفعيل الشهادة: الإدارة تنشئه، والزائرة تتحقق منه بكتابته (لا يمكن سرد الأكواد)
+    match /cert_unlock/{codeId} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // الشهادة المؤجلة: رقم الشهادة محفوظ ببريد صاحبتها حتى تستلمها بالكود من أي جهاز
+    match /cert_claims/{claimId} {
+      allow create: if request.resource.data.keys().hasOnly(['serial', 'workshopId', 'name', 'issuedAt']) &&
+        request.resource.data.serial is string &&
+        exists(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)) &&
+        get(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)).data.workshopId == request.resource.data.workshopId &&
+        get(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)).data.name == request.resource.data.name &&
+        claimId.matches('^' + request.resource.data.workshopId + '_e_[a-z0-9_]+$');
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+    }
+
     // الشهادة: بيانات التحقق العامة (الاسم والورشة والتاريخ)، تُنشأ مع التسجيل نفسه ولا تُعدّل
     match /certificates/{serial} {
       allow create: if serial.matches('^EZ-[0-9]{4}-[A-Z0-9]{6}$') &&
