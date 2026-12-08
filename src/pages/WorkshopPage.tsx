@@ -362,9 +362,9 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           <div className="space-y-4">
             <div className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-emerald-300 shadow-md space-y-2 text-center">
               <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600" />
-              <h2 className="font-bold text-lg text-[var(--ink)]">{tr('You are registered ✅', 'تم {تسجيلك|تسجيلكِ} بنجاح ✅')}</h2>
+              <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Thank you! Registration successful ✅', 'شكرًا لكم، تم التسجيل بنجاح ✅')}</h2>
               <p className="text-sm text-[var(--ink)]">
-                {tr('Your certificate is ready. You will receive the activation code soon. Enter it here to get your certificate.', '{شهادتك|شهادتكِ} جاهزة. {ستحصل|ستحصلين} على كود التفعيل قريبًا، {أدخله|أدخليه} هنا {لتظهر|لتظهر} {شهادتك|شهادتكِ}.')}
+                {tr('The activation code will be sent to you within two days at most.', 'سيتم إرسال كود التفعيل لكم في مدة أقصاها يومين.')}
               </p>
             </div>
             {unlockBox}
