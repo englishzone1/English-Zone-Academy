@@ -295,7 +295,7 @@ function MainApp() {
           return <LibraryPage key={currentRoute} navigate={navigate} focusId={currentRoute.slice('library/'.length)} />;
         }
         if (currentRoute.startsWith('workshop/')) {
-          return <WorkshopPage workshopId={currentRoute.slice('workshop/'.length)} navigate={navigate} />;
+          return <WorkshopPage workshopId={currentRoute.slice('workshop/'.length).split(/[/?]/)[0]} navigate={navigate} />;
         }
         if (currentRoute === 'verify' || currentRoute.startsWith('verify/')) {
           return <VerifyCertificatePage serial={decodeURIComponent(currentRoute.slice('verify/'.length))} navigate={navigate} />;

@@ -40,6 +40,8 @@ export interface Workshop {
   createdAt: string;
   // شهادة كورس: الاختبارات التي تُحسب منها النسبة، والحد الأدنى للنجاح
   course?: { tests: string[]; min: number };
+  // الشهادة لا تظهر بعد التسجيل حتى تُدخل الطالبة كود التفعيل الذي تعلنه الإدارة
+  hold?: boolean;
 }
 
 export interface WorkshopReg {
@@ -283,6 +285,7 @@ export const workshopService = {
     if (w.template !== undefined) data.template = w.template;
     if (w.type) data.type = w.type;
     if (w.theme) data.theme = w.theme;
+    data.hold = !!w.hold;
     if (w.course) data.course = { tests: (w.course.tests || []).map(String).slice(0, 20), min: Math.max(0, Math.min(100, Number(w.course.min) || 0)) };
     else if (w.type === 'certificate' && w.id) data.course = deleteField();
     await setDoc(doc(db, 'workshops', id), data, { merge: true });
@@ -329,7 +332,41 @@ export const workshopService = {
     await setDoc(doc(db, 'workshop_regs', serial), reg);
     const cert: CertificateRecord = { serial, workshopId: w.id, workshopTitle: w.title, name: reg.name, issuedAt };
     await setDoc(doc(db, 'certificates', serial), cert);
+    // شهادة مؤجلة: نحفظ رقمها بالبريد حتى تستلمها من أي جهاز بعد كود التفعيل
+    if (w.hold) {
+      const k = emailKey(reg.email);
+      if (k) await setDoc(doc(db, 'cert_claims', `${w.id}_${k}`), { serial, workshopId: w.id, name: reg.name, issuedAt }).catch(() => undefined);
+    }
     return cert;
+  },
+
+  // كود التفعيل: cert_unlock/{workshopId}_{CODE} (الإدارة تنشئه، ولا أحد يستطيع سرد الأكواد)
+  async codeOk(workshopId: string, code: string): Promise<boolean> {
+    const c = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length < 4) return false;
+    const snap = await getDoc(doc(db, 'cert_unlock', `${workshopId}_${c}`));
+    return snap.exists();
+  },
+  async findHeld(workshopId: string, email: string): Promise<CertificateRecord | null> {
+    const k = emailKey(email);
+    if (!k) return null;
+    const snap = await getDoc(doc(db, 'cert_claims', `${workshopId}_${k}`));
+    if (!snap.exists()) return null;
+    const d = snap.data() as any;
+    const c = await this.getCertificate(d.serial);
+    return c;
+  },
+  async getCode(workshopId: string): Promise<string> {
+    const snap = await getDocs(query(collection(db, 'cert_unlock'), where('workshopId', '==', workshopId)));
+    const rows = snap.docs.map((d) => d.data() as any).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return rows[0]?.code || '';
+  },
+  async newCode(workshopId: string): Promise<string> {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'EZ';
+    for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
+    await setDoc(doc(db, 'cert_unlock', `${workshopId}_${code}`), { workshopId, code, createdAt: new Date().toISOString() });
+    return code;
   },
 
   // شهادة الكورس: الاسم والنسبة من قائمة الإدارة، والطالبة تكتب رقمها وتقييمها فقط
