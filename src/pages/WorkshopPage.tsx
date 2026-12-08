@@ -364,7 +364,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600" />
               <h2 className="font-bold text-lg text-[var(--ink)]">{tr('Thank you! Registration successful ✅', 'شكرًا لكم، تم التسجيل بنجاح ✅')}</h2>
               <p className="text-sm text-[var(--ink)]">
-                {tr('The activation code will be sent to you within two days at most.', 'سيتم إرسال كود التفعيل لكم في مدة أقصاها يومين.')}
+                {tr('The activation code will be sent to you within two days at most.', 'سيتم إرسال كود التفعيل لكم في مدة أقصاها يومان.')}
               </p>
             </div>
             {unlockBox}
