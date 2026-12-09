@@ -328,7 +328,8 @@ service cloud.firestore {
     match /contact_messages/{messageId} {
       // المعلمة أو الأكاديمية ترسل رسالة في محادثة طالبة
       allow create: if isValidId(messageId) && isSignedIn() &&
-        request.resource.data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'status', 'submittedAt', 'studentId', 'teacherId', 'audioParts', 'audioSeconds', 'from']) &&
+        request.resource.data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'status', 'submittedAt', 'studentId', 'teacherId', 'audioParts', 'audioSeconds', 'from', 'image']) &&
+        (!('image' in request.resource.data) || (request.resource.data.image is string && request.resource.data.image.size() <= 720000 && request.resource.data.image.matches('^data:image/(jpeg|png|webp);base64,.*') && 'studentId' in request.resource.data)) &&
         request.resource.data.studentId is string && request.resource.data.studentId.size() > 0 &&
         request.resource.data.status == 'new' &&
         request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000 &&
@@ -342,7 +343,8 @@ service cloud.firestore {
       // الزائرة من صفحة التواصل، أو الطالبة في محادثتها
       allow create: if isValidId(messageId) &&
         request.resource.data.get('from', 'student') == 'student' &&
-        request.resource.data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'status', 'submittedAt', 'studentId', 'teacherId', 'audioParts', 'audioSeconds', 'from']) &&
+        request.resource.data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'status', 'submittedAt', 'studentId', 'teacherId', 'audioParts', 'audioSeconds', 'from', 'image']) &&
+        (!('image' in request.resource.data) || (request.resource.data.image is string && request.resource.data.image.size() <= 720000 && request.resource.data.image.matches('^data:image/(jpeg|png|webp);base64,.*') && 'studentId' in request.resource.data)) &&
         (!('audioParts' in request.resource.data) || (request.resource.data.audioParts is int && request.resource.data.audioParts >= 1 && request.resource.data.audioParts <= 6 && 'studentId' in request.resource.data)) &&
         (!('teacherId' in request.resource.data) || (isSignedIn() && request.resource.data.teacherId == myProfile().get('teacherId', ''))) &&
         request.resource.data.status == 'new' &&

@@ -167,7 +167,7 @@ export const AdminMessagesManager: React.FC<Props> = ({ onNotice, teacherMode = 
     }
   }, [activeId, activeMsgs.length]);
 
-  const send = async (text: string, audio: RecordedAudio | null) => {
+  const send = async (text: string, audio: RecordedAudio | null, image?: string | null) => {
     if (!activeId) return;
     const p = people[activeId];
     const studentTeacher = teacherMode ? uid : p?.teacherId || activeMsgs.find((m) => m.teacherId)?.teacherId;
@@ -178,14 +178,15 @@ export const AdminMessagesManager: React.FC<Props> = ({ onNotice, teacherMode = 
       name: teacherMode ? (user as any)?.fullName || tr('Teacher', 'المعلم') : 'English Zone Academy',
       email: firebaseUser?.email || '',
       text,
-      audio
+      audio,
+      image
     });
     // تنبيه الطالبة بالبريد
     notifyNewMessage({
       toEmail: p?.email,
       toName: p?.name,
       fromName: teacherMode ? (user as any)?.fullName || 'معلمتك' : 'English Zone Academy',
-      preview: text.trim() || '🎙️ رسالة صوتية'
+      preview: text.trim() || (image ? '🖼️ صورة' : '🎙️ رسالة صوتية')
     });
   };
 

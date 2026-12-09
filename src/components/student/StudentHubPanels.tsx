@@ -192,10 +192,10 @@ export const StudentMessages: React.FC<{ uid: string; name: string; email: strin
     return unsub;
   }, [uid]);
 
-  const send = async (text: string, audio: RecordedAudio | null) => {
-    await sendChatMessage({ from: 'student', studentId: uid, teacherId, name, email, text, audio });
+  const send = async (text: string, audio: RecordedAudio | null, image?: string | null) => {
+    await sendChatMessage({ from: 'student', studentId: uid, teacherId, name, email, text, audio, image });
     // تنبيه المعلمة والأكاديمية بالبريد
-    const preview = text.trim() || '🎙️ رسالة صوتية';
+    const preview = text.trim() || (image ? '🖼️ صورة' : '🎙️ رسالة صوتية');
     if (teacherId && teacherEmail) notifyNewMessage({ toEmail: teacherEmail, toName: teacherName, fromName: name, preview });
     getAcademyNotifyEmail().then((to) => notifyNewMessage({ toEmail: to, toName: 'English Zone', fromName: name, preview }));
   };
