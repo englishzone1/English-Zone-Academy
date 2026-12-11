@@ -313,8 +313,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="back" id="backTS">⬅ Back</button>
     <h2>Tests <span class="arh">الاختبارات حسب المراحل</span></h2>
     <button class="lesson" id="tL1">A1 level 1<b class="ar">المرحلة الأولى: اختبارات الوحدات 1–4 والاختبارات السريعة</b><span>File Tests 1–4 + Quick Tests 2–4</span></button>
-    <button class="lesson" id="tL2">A1 level 2<b class="ar">المرحلة الثانية: اختبارات الوحدات 5–8 والاختبار السريع 5 والاختبار المرحلي 1–6</b><span>File Tests 5–8 + Quick Test 5 + Progress Test 1–6</span></button>
-    <button class="lesson" id="tL3">A1 level 3<b class="ar">المرحلة الثالثة: اختبارات الوحدات 9–12 والاختبار المرحلي 7–12 والنهائي</b><span>File Tests 9–12 + Progress Test 7–12 + Final exam</span></button>
+    <button class="lesson" id="tL2">A1 level 2<b class="ar">المرحلة الثانية: اختبارات الوحدات 5–8 والاختبارات السريعة 5–8 والاختبار المرحلي 1–6</b><span>File Tests 5–8 + Quick Tests 5–8 + Progress Test 1–6</span></button>
+    <button class="lesson" id="tL3">A1 level 3<b class="ar">المرحلة الثالثة: اختبارات الوحدات 9–12 والاختبار السريع 9 والاختبار المرحلي 7–12 والنهائي</b><span>File Tests 9–12 + Quick Test 9 + Progress Test 7–12 + Final exam</span></button>
   </section>
   <section id="tests1" class="hidden"><button class="back" id="backT1">⬅ Back to Tests</button><h2>Tests – A1 level 1 <span class="arh">المرحلة الأولى: الوحدات 1–4</span></h2><div class="tlist" data-lv="1"></div></section>
   <section id="tests2" class="hidden"><button class="back" id="backT2">⬅ Back to Tests</button><h2>Tests – A1 level 2 <span class="arh">المرحلة الثانية: الوحدات 5–8</span></h2><div class="tlist" data-lv="2"></div></section>
@@ -2111,7 +2111,7 @@ function build(root,secs,exam){
     const body = document.createElement("div"); body.className = "sec";
     s.ex.forEach(ex=>{
       const e = document.createElement("div"); e.className = "ex";
-      e.innerHTML = `<h4>${ex.t}<span class="score"></span></h4><p class="ins">${INSX(ex.ins)}</p>`;
+      e.innerHTML = `<h4>${ex.t}<span class="score"></span></h4>${ex.ins?`<p class="ins">${INSX(ex.ins)}</p>`:``}`;
       if(ex.pics&&ex.pics.some(k=>IMG[k])) e.innerHTML += `<div class="prow">${ex.pics.filter(k=>IMG[k]).map(k=>`<img class="pic" src="${IMG[k]}" alt="">`).join("")}</div>`;
       if(ex.video){ const m=String(ex.video).match(/\/d\/([^/?]+)/); e.innerHTML += m ? `<div class="vid"><iframe src="https://drive.google.com/file/d/${m[1]}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="audlink" href="${ex.video}" target="_blank" rel="noopener" dir="rtl">إذا لم يظهر الفيديو، اضغطي هنا لفتحه في صفحة جديدة 🔗</a>` : `<p class="aud"><a href="${ex.video}" target="_blank" rel="noopener">▶ Watch the video</a></p>`; }
       if(ex.mp3) e.innerHTML += audHTML(ex.mp3,ex.mp3n||`Listen`);
@@ -3625,7 +3625,283 @@ const QT5={id:`QT5`,lv:2,cls:`u5`,title:`Quick Test 5`,ar:`الاختبار ال
   ]}
  ]}
 ]};
-const TESTS=[FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,FT6,PT1,FT7,FT8,FT9,FT10,FT11,FT12,PT2,END];
+const QT6={id:`QT6`,lv:2,cls:`u6`,title:`Quick Test 6`,ar:`الاختبار السريع للوحدة السادسة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 6`,parts:[
+ {name:`Grammar`, review:`Grammar: File 6`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`A: Does Maria live in a flat? B: No, she ___.`,[`not`,`don't`,`doesn't`],2),
+   TQ.mc(`I ___ drink tea.`,[`don't never`,`never`,`not`],1),
+   TQ.mc(`What ___ do you go to bed?`,[`time`,`is time`,`is the time`],0),
+   TQ.mc(`___ Rita live?`,[`Where does`,`Where is`,`Where do`],0),
+   TQ.mc(`Huang ___ work in an office.`,[`don't usually`,`doesn't usually`,`usually`],1),
+   TQ.mc(`___ coffee?`,[`Does he drinks`,`Is he drink`,`Does he drink`],2),
+   TQ.mc(`My father ___ newspapers.`,[`don't read`,`reads not`,`doesn't read`],2),
+   TQ.mc(`A: Do you work in a factory? B: Yes, ___.`,[`do I`,`I am`,`I do`],2),
+   TQ.mc(`My sister ___ TV in the evening.`,[`watch`,`watchs`,`watches`],2),
+   TQ.mc(`Ravi ___ eats eggs for breakfast.`,[`sometime`,`sometimes`,`some`],1),
+   TQ.mc(`A: Does Olivia speak Turkish? B: ___.`,[`Yes, she do`,`No, she don't`,`No, she doesn't`],2),
+   TQ.mc(`She ___ lunch in restaurants.`,[`eats never`,`never eat`,`never eats`],2),
+   TQ.mc(`My brother ___ French and German at university.`,[`study`,`studys`,`studies`],2),
+   TQ.mc(`He's a waiter. He ___ his job.`,[`like`,`likes`,`don't like`],1),
+   TQ.mc(`What ___ your sister eat for breakfast?`,[`do`,`does`,`is`],1),
+   TQ.mc(`Marcia ___ at a quarter to seven.`,[`gets up always`,`always gets up`,`gets always up`],1),
+   TQ.mc(`Does your brother ___ to the gym at the weekend?`,[`go`,`goes`,`go's`],0),
+   TQ.mc(`___ you listen to the radio sometimes?`,[`Do`,`Does`,`Are`],0),
+   TQ.mc(`Chris and his wife ___ two children.`,[`have`,`has`,`does`],0),
+   TQ.mc(`A: Does your brother live at home? B: Yes, he ___.`,[`live`,`lives`,`does`],2)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 6`, ex:[
+  {t:`a. Which word is different from the bold word?`, ins:``, ea:`اختاري الكلمة التي ليست من نفس مجموعة الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>journalist</b> → `,inl:1},{sel:`school`,o:[`factory worker`,`school`,`shop assistant`]}]},
+   {p:[{html:`<b>lunch</b> → `,inl:1},{sel:`housework`,o:[`breakfast`,`housework`,`dinner`]}]},
+   {p:[{html:`<b>factory</b> → `,inl:1},{sel:`waiter`,o:[`waiter`,`home`,`restaurant`]}]},
+   {p:[{html:`<b>in the street</b> → `,inl:1},{sel:`go shopping`,o:[`in a restaurant`,`in an office`,`go shopping`]}]},
+   {p:[{html:`<b>teacher</b> → `,inl:1},{sel:`factory`,o:[`receptionist`,`taxi driver`,`factory`]}]},
+   {p:[{html:`<b>always</b> → `,inl:1},{sel:`finish`,o:[`sometimes`,`never`,`finish`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Ketlin always has ___ at work.`,[`breakfast`,`office`,`gym`],0),
+   TQ.mc(`Amany's a ___. She works in a school.`,[`waiter`,`teacher`,`police officer`],1),
+   TQ.mc(`Markos is a receptionist in ___.`,[`a shop`,`the street`,`an office`],2),
+   TQ.mc(`I ___ work at five o'clock.`,[`do`,`finish`,`time`],1),
+   TQ.mc(`Samuel works in a ___.`,[`bank`,`office`,`waiter`],0),
+   TQ.mc(`Theo works as a ___ assistant.`,[`factory`,`shop`,`taxi`],1)
+  ]},
+  {t:`c. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`What time do you usually ___?`,[`go homework`,`do homework`,`make homework`],1),
+   TQ.mc(`Where do you ___?`,[`home`,`work`,`bed`],1),
+   TQ.mc(`Does he sometimes ___ a big lunch?`,[`do`,`go`,`have`],2),
+   TQ.mc(`In the morning, do you have a ___?`,[`TV`,`breakfast`,`shower`],2),
+   TQ.mc(`Does Mika usually have a ___ in the afternoon?`,[`lunch`,`coffee`,`work`],1),
+   TQ.mc(`Do you ___the gym at the weekend?`,[`do`,`go to`,`make`],1),
+   TQ.mc(`Do you always make ___ in the evening?`,[`dinner`,`housework`,`a shower`],0),
+   TQ.mc(`Does Peter always ___ TV in the evening?`,[`have`,`watch`,`watches`],1)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 6`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`teach[es]   ·   writ[es]   ·   watch[es]`,[`teach[es]`,`writ[es]`,`watch[es]`],1),
+   TQ.mcS(`[y]es   ·   b[eau]tiful   ·   [u]sually`,[`[y]es`,`b[eau]tiful`,`[u]sually`],0),
+   TQ.mcS(`writ[es]   ·   lik[es]   ·   do[es]`,[`writ[es]`,`lik[es]`,`do[es]`],2),
+   TQ.mcS(`[y]oung   ·   st[u]dent   ·   [y]ellow`,[`[y]oung`,`st[u]dent`,`[y]ellow`],1),
+   TQ.mcS(`liv[es]   ·   relax[es]   ·   finish[es]`,[`liv[es]`,`relax[es]`,`finish[es]`],0)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`company`,[`COM-pan-y`,`com-PAN-y`,`com-pan-Y`],0),
+   TQ.mc(`assistant`,[`a-ssis-TANT`,`A-ssis-tant`,`a-SSIS-tant`],2),
+   TQ.mc(`usually`,[`US-ual-ly`,`us-ual-LY`,`us-UAL-ly`],0),
+   TQ.mc(`magazine`,[`ma-ga-ZINE`,`ma-GA-zine`,`MA-ga-zine`],0),
+   TQ.mc(`hospital`,[`HOS-pi-tal`,`hos-PI-tal`,`hos-pi-TAL`],0)
+  ]}
+ ]}
+]};
+const QT7={id:`QT7`,lv:2,cls:`u7`,title:`Quick Test 7`,ar:`الاختبار السريع للوحدة السابعة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 7`,parts:[
+ {name:`Grammar`, review:`Grammar: File 7`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`___ does your brother start university?`,[`What`,`Who`,`When`],2),
+   TQ.mc(`Ask ___. She knows the answer!`,[`her`,`it`,`him`],0),
+   TQ.mc(`___ do you live now?`,[`When`,`Why`,`Where`],2),
+   TQ.mc(`___ you late?`,[`Do`,`Why`,`Why are`],2),
+   TQ.mc(`___ down, please. I want to talk to you.`,[`Sit`,`Sitting`,`To sit`],0),
+   TQ.mc(`___ kind of films do you like?`,[`How`,`What`,`Who`],1),
+   TQ.mc(`How old ___ your girlfriend?`,[`is`,`are`,`does`],0),
+   TQ.mc(`___ you meet your friends on Saturdays?`,[`Are`,`Is`,`Do`],2),
+   TQ.mc(`A: ___ do you usually have dinner with? B: My children.`,[`How`,`Who`,`When`],1),
+   TQ.mc(`___ live in Mexico City.`,[`They're`,`Us`,`We`],2),
+   TQ.mc(`___ do you usually go to the gym?`,[`Are`,`What time`,`Who`],1),
+   TQ.mc(`___ talk.`,[`Aren't`,`Don't`,`Not`],1),
+   TQ.mc(`My neighbours are very nice. I like ___.`,[`they`,`him`,`them`],2),
+   TQ.mc(`___the shop near here?`,[`Are`,`Is`,`Where`],1),
+   TQ.mc(`A: Do you want to play my new computer game again? B: No, thanks. I don't like ___.`,[`us`,`it`,`we`],1),
+   TQ.mc(`___ to work by car each day?`,[`How do you travel`,`Are you travel`,`Do you travel`],2),
+   TQ.mc(`___ here!`,[`Come`,`Do`,`Don't`],0),
+   TQ.mc(`___ your friend's name?`,[`How spell you`,`How you do spell`,`How do you spell`],2),
+   TQ.mc(`What time ___?`,[`it is now`,`is it now`,`now it is`],1),
+   TQ.mc(`Please, listen to ___.`,[`I`,`she`,`me`],2)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 7`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`We ___ TV in the evening.`,[`do`,`go out`,`watch`],2),
+   TQ.mc(`What's the ___ today?`,[`date`,`birthday`,`month`],0),
+   TQ.mc(`I ___ Jennifer Lawrence is great!`,[`like`,`think`,`prefer`],1),
+   TQ.mc(`Are you ___? Isn't it the sixth today?`,[`definitely`,`sure`,`think`],1),
+   TQ.mc(`Do you ___ sport at the weekend?`,[`do`,`go`,`make`],0),
+   TQ.mc(`It's the ___ of April.`,[`five`,`fifth`,`fifteen`],1),
+   TQ.mc(`My mother's ___ is on 20th June.`,[`birthday`,`birthdate`,`month`],0),
+   TQ.mc(`I don't like science fiction films. I ___ dramas.`,[`likes`,`act`,`prefer`],2),
+   TQ.mc(`They always go ___ on Saturday.`,[`out`,`swim`,`travel`],0),
+   TQ.mc(`We leave on the ___ of August.`,[`nine`,`nineteen`,`ninth`],2)
+  ]},
+  {t:`b. Which word goes with the bold word?`, ins:``, ea:`اختاري الكلمة أو العبارة التي تأتي مع الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>go out</b> → `,inl:1},{sel:`at night`,o:[`at night`,`home`,`the theatre`]}]},
+   {p:[{html:`<b>stay</b> → `,inl:1},{sel:`at home`,o:[`to the beach`,`at home`,`friends`]}]},
+   {p:[{html:`<b>do</b> → `,inl:1},{sel:`sport`,o:[`swimming`,`sport`,`tennis`]}]},
+   {p:[{html:`<b>go</b> → `,inl:1},{sel:`to the cinema`,o:[`in the mountains`,`to the cinema`,`walk`]}]},
+   {p:[{html:`<b>meet</b> → `,inl:1},{sel:`friends`,o:[`a station`,`to the beach`,`friends`]}]}
+  ]},
+  {t:`c. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Beatriz ___ the piano every day.`,[`does`,`sits`,`plays`],2),
+   TQ.mc(`How do you ___ at the weekend?`,[`stay`,`meet`,`relax`],2),
+   TQ.mc(`Do you want to go ___ for dinner? There's a new Chinese restaurant in Park Street.`,[`out`,`with`,`in`],0),
+   TQ.mc(`In my ___ time, I always read books.`,[`morning`,`free`,`work`],1),
+   TQ.mc(`A: What's your favourite kind of film? B: I love ___ films.`,[`action`,`animations`,`westerns`],0)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 7`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`ch[air]   ·   wh[ere]   ·   h[ere]`,[`ch[air]`,`wh[ere]`,`h[ere]`],2),
+   TQ.mcS(`[h]ome   ·   [w]atch   ·   [wh]o`,[`[h]ome`,`[w]atch`,`[wh]o`],1),
+   TQ.mcS(`t[ow]n   ·   [ou]t   ·   c[ou]ntry`,[`t[ow]n`,`[ou]t`,`c[ou]ntry`],2),
+   TQ.mcS(`[th]ree   ·   [th]ey   ·   [Th]ursday`,[`[th]ree`,`[th]ey`,`[Th]ursday`],1),
+   TQ.mcS(`al[w]ays   ·   [wh]o   ·   [wh]en`,[`al[w]ays`,`[wh]o`,`[wh]en`],1)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`January`,[`JAN-ua-ry`,`jan-UA-ry`,`jan-ua-RY`],0),
+   TQ.mc(`animation`,[`A-ni-ma-tion`,`a-ni-MA-tion`,`a-ni-ma-TION`],1),
+   TQ.mc(`seventeenth`,[`SE-ven-teenth`,`se-VEN-teenth`,`se-ven-TEENTH`],2),
+   TQ.mc(`October`,[`oc-to-BER`,`oc-TO-ber`,`OC-to-ber`],1),
+   TQ.mc(`comedies`,[`COM-ed-ies`,`com-ed-IES`,`com-ED-ies`],0)
+  ]}
+ ]}
+]};
+const QT8={id:`QT8`,lv:2,cls:`u8`,title:`Quick Test 8`,ar:`الاختبار السريع للوحدة الثامنة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 8`,parts:[
+ {name:`Grammar`, review:`Grammar: File 8`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Where ___ I park my car?`,[`can`,`is`,`can't`],0),
+   TQ.mc(`Stephan loves ___ at the weekend.`,[`cycle`,`cycling`,`cycleing`],1),
+   TQ.mc(`A: Can I use my mobile phone here? B: No, ___. I'm sorry.`,[`you can't use`,`you can't`,`you don't`],1),
+   TQ.mc(`Marta doesn't like ___ TV.`,[`watches`,`watching`,`watch`],1),
+   TQ.mc(`My brother doesn't like ___ out.`,[`go eat`,`eat`,`eating`],2),
+   TQ.mc(`You ___ football in the park.`,[`can't play`,`can't to play`,`can't playing`],0),
+   TQ.mc(`Do you ___?`,[`driving like`,`like drive`,`like driving`],2),
+   TQ.mc(`I'm sorry. You ___ take photos here.`,[`can't`,`don't can`,`can't to`],0),
+   TQ.mc(`Do you like ___?`,[`shop`,`shoping`,`shopping`],2),
+   TQ.mc(`At work, I ___ at 3.30 on Fridays.`,[`can home go`,`go home can`,`can go home`],2),
+   TQ.mc(`What music do you like ___?`,[`to listen`,`listening`,`listening to`],2),
+   TQ.mc(`___ buy a Spanish newspaper in this shop?`,[`Can I`,`I can`,`Can I to`],0),
+   TQ.mc(`My mother ___ flying.`,[`can't like`,`don't like`,`doesn't like`],2),
+   TQ.mc(`They ___ doing housework.`,[`hating`,`to hate`,`hate`],2),
+   TQ.mc(`Do you like ___?`,[`swim`,`swiming`,`swimming`],2),
+   TQ.mc(`Can ___ with me?`,[`come my friend`,`my friend come`,`my friend to come`],1),
+   TQ.mc(`What ___ at the weekend?`,[`do they like do`,`like they doing`,`do they like doing`],2),
+   TQ.mc(`You ___ nice vegetables here.`,[`can't to buy`,`can buy`,`can buying`],1),
+   TQ.mc(`A: Do you like camping? B: Yes, I ___ it.`,[`hate`,`don't like`,`love`],2),
+   TQ.mc(`My father hates ___ in the city.`,[`drive`,`driving`,`driveing`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 8`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`David hates ___ TV series.`,[`watching`,`going`,`having`],0),
+   TQ.mc(`Yes, you can ___ by bank card.`,[`do`,`pay`,`use`],1),
+   TQ.mc(`My friend loves ___ shoes.`,[`buying`,`shopping`,`paying`],0),
+   TQ.mc(`You can ___ the internet here.`,[`take`,`use`,`pay`],1),
+   TQ.mc(`Emily hates ___ in the mountains.`,[`camping`,`doing`,`watching`],0),
+   TQ.mc(`You can ___ a coffee here.`,[`have`,`pay`,`use`],0),
+   TQ.mc(`Alice likes ___ yoga.`,[`doing`,`going`,`playing`],0),
+   TQ.mc(`Where can I ___ money in this town?`,[`take`,`have`,`change`],2),
+   TQ.mc(`Enrique loves ___ out in restaurants.`,[`eating`,`going`,`meeting`],0),
+   TQ.mc(`I'm sorry. You can't ___ your mobile phone here.`,[`play`,`take`,`use`],2)
+  ]},
+  {t:`b. Which word goes with the bold word?`, ins:``, ea:`اختاري الكلمة أو العبارة التي تأتي مع الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>do</b> → `,inl:1},{sel:`yoga`,o:[`to the gym`,`photos`,`yoga`]}]},
+   {p:[{html:`<b>watch</b> → `,inl:1},{sel:`TV series`,o:[`TV series`,`books`,`music`]}]},
+   {p:[{html:`<b>have</b> → `,inl:1},{sel:`a coffee`,o:[`a coffee`,`a parking`,`a work`]}]},
+   {p:[{html:`<b>go</b> → `,inl:1},{sel:`walking`,o:[`walking`,`sleeping`,`watching TV`]}]},
+   {p:[{html:`<b>drive</b> → `,inl:1},{sel:`fast`,o:[`work`,`fast`,`school`]}]},
+   {p:[{html:`<b>use</b> → `,inl:1},{sel:`your mobile phone`,o:[`money`,`TV`,`your mobile phone`]}]},
+   {p:[{html:`<b>make</b> → `,inl:1},{sel:`lunch`,o:[`emails`,`sport`,`lunch`]}]},
+   {p:[{html:`<b>buy</b> → `,inl:1},{sel:`clothes`,o:[`clothes`,`the cinema`,`sport`]}]},
+   {p:[{html:`<b>play</b> → `,inl:1},{sel:`the piano`,o:[`the piano`,`yoga`,`friends`]}]},
+   {p:[{html:`<b>take</b> → `,inl:1},{sel:`photos`,o:[`photos`,`an email`,`the cinema`]}]}
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 8`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`b[u]ll   ·   f[oo]d   ·   c[oo]k`,[`b[u]ll`,`f[oo]d`,`c[oo]k`],1),
+   TQ.mcS(`th[ing]   ·   s[ing]   ·   r[un]`,[`th[ing]`,`s[ing]`,`r[un]`],2),
+   TQ.mcS(`f[a]st   ·   c[ar]   ·   c[o]mputer`,[`f[a]st`,`c[ar]`,`c[o]mputer`],2),
+   TQ.mcS(`do[ing]   ·   so[on]   ·   go[ing]`,[`do[ing]`,`so[on]`,`go[ing]`],1),
+   TQ.mcS(`sch[oo]l   ·   t[oo]   ·   g[oo]d`,[`sch[oo]l`,`t[oo]`,`g[oo]d`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`cinema`,[`ci-ne-MA`,`ci-NE-ma`,`CI-ne-ma`],2),
+   TQ.mc(`practical`,[`PRAC-ti-cal`,`prac-TI-cal`,`prac-ti-CAL`],0),
+   TQ.mc(`internet`,[`IN-ter-net`,`in-TER-net`,`in-ter-NET`],0),
+   TQ.mc(`travelling`,[`tra-vell-ING`,`tra-VELL-ing`,`TRA-vell-ing`],2),
+   TQ.mc(`piano`,[`PI-a-no`,`pi-A-no`,`pi-a-NO`],1)
+  ]}
+ ]}
+]};
+const QT9={id:`QT9`,lv:3,cls:`u9`,title:`Quick Test 9`,ar:`الاختبار السريع للوحدة التاسعة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 9`,parts:[
+ {name:`Grammar`, review:`Grammar: File 9`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Vanya ___ a shower in the morning.`,[`always has`,`having always`,`is always having`],0),
+   TQ.mc(`What ___?`,[`are you watching`,`are you watch`,`you watching`],0),
+   TQ.mc(`A: Would you like to go out tonight? B: Yes, ___.`,[`I love`,`I love to`,`I'd love to`],2),
+   TQ.mc(`It ___ at the moment.`,[`rains`,`raining`,`isn't raining`],2),
+   TQ.mc(`Where is your brother ___ now?`,[`live`,`living`,`lives`],1),
+   TQ.mc(`A: Are you watching TV? B: No, I'm not. I ___.`,[`is working`,`work`,`am working`],2),
+   TQ.mc(`Maya ___ music in her bedroom.`,[`listens`,`listening to`,`is listening to`],2),
+   TQ.mc(`A: Are you ___ jeans? B: Yes, I am.`,[`wear`,`wears`,`wearing`],2),
+   TQ.mc(`___ for us?`,[`Is Antonio wait`,`Is Antonio waiting`,`Is waiting Antonio`],1),
+   TQ.mc(`___ anything important now?`,[`Do you do`,`Is you doing`,`Are you doing`],2),
+   TQ.mc(`___ in the evenings?`,[`Do you study`,`Do you studying`,`Does you study`],0),
+   TQ.mc(`Do you ___ Turkish?`,[`to speak`,`speaking`,`speak`],2),
+   TQ.mc(`Oh, no. It's ___. We can't drive to the airport.`,[`snow`,`snows`,`snowing`],2),
+   TQ.mc(`Carlos doesn't usually ___ coffee.`,[`drink`,`to drink`,`drinking`],0),
+   TQ.mc(`___ to go to the cinema with me?`,[`Are you like`,`Do you like`,`Would you like`],2),
+   TQ.mc(`I never ___ to bed late.`,[`go`,`going`,`to go`],0),
+   TQ.mc(`A: Where are you? B: I ___ the house now.`,[`leave`,`'m leaving`,`leaving`],1),
+   TQ.mc(`___ going to the concert with you?`,[`Are they`,`They are`,`Do they`],0),
+   TQ.mc(`We're ___ dinner at the moment.`,[`have`,`to have`,`having`],2),
+   TQ.mc(`A: What are you doing? B: I ___ my suitcase.`,[`'m pack`,`'m packing`,`packing`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 9`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Let's ___ at the station.`,[`do`,`have`,`meet`],2),
+   TQ.mc(`Can I ___ a car, please?`,[`arrive`,`rent`,`wait`],1),
+   TQ.mc(`She ___ her tickets online.`,[`booked`,`carried`,`waited`],0),
+   TQ.mc(`I always wear ___ when it's cold.`,[`a T-shirt`,`sunglasses`,`a coat`],2),
+   TQ.mc(`We're ___ for our flight at the airport.`,[`staying`,`travelling`,`waiting`],2),
+   TQ.mc(`A: ___ to eat outside? B: Yes, please!`,[`Can you like`,`Do you like`,`Would you like`],2),
+   TQ.mc(`Amber is wearing a blue ___.`,[`jacket`,`jeans`,`shoes`],0),
+   TQ.mc(`A: I'd like to ___ you something. B: Sure.`,[`ask`,`say`,`speak`],0),
+   TQ.mc(`I want to buy some new ___.`,[`dress`,`jeans`,`coat`],1),
+   TQ.mc(`Are you ___ in a hotel?`,[`arriving`,`leaving`,`staying`],2)
+  ]},
+  {t:`b. Which word goes with the bold word?`, ins:``, ea:`اختاري الكلمة أو العبارة التي تأتي مع الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>rent</b> → `,inl:1},{sel:`a car`,o:[`an airport`,`a train`,`a car`]}]},
+   {p:[{html:`<b>wear</b> → `,inl:1},{sel:`sunglasses`,o:[`sunglasses`,`a suitcase`,`a flight`]}]},
+   {p:[{html:`<b>hotel</b> → `,inl:1},{sel:`arrive at`,o:[`finish in`,`arrive at`,`rent`]}]},
+   {p:[{html:`<b>airport</b> → `,inl:1},{sel:`a flight`,o:[`bus stop`,`a flight`,`house`]}]},
+   {p:[{html:`<b>book</b> → `,inl:1},{sel:`tickets`,o:[`a suitcase`,`tickets`,`home`]}]},
+   {p:[{html:`<b>buy</b> → `,inl:1},{sel:`presents`,o:[`presents`,`home`,`friends`]}]},
+   {p:[{html:`<b>suit</b> → `,inl:1},{sel:`tie`,o:[`car`,`jeans`,`tie`]}]},
+   {p:[{html:`<b>waiter</b> → `,inl:1},{sel:`restaurant`,o:[`hospital`,`restaurant`,`office`]}]},
+   {p:[{html:`<b>pack</b> → `,inl:1},{sel:`a suitcase`,o:[`a taxi`,`a suitcase`,`skirt`]}]},
+   {p:[{html:`<b>hat</b> → `,inl:1},{sel:`shirt`,o:[`shirt`,`tickets`,`hotel`]}]}
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 9`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`w[or]k   ·   [o]ld   ·   sh[ir]t`,[`w[or]k`,`[o]ld`,`sh[ir]t`],1),
+   TQ.mcS(`j[ea]ns   ·   cl[ea]n   ·   sw[ea]ter`,[`j[ea]ns`,`cl[ea]n`,`sw[ea]ter`],2),
+   TQ.mcS(`s[er]ve   ·   [e]gg   ·   sk[ir]t`,[`s[er]ve`,`[e]gg`,`sk[ir]t`],1),
+   TQ.mcS(`br[ow]n   ·   c[oa]t   ·   tr[ou]sers`,[`br[ow]n`,`c[oa]t`,`tr[ou]sers`],1),
+   TQ.mcS(`sh[oe]s   ·   ph[o]ne   ·   c[oa]t`,[`sh[oe]s`,`ph[o]ne`,`c[oa]t`],0)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`tomorrow`,[`to-morr-OW`,`TO-morr-ow`,`to-MORR-ow`],2),
+   TQ.mc(`investigate`,[`IN-ves-ti-gate`,`in-VES-ti-gate`,`in-ves-TI-gate`],1),
+   TQ.mc(`experience`,[`EX-pe-ri-ence`,`ex-pe-ri-ENCE`,`ex-PE-ri-ence`],2),
+   TQ.mc(`different`,[`DIFF-er-ent`,`diff-ER-ent`,`diff-er-ENT`],0),
+   TQ.mc(`assistant`,[`a-SSIS-tant`,`A-ssis-tant`,`a-ssis-TANT`],0)
+  ]}
+ ]}
+]};
+const TESTS=[FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,QT6,FT6,PT1,QT7,FT7,QT8,FT8,QT9,FT9,FT10,FT11,FT12,PT2,END];
 
 $("cL3").onclick = ()=>show("lvl3");
 $("backL3").onclick = ()=>show("hwLevels");
