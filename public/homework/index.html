@@ -312,9 +312,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section id="tsLevels" class="hidden">
     <button class="back" id="backTS">⬅ Back</button>
     <h2>Tests <span class="arh">الاختبارات حسب المراحل</span></h2>
-    <button class="lesson" id="tL1">A1 level 1<b class="ar">المرحلة الأولى: اختبارات الوحدات 1–4 والاختبارات السريعة</b><span>File Tests 1–4 + Quick Tests 2–4</span></button>
+    <button class="lesson" id="tL1">A1 level 1<b class="ar">المرحلة الأولى: اختبارات الوحدات 1–4 والاختبارات السريعة 1–4</b><span>File Tests 1–4 + Quick Tests 1–4</span></button>
     <button class="lesson" id="tL2">A1 level 2<b class="ar">المرحلة الثانية: اختبارات الوحدات 5–8 والاختبارات السريعة 5–8 والاختبار المرحلي 1–6</b><span>File Tests 5–8 + Quick Tests 5–8 + Progress Test 1–6</span></button>
-    <button class="lesson" id="tL3">A1 level 3<b class="ar">المرحلة الثالثة: اختبارات الوحدات 9–12 والاختبار السريع 9 والاختبار المرحلي 7–12 والنهائي</b><span>File Tests 9–12 + Quick Test 9 + Progress Test 7–12 + Final exam</span></button>
+    <button class="lesson" id="tL3">A1 level 3<b class="ar">المرحلة الثالثة: اختبارات الوحدات 9–12 والاختبارات السريعة 9–12 والاختبار المرحلي 7–12 والنهائي</b><span>File Tests 9–12 + Quick Tests 9–12 + Progress Test 7–12 + Final exam</span></button>
   </section>
   <section id="tests1" class="hidden"><button class="back" id="backT1">⬅ Back to Tests</button><h2>Tests – A1 level 1 <span class="arh">المرحلة الأولى: الوحدات 1–4</span></h2><div class="tlist" data-lv="1"></div></section>
   <section id="tests2" class="hidden"><button class="back" id="backT2">⬅ Back to Tests</button><h2>Tests – A1 level 2 <span class="arh">المرحلة الثانية: الوحدات 5–8</span></h2><div class="tlist" data-lv="2"></div></section>
@@ -3901,7 +3901,285 @@ const QT9={id:`QT9`,lv:3,cls:`u9`,title:`Quick Test 9`,ar:`الاختبار ال
   ]}
  ]}
 ]};
-const TESTS=[FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,QT6,FT6,PT1,QT7,FT7,QT8,FT8,QT9,FT9,FT10,FT11,FT12,PT2,END];
+const QT1={id:`QT1`,lv:1,cls:`u1`,title:`Quick Test 1`,ar:`الاختبار السريع للوحدة الأولى`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 1`,parts:[
+ {name:`Grammar`, review:`Grammar: File 1`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Where ___ from?`,[`is he`,`is`,`he is`],0),
+   TQ.mc(`Hello, ___ Maria.`,[`I'm`,`I`,`am`],0),
+   TQ.mc(`A: Is she a good student? B: ___.`,[`Yes, is`,`Yes, she is`,`Yes, is she`],1),
+   TQ.mc(`A: Are you from Italy? B: ___.`,[`No, I not`,`No, am I not`,`No, I'm not`],2),
+   TQ.mc(`What's ___ name?`,[`you`,`you're`,`your`],2),
+   TQ.mc(`___ Amanda from the United States?`,[`Am`,`Are`,`Is`],2),
+   TQ.mc(`Tom ___ from France.`,[`not`,`aren't`,`isn't`],2),
+   TQ.mc(`Are ___ Yumiko?`,[`he`,`you`,`she`],1),
+   TQ.mc(`Where ___ from?`,[`you`,`you are`,`are you`],2),
+   TQ.mc(`Rio de Janeiro ___ in Brazil.`,[`it's`,`is`,`are`],1),
+   TQ.mc(`Where is ___?`,[`I`,`he`,`you`],1),
+   TQ.mc(`A: Is it from Spain? B: No, ___.`,[`it is`,`it not`,`it isn't`],2),
+   TQ.mc(`___ you from England?`,[`Am`,`Are`,`Is`],1),
+   TQ.mc(`___ in room 7.`,[`You are no`,`You not`,`You aren't`],2),
+   TQ.mc(`___ from China.`,[`Is`,`She`,`She is`],2),
+   TQ.mc(`I ___ in room 12.`,[`isn't`,`'m not`,`aren't`],1),
+   TQ.mc(`___ Melanie.`,[`I'm not`,`Am not`,`I not`],0),
+   TQ.mc(`Mo ___ Egypt.`,[`from`,`is`,`is from`],2),
+   TQ.mc(`Where ___?`,[`it is`,`are you`,`I am`],1),
+   TQ.mc(`___ Carlos?`,[`He is`,`Is he`,`Is`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 1`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Today is ___.`,[`Monday`,`monday`,`afternoon`],0),
+   TQ.mc(`Is Gilberto from ___?`,[`brazil`,`Brazil`,`brazils`],1),
+   TQ.mc(`I'm not ___.`,[`from Mexico`,`from mexico`,`of Mexico`],0),
+   TQ.mc(`She's from ___.`,[`the France`,`france`,`France`],2),
+   TQ.mc(`My birthday is on ___.`,[`afternoon`,`three`,`Friday`],2)
+  ]},
+  {t:`b. Choose the next word.`, ins:``, ea:`اختاري الكلمة التالية في السلسلة.`, items:[
+   TQ.mc(`one, two, three, ___`,[`five`,`four`,`six`],1),
+   TQ.mc(`Friday, Saturday, Sunday, ___`,[`Tuesday`,`Monday`,`Wednesday`],1),
+   TQ.mc(`five, six, seven, ___`,[`eight`,`eigth`,`eithg`],0),
+   TQ.mc(`one, three, five, ___`,[`six`,`seven`,`nine`],1),
+   TQ.mc(`Monday, Tuesday, Wednesday, ___`,[`Thurday`,`thursday`,`Thursday`],2)
+  ]},
+  {t:`c. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Can you repeat that, ___?`,[`thank you`,`please`,`sorry`],1),
+   TQ.mc(`I'm sorry, I don't ___!`,[`nice`,`repeat`,`understand`],2),
+   TQ.mc(`How can I ___ you?`,[`help`,`nice`,`sorry`],0),
+   TQ.mc(`How do you ___ your name?`,[`meet`,`repeat`,`spell`],2),
+   TQ.mc(`A: Hi, Sara! B: ___, Ana.`,[`Hello`,`Nice`,`Good`],0),
+   TQ.mc(`Open your ___, please.`,[`boards`,`books`,`pages`],1),
+   TQ.mc(`A: Bye, Emilio. B: Bye. ___ you tomorrow!`,[`Look`,`See`,`Are`],1),
+   TQ.mc(`A: Bye! B: ___!`,[`Sorry`,`Hello`,`Goodbye`],2),
+   TQ.mc(`A: ___ I'm late. B: That's OK.`,[`Sorry`,`Excuse me`,`Thanks`],0),
+   TQ.mc(`Hello. Nice to ___ you.`,[`meet`,`repeat`,`spell`],0)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 1`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`n[i]ce   ·   thr[ee]   ·   t[ea]`,[`n[i]ce`,`thr[ee]`,`t[ea]`],0),
+   TQ.mcS(`[c]ity   ·   [s]ay   ·   [sh]ower`,[`[c]ity`,`[s]ay`,`[sh]ower`],2),
+   TQ.mcS(`f[i]ve   ·   n[i]ne   ·   s[i]x`,[`f[i]ve`,`n[i]ne`,`s[i]x`],2),
+   TQ.mcS(`n[o]   ·   d[o]   ·   ph[o]ne`,[`n[o]`,`d[o]`,`ph[o]ne`],1),
+   TQ.mcS(`[sh]e   ·   Ru[ss]ia   ·   [s]even`,[`[sh]e`,`Ru[ss]ia`,`[s]even`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`afternoon`,[`AF-ter-noon`,`af-TER-noon`,`af-ter-NOON`],2),
+   TQ.mc(`Mexico`,[`me-xi-CO`,`me-XI-co`,`ME-xi-co`],2),
+   TQ.mc(`tomorrow`,[`TO-morr-ow`,`to-MORR-ow`,`to-morr-OW`],1),
+   TQ.mc(`Switzerland`,[`SWIT-zer-land`,`swit-ZER-land`,`swit-zer-LAND`],0),
+   TQ.mc(`Saturday`,[`sa-TUR-day`,`sa-tur-DAY`,`SA-tur-day`],2)
+  ]}
+ ]}
+]};
+const QT10={id:`QT10`,lv:3,cls:`u10`,title:`Quick Test 10`,ar:`الاختبار السريع للوحدة العاشرة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 10`,parts:[
+ {name:`Grammar`, review:`Grammar: File 10`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`There ___ people at Reception.`,[`aren't any`,`aren't some`,`isn't any`],0),
+   TQ.mc(`Petra ___ tired last night.`,[`wasn't`,`were`,`weren't`],0),
+   TQ.mc(`There are ___ chairs in the kitchen.`,[`any`,`some`,`a`],1),
+   TQ.mc(`Where ___ you last week?`,[`were`,`was`,`are`],0),
+   TQ.mc(`___ any shops near here.`,[`There aren't`,`There isn't`,`There are`],0),
+   TQ.mc(`___ a good view in that room.`,[`They is`,`There is`,`There are`],1),
+   TQ.mc(`Is there ___ park in this town?`,[`a`,`some`,`any`],0),
+   TQ.mc(`A: Were you in London last week? B: No, I ___.`,[`was`,`wasn't`,`weren't`],1),
+   TQ.mc(`I think there are ___ hotels in the town.`,[`not`,`some`,`any`],1),
+   TQ.mc(`___ any towels in the bathroom?`,[`Is there`,`Are there`,`There are`],1),
+   TQ.mc(`A: Was Rosa late for work this morning? B: Yes, ___.`,[`she late`,`was she`,`she was`],2),
+   TQ.mc(`Are there ___ good stories in that magazine?`,[`a`,`any`,`some`],1),
+   TQ.mc(`___ you yesterday?`,[`Where are`,`Where was`,`Where were`],2),
+   TQ.mc(`A: Is there a lift in the hotel? B: No, ___.`,[`it isn't`,`there isn't`,`there it isn't`],1),
+   TQ.mc(`Was ___ in the cinema yesterday afternoon?`,[`we`,`you`,`she`],2),
+   TQ.mc(`A: Where was your son's football match? B: It ___ the park.`,[`was in`,`were in`,`was there`],0),
+   TQ.mc(`There ___ swimming pool in the hotel.`,[`isn't a`,`isn't any`,`isn't some`],0),
+   TQ.mc(`There were ___ pictures on the walls.`,[`a`,`any`,`some`],2),
+   TQ.mc(`They ___ at home yesterday evening.`,[`wasn't`,`isn't`,`weren't`],2),
+   TQ.mc(`A: Is there a bank near here? B: No, ___.`,[`not there`,`there isn't`,`isn't there`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 10`, ex:[
+  {t:`a. Which word is different from the bold word?`, ins:``, ea:`اختاري الكلمة التي ليست من نفس مجموعة الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>a shower</b> → `,inl:1},{sel:`a garden`,o:[`a toilet`,`a garden`,`a bath`]}]},
+   {p:[{html:`<b>a museum</b> → `,inl:1},{sel:`a lift`,o:[`a park`,`a street`,`a lift`]}]},
+   {p:[{html:`<b>a light</b> → `,inl:1},{sel:`a towel`,o:[`a lamp`,`a towel`,`a remote control`]}]},
+   {p:[{html:`<b>a supermarket</b> → `,inl:1},{sel:`a street`,o:[`a spa`,`a hospital`,`a street`]}]},
+   {p:[{html:`<b>a restaurant</b> → `,inl:1},{sel:`a pillow`,o:[`Reception`,`a gift shop`,`a pillow`]}]},
+   {p:[{html:`<b>a cupboard</b> → `,inl:1},{sel:`the floor`,o:[`a table`,`a chair`,`the floor`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`You use this to go to the fifth floor.`,[`a park`,`a lamp`,`a lift`],2),
+   TQ.mc(`You usually go here to do exercise.`,[`a supermarket`,`Reception`,`a gym`],2),
+   TQ.mc(`You can see this from the window in a good hotel.`,[`a toilet`,`a view`,`a shop`],1),
+   TQ.mc(`You can stay here.`,[`a bathroom`,`a kitchen`,`a hotel`],2),
+   TQ.mc(`You use this to turn on or turn off the TV.`,[`a remote control`,`a double bed`,`wi-fi`],0),
+   TQ.mc(`There is a bath and a shower and some towels in this place.`,[`a bedroom`,`a gym`,`a bathroom`],2),
+   TQ.mc(`It is on the bed and you can sleep on it.`,[`a towel`,`a lamp`,`a pillow`],2),
+   TQ.mc(`There are waiters in this place. You can have dinner here.`,[`a restaurant`,`Reception`,`a spa`],0)
+  ]},
+  {t:`c. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Yvonne isn't ___ home at the moment.`,[`on`,`in`,`at`],2),
+   TQ.mc(`It's raining. Come ___ the umbrella.`,[`on`,`in`,`under`],2),
+   TQ.mc(`Sam and Kevin are running ___ the park.`,[`at`,`in`,`on`],1),
+   TQ.mc(`Robyn was ___ the bus this morning.`,[`in`,`at`,`on`],2),
+   TQ.mc(`There are some keys ___ my bag.`,[`at`,`between`,`in`],2),
+   TQ.mc(`My suitcase is ___ the chair.`,[`on`,`at`,`in`],0)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 10`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`wh[ere]   ·   h[ere]   ·   [air]port`,[`wh[ere]`,`h[ere]`,`[air]port`],1),
+   TQ.mcS(`r[ea]lly   ·   id[ea]   ·   w[ear]`,[`r[ea]lly`,`id[ea]`,`w[ear]`],2),
+   TQ.mcS(`y[ear]   ·   h[air]   ·   h[ere]`,[`y[ear]`,`h[air]`,`h[ere]`],1),
+   TQ.mcS(`w[e're]   ·   wh[ere]   ·   ch[air]`,[`w[e're]`,`wh[ere]`,`ch[air]`],0),
+   TQ.mcS(`h[ere]   ·   b[eer]   ·   th[ere]`,[`h[ere]`,`b[eer]`,`th[ere]`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`wonderful`,[`WON-der-ful`,`won-DER-ful`,`won-der-FUL`],0),
+   TQ.mc(`destination`,[`des-TI-na-tion`,`des-ti-NA-tion`,`DES-ti-na-tion`],1),
+   TQ.mc(`detective`,[`DE-tec-tive`,`de-TEC-tive`,`de-tec-TIVE`],1),
+   TQ.mc(`reception`,[`re-CEP-tion`,`RE-cep-tion`,`re-cep-TION`],0),
+   TQ.mc(`visitor`,[`VIS-i-tor`,`vis-I-tor`,`vis-i-TOR`],0)
+  ]}
+ ]}
+]};
+const QT11={id:`QT11`,lv:3,cls:`u11`,title:`Quick Test 11`,ar:`الاختبار السريع للوحدة الحادية عشرة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 11`,parts:[
+ {name:`Grammar`, review:`Grammar: File 11`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Georgina ___ for three hours yesterday.`,[`study`,`studied`,`studies`],1),
+   TQ.mc(`What time ___ last night?`,[`does the train arrive`,`did the train arrive`,`did the train arrived`],1),
+   TQ.mc(`They ___ to have a coffee.`,[`did stop`,`stoped`,`stopped`],2),
+   TQ.mc(`Pavel ___ lunch at home yesterday.`,[`has`,`have`,`had`],2),
+   TQ.mc(`A: Where did Maggie go for lunch? B: She ___ to a small café.`,[`went`,`goed`,`did go`],0),
+   TQ.mc(`Laura ___ help her daughter with her homework yesterday.`,[`doesn't`,`didn't`,`not`],1),
+   TQ.mc(`A: What did you do in Europe? B: I ___ a lot of beautiful places.`,[`visited`,`visitd`,`visit`],0),
+   TQ.mc(`The children didn't ___ to sleep on the plane.`,[`go`,`goed`,`went`],0),
+   TQ.mc(`I ___ at the end of the film.`,[`cryed`,`cried`,`cryd`],1),
+   TQ.mc(`Did Anita ___ Turkish at university?`,[`study`,`studies`,`studied`],0),
+   TQ.mc(`What time ___?`,[`went they`,`did they go`,`did they went`],1),
+   TQ.mc(`My brother ___ a really nice meal for dinner last night.`,[`cooking`,`cooked`,`cooks`],1),
+   TQ.mc(`Last summer, my brother ___ across the USA by train.`,[`travel`,`traveled`,`travelled`],2),
+   TQ.mc(`A: Did she get a bus to the train station? B: No, ___.`,[`she did`,`did she not`,`she didn't`],2),
+   TQ.mc(`___ in Madrid?`,[`Did they live`,`Did they lived`,`Lived they`],0),
+   TQ.mc(`We ___ the housework yesterday.`,[`did`,`went`,`got`],0),
+   TQ.mc(`Did you ___ the concert?`,[`like`,`likes`,`liked`],0),
+   TQ.mc(`Toni ___ an early flight this morning.`,[`did`,`get`,`got`],2),
+   TQ.mc(`A: Did you have breakfast? B: Yes, ___.`,[`I had`,`I did`,`I got`],1),
+   TQ.mc(`Alfonso ___ his mother last night.`,[`phone`,`phones`,`phoned`],2)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 11`, ex:[
+  {t:`a. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`I ___ a nice day at the spa yesterday.`,[`had`,`went`,`did`],0),
+   TQ.mc(`Simon ___ to Brazil last year on holiday.`,[`did`,`went`,`had`],1),
+   TQ.mc(`___ you watch TV last night?`,[`Did`,`Had`,`Went`],0),
+   TQ.mc(`Marc didn't ___ up early yesterday.`,[`got`,`stay`,`get`],2),
+   TQ.mc(`My sister ___ a taxi to the airport on Saturday.`,[`had`,`did`,`got`],2),
+   TQ.mc(`Davina didn't ___ out on Friday night.`,[`get`,`go`,`went`],1),
+   TQ.mc(`This morning, I ___ a coffee with my friends.`,[`did`,`had`,`went`],1),
+   TQ.mc(`We ___ a taxi home last night.`,[`had`,`got`,`went`],1)
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`The hotel is ___ the bank and the museum.`,[`between`,`near here`,`next`],0),
+   TQ.mc(`Go ___ and the supermarket is on the right.`,[`on`,`right on`,`straight on`],2),
+   TQ.mc(`___ left when you leave the train station.`,[`Excuse me`,`Go to`,`Turn`],2),
+   TQ.mc(`There is a park ___ the hotel.`,[`between`,`opposite`,`next`],1),
+   TQ.mc(`There's a very good Italian restaurant ___ of First Street and Queen Road.`,[`opposite`,`next to`,`on the corner`],2),
+   TQ.mc(`___. Is there a car park near here?`,[`Excuse me`,`Thanks`,`Turn`],0)
+  ]},
+  {t:`c. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Did you ___ your family when you lived in Canada?`,[`miss`,`look`,`talk`],0),
+   TQ.mc(`Last night, I ___ my flight to Berlin.`,[`booked`,`rented`,`stayed`],0),
+   TQ.mc(`Did you ___ your suitcase?`,[`book`,`pack`,`wait`],1),
+   TQ.mc(`They ___ in an expensive hotel.`,[`stayed`,`stopped`,`waited`],0),
+   TQ.mc(`We ___ a car when we were on holiday.`,[`arrived`,`rented`,`waited`],1),
+   TQ.mc(`She didn't ___ for us yesterday.`,[`finish`,`invite`,`wait`],2)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 11`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`cri[ed]   ·   decid[ed]   ·   travell[ed]`,[`cri[ed]`,`decid[ed]`,`travell[ed]`],1),
+   TQ.mcS(`need[ed]   ·   wait[ed]   ·   book[ed]`,[`need[ed]`,`wait[ed]`,`book[ed]`],2),
+   TQ.mcS(`park[ed]   ·   start[ed]   ·   stopp[ed]`,[`park[ed]`,`start[ed]`,`stopp[ed]`],1),
+   TQ.mcS(`cook[ed]   ·   studi[ed]   ·   carri[ed]`,[`cook[ed]`,`studi[ed]`,`carri[ed]`],0),
+   TQ.mcS(`phon[ed]   ·   arriv[ed]   ·   studi[ed]`,[`phon[ed]`,`arriv[ed]`,`studi[ed]`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`opposite`,[`opp-o-SITE`,`OPP-o-site`,`opp-O-site`],1),
+   TQ.mc(`afternoon`,[`AF-ter-noon`,`af-ter-NOON`,`af-TER-noon`],1),
+   TQ.mc(`invited`,[`IN-vi-ted`,`in-VI-ted`,`in-vi-TED`],1),
+   TQ.mc(`designer`,[`DE-sign-er`,`de-SIGN-er`,`de-sign-ER`],1),
+   TQ.mc(`organic`,[`or-gan-IC`,`OR-gan-ic`,`or-GAN-ic`],2)
+  ]}
+ ]}
+]};
+const QT12={id:`QT12`,lv:3,cls:`u12`,title:`Quick Test 12`,ar:`الاختبار السريع للوحدة الثانية عشرة`,sub:`Grammar, vocabulary and pronunciation – a short check before File Test 12`,parts:[
+ {name:`Grammar`, review:`Grammar: File 12`, ex:[
+  {t:`Choose the correct answer to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`Sofia ___ anything at the shops.`,[`didn't bought`,`bought`,`didn't buy`],2),
+   TQ.mc(`A: How much ___ your trousers?`,[`were`,`was`,`is`],0),
+   TQ.mc(`A: Did Julia and Matteus leave the office at six o'clock? B: No, they ___.`,[`don't`,`didn't`,`left`],1),
+   TQ.mc(`The bus ___ on the corner of King's Street.`,[`stop`,`stoped`,`stopped`],2),
+   TQ.mc(`Michelle ___ me an email yesterday.`,[`didn't sent`,`didn't send`,`send`],1),
+   TQ.mc(`I ___ a really good time at the party last night.`,[`have`,`was have`,`had`],2),
+   TQ.mc(`When ___ you visit the new school?`,[`did`,`had`,`went`],0),
+   TQ.mc(`Alex ___ his friends he was sorry.`,[`asked`,`said`,`told`],2),
+   TQ.mc(`___ you late for work today?`,[`Is`,`Were`,`Was`],1),
+   TQ.mc(`Tania ___ some new jeans in the market.`,[`buy`,`buyed`,`bought`],2),
+   TQ.mc(`Did you ___ tennis on Wednesday?`,[`play`,`playd`,`played`],0),
+   TQ.mc(`Where ___?`,[`did stop the bus`,`did the bus stop`,`did stopped the bus`],1),
+   TQ.mc(`We ___ at a lovely hotel near the beach.`,[`stays`,`stayed`,`did stayed`],1),
+   TQ.mc(`What ___ last night?`,[`are you do`,`do you do`,`did you do`],2),
+   TQ.mc(`Rachel ___ to the train station to meet her friend.`,[`went`,`did go`,`did went`],0),
+   TQ.mc(`___ Hamed buy a new car yesterday?`,[`Was`,`Did`,`Can`],1),
+   TQ.mc(`My mother ___ two tickets for the concert.`,[`didn't booked`,`booked`,`not book`],1),
+   TQ.mc(`What time ___?`,[`did you arrive`,`you arrived`,`did you arrived`],0),
+   TQ.mc(`What ___ to the TV?`,[`happened`,`did happen`,`is happen`],0),
+   TQ.mc(`We ___ the food at that new restaurant last night.`,[`didn't liked`,`didn't like`,`like`],1)
+  ]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: File 12`, ex:[
+  {t:`a. Which word is different from the bold word?`, ins:``, ea:`اختاري الكلمة التي ليست من نفس مجموعة الكلمة الغامقة.`, items:[
+   {p:[{html:`<b>lunch</b> → `,inl:1},{sel:`eat`,o:[`breakfast`,`eat`,`dinner`]}]},
+   {p:[{html:`<b>husband</b> → `,inl:1},{sel:`sister`,o:[`son`,`father`,`sister`]}]},
+   {p:[{html:`<b>sweater</b> → `,inl:1},{sel:`yellow`,o:[`dress`,`yellow`,`T-shirt`]}]},
+   {p:[{html:`<b>concert</b> → `,inl:1},{sel:`flat`,o:[`ticket`,`flat`,`box office`]}]},
+   {p:[{html:`<b>spa</b> → `,inl:1},{sel:`pillow`,o:[`pillow`,`gym`,`Reception`]}]},
+   {p:[{html:`<b>lovely</b> → `,inl:1},{sel:`awful`,o:[`awful`,`nice`,`good`]}]},
+   {p:[{html:`<b>taxi</b> → `,inl:1},{sel:`airport`,o:[`airport`,`train`,`car`]}]},
+   {p:[{html:`<b>bank</b> → `,inl:1},{sel:`opposite`,o:[`supermarket`,`shopping centre`,`opposite`]}]},
+   {p:[{html:`<b>morning</b> → `,inl:1},{sel:`September`,o:[`afternoon`,`September`,`evening`]}]},
+   {p:[{html:`<b>fish</b> → `,inl:1},{sel:`coffee`,o:[`pasta`,`coffee`,`eggs`]}]}
+  ]},
+  {t:`b. Choose the correct word to complete the sentences.`, ins:``, ea:`اختاري الكلمة التي تكمل الجملة بشكل صحيح.`, items:[
+   TQ.mc(`We ___ a good day.`,[`did`,`had`,`were`],1),
+   TQ.mc(`Damian ___ for his girlfriend for an hour.`,[`liked`,`stopped`,`waited`],2),
+   TQ.mc(`We ___ a really good film at the cinema.`,[`sat`,`saw`,`went`],1),
+   TQ.mc(`___ you tired last night?`,[`Did`,`Had`,`Were`],2),
+   TQ.mc(`Did you ___ me a message this morning?`,[`say`,`send`,`see`],1),
+   TQ.mc(`They ___ to a new house last year.`,[`left`,`moved`,`packed`],1),
+   TQ.mc(`I ___ really hungry this morning, so I had a big breakfast.`,[`had`,`was`,`went`],1),
+   TQ.mc(`What did you ___ for dinner?`,[`go`,`have`,`take`],1),
+   TQ.mc(`Patrick ___ an important email last night.`,[`did`,`told`,`wrote`],2),
+   TQ.mc(`We ___ goodbye and exchanged email addresses.`,[`sent`,`told`,`said`],2)
+  ]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: File 12`, ex:[
+  {t:`a. Which word has a different sound?`, ins:``, ea:`انطقي الحرف الملوّن في الكلمات الثلاث، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mcS(`f[i]ve   ·   s[i]x   ·   n[i]ce`,[`f[i]ve`,`s[i]x`,`n[i]ce`],1),
+   TQ.mcS(`f[a]st   ·   c[ar]   ·   m[a]n`,[`f[a]st`,`c[ar]`,`m[a]n`],2),
+   TQ.mcS(`want[ed]   ·   watch[ed]   ·   decid[ed]`,[`want[ed]`,`watch[ed]`,`decid[ed]`],1),
+   TQ.mcS(`n[ew]   ·   r[e]d   ·   dr[e]ss`,[`n[ew]`,`r[e]d`,`dr[e]ss`],0),
+   TQ.mcS(`[j]uice   ·   oran[g]e   ·   su[g]ar`,[`[j]uice`,`oran[g]e`,`su[g]ar`],2)
+  ]},
+  {t:`b. Which is the stressed syllable?`, ins:`The strong syllable is in CAPITALS.`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`classical`,[`CLASS-i-cal`,`class-I-cal`,`class-i-CAL`],0),
+   TQ.mc(`property`,[`pro-PER-ty`,`pro-per-TY`,`PRO-per-ty`],2),
+   TQ.mc(`interesting`,[`IN-terest-ing`,`in-TEREST-ing`,`in-terest-ING`],0),
+   TQ.mc(`decided`,[`DE-ci-ded`,`de-CI-ded`,`de-ci-DED`],1),
+   TQ.mc(`adventure`,[`ad-VEN-ture`,`AD-ven-ture`,`ad-ven-TURE`],0)
+  ]}
+ ]}
+]};
+const TESTS=[QT1,FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,QT6,FT6,PT1,QT7,FT7,QT8,FT8,QT9,FT9,QT10,FT10,QT11,FT11,QT12,FT12,PT2,END];
 
 $("cL3").onclick = ()=>show("lvl3");
 $("backL3").onclick = ()=>show("hwLevels");
