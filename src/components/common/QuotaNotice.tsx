@@ -8,10 +8,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const QuotaNotice: React.FC<{ isAr: boolean; compact?: boolean }> = ({ isAr, compact }) => {
   const [left, setLeft] = useState(() => msUntilQuotaReset());
   useEffect(() => {
+    let last = msUntilQuotaReset();
     const t = setInterval(() => {
       const ms = msUntilQuotaReset();
-      // بعد منتصف الليل بدقيقة نعيد التحميل (العدّاد يبدأ من 24 ساعة من جديد)
-      if (ms > 24 * 3600 * 1000 - 60 * 1000) window.location.reload();
+      // وصل العدّاد إلى الصفر (بدأ يوم جديد): نعيد تحميل الصفحة مرة واحدة بعد ثوانٍ
+      if (ms > last) {
+        clearInterval(t);
+        setLeft(0);
+        setTimeout(() => window.location.reload(), 15000);
+        return;
+      }
+      last = ms;
       setLeft(ms);
     }, 1000);
     return () => clearInterval(t);
