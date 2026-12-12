@@ -23,6 +23,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   authError: string | null;
+  // تعذّر قراءة ملف الحساب من قاعدة البيانات (رمز الخطأ)، وليس حسابًا بلا ملف
+  profileError: string;
   customClaims: Record<string, any>;
   login: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
   adminLogin: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
@@ -74,6 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAdminDocSuper, setIsAdminDocSuper] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState('');
   // أثناء محاولة دخول الأدمن بجوجل لا نُنشئ ملف طالب تلقائيًا
   const adminAttemptRef = useRef(false);
 
@@ -83,14 +86,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchProfile = (fbUser: FirebaseUser): Promise<void> => {
     const running = profileInflight.current[fbUser.uid];
     if (running) return running;
-    const p = fetchProfileOnce(fbUser).finally(() => {
+    // عند خطأ اتصال مؤقت نعيد المحاولة مرتين قبل أن نعرض شيئًا
+    const attempt = async () => {
+      for (let i = 0; i < 3; i++) {
+        const err = await fetchProfileOnce(fbUser);
+        if (!err) {
+          setProfileError('');
+          return;
+        }
+        if (i < 2) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+        else setProfileError(String((err as any)?.code || (err as any)?.message || 'error'));
+      }
+    };
+    const p = attempt().finally(() => {
       delete profileInflight.current[fbUser.uid];
     });
     profileInflight.current[fbUser.uid] = p;
     return p;
   };
 
-  const fetchProfileOnce = async (fbUser: FirebaseUser) => {
+  const fetchProfileOnce = async (fbUser: FirebaseUser): Promise<unknown> => {
     try {
       // 1. Refresh token to get latest Custom Claims
       let tokenClaims: Record<string, any> = {};
@@ -216,7 +231,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       console.error('Error fetching user profile:', err);
       setHasProfile(false);
+      return err || 'error';
     }
+    return null;
   };
 
   // صيغة المخاطبة حسب جنس المشترك (طالب/طالبة)، ومن الأفاتار إن لم يُحدَّد
@@ -651,6 +668,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         firebaseUser,
         user,
         hasProfile,
+        profileError,
         isAuthenticated: !!firebaseUser,
         isLoading,
         authError,

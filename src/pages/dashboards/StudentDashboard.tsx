@@ -211,6 +211,27 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
     );
   }
 
+  // تعذّر الاتصال بقاعدة البيانات: لا نقول «الملف غير جاهز» لأن الملف موجود
+  if (!preview && !hasProfile && (auth as any).profileError) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] py-16 flex items-center justify-center px-4">
+        <div className="bg-white rounded-3xl p-8 border-2 border-[#D4AF37]/40 shadow-2xl max-w-lg w-full text-center space-y-4">
+          <div className="flex justify-center">
+            <EnglishZoneEmblem sizeClass="w-20 h-20" glow={true} />
+          </div>
+          <h2 className="font-bold text-xl text-[#0A192F]">{isAr ? 'تعذّر تحميل حسابك الآن' : 'We could not load your account right now'}</h2>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            {isAr ? 'حسابك موجود، لكن الاتصال بالمنصة لم ينجح. أعد المحاولة بعد قليل.' : 'Your account is fine, but the platform could not be reached. Please try again shortly.'}
+          </p>
+          <p className="text-[11px] text-gray-400 font-mono" dir="ltr">{(auth as any).profileError}</p>
+          <button onClick={() => window.location.reload()} className="px-6 py-3 rounded-xl bg-[#0A192F] text-[#F3E5AB] font-bold text-sm">
+            {isAr ? 'إعادة المحاولة' : 'Try again'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Waiting for the academy: no profile yet, or subscription not activated
   if (!isActive) {
     const status = String((user as any)?.subscriptionStatus || '').toLowerCase();
