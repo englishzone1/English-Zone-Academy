@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import { collection, deleteDoc, doc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 
@@ -32,7 +33,7 @@ export const chatFaqService = {
   // للزائر: الأسئلة المفعّلة فقط، مع ذاكرة مؤقتة
   getActive(): Promise<ChatFaq[]> {
     if (!cached) {
-      cached = this.getAll()
+      cached = withLocalCache('faq', 6 * HOURS, () => this.getAll())
         .then((all) => all.filter((f) => f.active && f.questionAr && f.answerAr))
         .catch((err) => {
           console.error('Error reading chat_faq:', err);

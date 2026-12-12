@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
@@ -44,8 +45,7 @@ let cached: Promise<PublicAcademySettings> | null = null;
 
 const loadSettings = (): Promise<PublicAcademySettings> => {
   if (!cached) {
-    cached = getDoc(doc(db, 'academy_settings', 'main'))
-      .then((snap) => {
+    cached = withLocalCache('settings', 6 * HOURS, () => getDoc(doc(db, 'academy_settings', 'main')).then((snap) => {
         if (!snap.exists()) return EMPTY;
         const d = snap.data() as any;
         return {
@@ -61,7 +61,7 @@ const loadSettings = (): Promise<PublicAcademySettings> => {
           homeworkUrl: clean(d.homeworkUrl),
           currency: clean(d.currency) || 'USD'
         };
-      })
+      }))
       .catch((err) => {
         console.error('Error reading academy settings:', err);
         cached = null;

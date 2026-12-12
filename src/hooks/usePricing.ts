@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { collection, getDocs } from 'firebase/firestore';
@@ -67,8 +68,7 @@ let cached: Promise<LevelPriceCard[]> | null = null;
 
 const loadCards = (): Promise<LevelPriceCard[]> => {
   if (!cached) {
-    cached = getDocs(collection(db, 'pricing_stages'))
-      .then((snap) => buildCards(snap.docs.map((d) => d.data() as StagePricing)))
+    cached = withLocalCache('pricing', 6 * HOURS, () => getDocs(collection(db, 'pricing_stages')).then((snap) => buildCards(snap.docs.map((d) => d.data() as StagePricing))))
       .catch((err) => {
         console.error('Error reading pricing:', err);
         cached = null;

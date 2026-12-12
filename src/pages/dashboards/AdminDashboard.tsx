@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { clearLocalCache } from '../../utils/localCache';
 import { copyText } from '../../utils/copyText';
 import { collection, getDocs, doc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from '../../services/firebase';
@@ -122,6 +123,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   const [chatInitial, setChatInitial] = useState<string | undefined>(undefined);
 
   // عند فتح لوحة الإدارة: تحديث لوحات المجموعات التي يراها الطلاب (الاسم والنقاط)
+  // الإدارة ترى محتوى الموقع العام محدّثًا دائمًا (الزوار يحتفظون بنسخة لساعات لتوفير الحصة)
+  useEffect(() => {
+    clearLocalCache();
+  }, []);
+
   useEffect(() => {
     groupService.syncAllMembers().catch((err) => console.error('Group boards sync failed:', err));
     // نجوم الواجبات والاختبارات التي حلّتها الطالبات في الموقع

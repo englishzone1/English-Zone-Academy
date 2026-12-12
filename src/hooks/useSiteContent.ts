@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../services/firebase';
@@ -14,8 +15,7 @@ let coursesCache: Promise<DynamicCourseItem[]> | null = null;
 
 const loadSections = (): Promise<SectionTexts> => {
   if (!sectionsCache) {
-    sectionsCache = getDocs(collection(db, 'website_content'))
-      .then((snap) => {
+    sectionsCache = withLocalCache('sections', 6 * HOURS, () => getDocs(collection(db, 'website_content')).then((snap) => {
         const out: SectionTexts = {};
         snap.docs.forEach((d) => {
           const x = d.data() as any;
@@ -23,7 +23,7 @@ const loadSections = (): Promise<SectionTexts> => {
           out[key] = { en: String(x.contentEn || '').trim(), ar: String(x.contentAr || '').trim() };
         });
         return out;
-      })
+      }))
       .catch((err) => {
         console.error('Error reading website content:', err);
         sectionsCache = null;
@@ -35,12 +35,13 @@ const loadSections = (): Promise<SectionTexts> => {
 
 const loadCourses = (): Promise<DynamicCourseItem[]> => {
   if (!coursesCache) {
-    coursesCache = getDocs(collection(db, 'courses'))
-      .then((snap) =>
+    coursesCache = withLocalCache('courses', 6 * HOURS, () =>
+      getDocs(collection(db, 'courses')).then((snap) =>
         snap.docs
           .map((d) => ({ ...(d.data() as any), id: d.id } as DynamicCourseItem))
           .filter((c) => c.isActive)
       )
+    )
       .catch((err) => {
         console.error('Error reading courses:', err);
         coursesCache = null;
