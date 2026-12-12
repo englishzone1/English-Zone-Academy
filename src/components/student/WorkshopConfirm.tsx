@@ -18,10 +18,29 @@ const fromWorkshopId = (): string => {
   }
 };
 
-export const isWorkshopUser = (u: any): boolean => {
-  if (u?.signupSource === 'workshop') return true;
+// صفحة الورشة تظهر فقط مباشرة بعد التسجيل عبر رابط الورشة (نفس الجهاز، خلال 3 ساعات)
+// وقبل الضغط على «تأكيد التسجيل». بعد ذلك يرى صاحب الحساب الشاشة العادية مثل أي مسجّل.
+// لا نعتمد على signupSource المحفوظ في الحساب، لأنه دائم ويجعل صفحة الورشة تظهر في كل دخول.
+const WORKSHOP_FLAG_TTL = 3 * 60 * 60 * 1000;
+
+const clearWorkshopFlag = () => {
   try {
-    return !!localStorage.getItem('ez_from_workshop');
+    localStorage.removeItem('ez_from_workshop');
+  } catch {
+    /* ignore */
+  }
+};
+
+export const isWorkshopUser = (_u?: any): boolean => {
+  try {
+    const v = localStorage.getItem('ez_from_workshop');
+    if (!v) return false;
+    const at = v.startsWith('{') ? Number(JSON.parse(v).at || 0) : Number(v);
+    if (!at || Date.now() - at > WORKSHOP_FLAG_TTL) {
+      clearWorkshopFlag();
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -53,6 +72,8 @@ export const WorkshopConfirm: React.FC<{ isAr: boolean; name: string; onLogout: 
     } catch {
       /* ignore */
     }
+    // انتهى تسجيل الورشة: في المرة القادمة تظهر الشاشة العادية
+    clearWorkshopFlag();
     setDone(true);
     window.location.href = page.groupLink;
   };
