@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import {
   collection,
   doc,
@@ -206,10 +207,12 @@ export const feedbackReviewsService = {
     if (!db) return [];
     try {
       const q = query(collection(db, COLLECTION_NAME), where('isPublished', '==', true));
-      const snap = await getDocs(q);
-      return snap.docs
-        .map((d) => ({ id: d.id, ...(d.data() as Omit<FeedbackScreenshot, 'id'>) }))
-        .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+      return await withLocalCache('shots', 6 * HOURS, async () => {
+        const snap = await getDocs(q);
+        return snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<FeedbackScreenshot, 'id'>) }))
+          .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+      });
     } catch (err) {
       console.warn('Error loading published feedback screenshots:', err);
       return [];

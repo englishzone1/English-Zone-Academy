@@ -1,3 +1,5 @@
+import { QuotaNotice } from '../../components/common/QuotaNotice';
+import { isQuotaError } from '../../utils/quota';
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -213,6 +215,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
 
   // تعذّر الاتصال بقاعدة البيانات: لا نقول «الملف غير جاهز» لأن الملف موجود
   if (!preview && !hasProfile && (auth as any).profileError) {
+    if (isQuotaError((auth as any).profileError)) return <QuotaNotice isAr={isAr} />;
     return (
       <div className="min-h-screen bg-[#FAF8F5] py-16 flex items-center justify-center px-4">
         <div className="bg-white rounded-3xl p-8 border-2 border-[#D4AF37]/40 shadow-2xl max-w-lg w-full text-center space-y-4">

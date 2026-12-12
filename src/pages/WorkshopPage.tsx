@@ -1,3 +1,5 @@
+import { QuotaNotice } from '../components/common/QuotaNotice';
+import { isQuotaError } from '../utils/quota';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, Star, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,6 +25,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [form, setForm] = useState({ name: '', email: '', phone: '', country: '', rating: 5, benefit: 10, feedback: '' });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  // انتهت الحصة المجانية اليومية لقاعدة البيانات: رسالة «ضغط كبير» وعدّاد تنازلي
+  const [quota, setQuota] = useState(false);
   const [rendering, setRendering] = useState(false);
   // شهادة الكورس: الطالبة تكتب رقمها، فيظهر اسمها ونسبتها من قائمة الإدارة
   const [found, setFound] = useState<RosterEntry | null>(null);
@@ -55,7 +59,10 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           /* ignore */
         }
       })
-      .catch(() => setWs(null))
+      .catch((e) => {
+        if (isQuotaError(e?.code)) setQuota(true);
+        setWs(null);
+      })
       .finally(() => setLoading(false));
   }, [workshopId]);
 
@@ -99,6 +106,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       console.error(err);
+      if (isQuotaError(err?.code)) setQuota(true);
       setError(tr('Could not issue the certificate, please try again.', 'تعذر إصدار الشهادة، {حاول|حاولي} مرة أخرى.') + (err?.code ? ` (${err.code})` : ''));
     } finally {
       setSending(false);
@@ -127,6 +135,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       console.error(err);
+      if (isQuotaError(err?.code)) setQuota(true);
       setError(tr('Could not register, please try again.', 'تعذر التسجيل، {حاول|حاولي} مرة أخرى.') + (err?.code ? ` (${err.code})` : ''));
     } finally {
       setSending(false);
@@ -233,6 +242,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
       </div>
     );
   }
+
+  if (quota) return <QuotaNotice isAr={isAr} />;
 
   if (!ws || (!ws.active && !cert && !ws.hold)) {
     return (

@@ -1,3 +1,4 @@
+import { withLocalCache, HOURS } from '../utils/localCache';
 import { arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 
@@ -480,10 +481,12 @@ export const studentHubService = {
   },
 
   async getApprovedTestimonials(): Promise<any[]> {
-    const snap = await getDocs(query(collection(db, 'testimonials'), where('isApproved', '==', true)));
-    return snap.docs
-      .map((d) => ({ ...(d.data() as any), id: d.id }))
-      .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+    return withLocalCache('testimonials', 6 * HOURS, async () => {
+      const snap = await getDocs(query(collection(db, 'testimonials'), where('isApproved', '==', true)));
+      return snap.docs
+        .map((d) => ({ ...(d.data() as any), id: d.id }))
+        .sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+    });
   },
 
   /* ---------- Messages between student and academy ---------- */
