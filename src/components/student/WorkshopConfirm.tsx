@@ -27,6 +27,20 @@ export const isWorkshopUser = (u: any): boolean => {
   }
 };
 
+// صفحة الورشة تظهر مرة واحدة فقط: بعد أن يؤكد المسجّل ويذهب إلى تيليغرام يرى بعدها الصفحة العادية
+export const workshopConfirmed = (): boolean => {
+  try {
+    const id = fromWorkshopId();
+    if (localStorage.getItem(`ez_ws_confirmed_${id || 'first'}`)) return true;
+    if (!id && localStorage.getItem('ez_ws_confirmed')) return true;
+    // بلا رقم ورشة محفوظ (جهاز آخر مثلًا): يكفي أي تأكيد سابق
+    if (!id) return Object.keys(localStorage).some((k) => k.startsWith('ez_ws_confirmed'));
+  } catch {
+    /* ignore */
+  }
+  return false;
+};
+
 export const WorkshopConfirm: React.FC<{ isAr: boolean; name: string; onLogout: () => void }> = ({ isAr, name, onLogout }) => {
   // لا نعرض شيئًا حتى تُحمَّل الورشة التي سجّل فيها (حتى لا تظهر الورشة القديمة لحظة)
   const [loaded, setLoaded] = useState<WorkshopPage | null>(null);
