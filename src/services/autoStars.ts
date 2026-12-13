@@ -10,6 +10,15 @@ let running = false;
 
 export const autoAwardHomeworkStars = async (opts: { teacherId?: string; awardedBy: string; asTeacher?: boolean; max?: number }): Promise<number> => {
   if (running) return 0;
+  // توفير القراءات: مرة كل 6 ساعات لكل جهاز (كانت تقرأ كل النتائج عند كل فتح للوحة)
+  const key = `ez_autostars_${opts.teacherId || 'all'}`;
+  try {
+    const last = Number(localStorage.getItem(key) || 0);
+    if (Date.now() - last < 6 * 60 * 60 * 1000) return 0;
+    localStorage.setItem(key, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
   running = true;
   let awarded = 0;
   try {
