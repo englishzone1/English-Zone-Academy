@@ -364,6 +364,9 @@ export const withSpeaking = (r0: HomeworkResult): HomeworkResult => {
   return { ...r, autoScore: r0.score, autoTotal: r0.total, score, total, percent: total ? Math.round((score / total) * 100) : 0 } as HomeworkResult;
 };
 
+const RESULTS_CACHE = new Map<string, { t: number; v: HomeworkResult[] }>();
+export const clearResultsCache = () => RESULTS_CACHE.clear();
+
 export const studentHubService = {
   /* ---------- Homework (admin records done / missed) ---------- */
   async addHomeworkRecord(p: { studentId: string; title: string; date: string; done: boolean }): Promise<void> {
@@ -737,6 +740,7 @@ export const studentHubService = {
 
   // تعديل الدرجة يدويًا (الإدارة أو معلمة الطالب). origScore تُحفظ مرة واحدة فقط
   async setHomeworkScore(r: HomeworkResult, score: number): Promise<{ score: number; percent: number; origScore: number }> {
+    RESULTS_CACHE.clear();
     const sc = Math.max(0, Math.min(r.total, Math.round(score * 100) / 100));
     const percent = r.total ? Math.round((sc / r.total) * 100) : 0;
     const origScore = r.origScore !== undefined ? r.origScore : r.score;
@@ -746,6 +750,7 @@ export const studentHubService = {
 
   // بعد مراجعة الإشراف: نعيد حساب كل جزء ونقاط القوة والضعف من درجات الأسئلة الجديدة
   async markHomeworkReviewed(r: HomeworkResult, answers: HomeworkAnswer[]): Promise<Pick<HomeworkResult, 'sections' | 'strengths' | 'weaknesses' | 'reviewed'>> {
+    RESULTS_CACHE.clear();
     const old = Array.isArray(r.sections) ? r.sections : [];
     // اسم كل جزء في التقرير كما حفظه الموقع (بالترتيب نفسه)
     const st = [...(r.strengths || [])];
@@ -796,6 +801,7 @@ export const studentHubService = {
 
   // يسجّل أن النجوم مُنحت لهذه النتيجة حتى لا تُمنح مرتين
   async markHomeworkStars(id: string, stars: number): Promise<void> {
+    RESULTS_CACHE.clear();
     await updateDoc(doc(db, 'homework_results', id), { starsGiven: stars });
   },
 
@@ -861,6 +867,16 @@ export const studentHubService = {
   },
 
   async getAllHomeworkResults(teacherId?: string): Promise<HomeworkResult[]> {
+    // نفس القائمة خلال دقيقتين لا تُقرأ مرة ثانية (التنقل بين الصفحات كان يعيد قراءة كل النتائج)
+    const ck = teacherId || '*';
+    const hit = RESULTS_CACHE.get(ck);
+    if (hit && Date.now() - hit.t < 2 * 60 * 1000) return hit.v;
+    const v = await this.getAllHomeworkResultsFresh(teacherId);
+    RESULTS_CACHE.set(ck, { t: Date.now(), v });
+    return v;
+  },
+
+  async getAllHomeworkResultsFresh(teacherId?: string): Promise<HomeworkResult[]> {
     const q = teacherId
       ? query(collection(db, 'homework_results'), where('teacherId', '==', teacherId))
       : collection(db, 'homework_results');
