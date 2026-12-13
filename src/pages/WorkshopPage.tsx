@@ -474,7 +474,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               </p>
             </div>
           </div>
-        ) : ws.hold && codeMode && !showForm ? (
+        ) : codeMode && !showForm ? (
           lookupBox
         ) : ws.hold && !ws.active ? (
           unlockBox
