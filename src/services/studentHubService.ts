@@ -1,6 +1,7 @@
 import { withLocalCache, HOURS } from '../utils/localCache';
 import { arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { hwStore } from './hwStore';
 
 /* ------------------------------------------------------------------ */
 /*  خدمات لوحة الطالب: الواجبات والحضور، روابط المنهج، المكتبة،        */
@@ -583,8 +584,9 @@ export const studentHubService = {
     const total = Math.max(0, Math.round(p.total));
     // الدرجة الجزئية تبقى بكسورها (مثل 37.75)
     const score = Math.max(0, Math.min(total, Math.round(p.score * 100) / 100));
-    await setDoc(
-      doc(db, 'homework_results', id),
+    await hwStore.set(
+      'homework_results',
+      id,
       clean({
         id,
         studentId: p.studentId,
@@ -608,7 +610,7 @@ export const studentHubService = {
     const base = { studentId: p.studentId, teacherId: p.teacherId || undefined, createdAt: new Date().toISOString() };
     if (answers.length) {
       try {
-        await setDoc(doc(db, 'homework_answers', id), clean({ ...base, json }));
+        await hwStore.set('homework_answers', id, clean({ ...base, json }));
       } catch (err) {
         console.error('Could not save answers:', err);
       }
@@ -654,7 +656,7 @@ export const studentHubService = {
     let hasAnswers = false;
     if (answers.length) {
       try {
-        await setDoc(doc(db, 'homework_answers', id), clean({ studentId: p.studentId, teacherId: p.teacherId || undefined, createdAt: new Date().toISOString(), json }));
+        await hwStore.set('homework_answers', id, clean({ studentId: p.studentId, teacherId: p.teacherId || undefined, createdAt: new Date().toISOString(), json }));
         hasAnswers = true;
       } catch (err) {
         console.error('Could not save partial answers:', err);
@@ -663,8 +665,9 @@ export const studentHubService = {
     const total = Math.max(1, Math.round(p.total));
     const score = Math.max(0, Math.min(total, Math.round(p.score * 100) / 100));
     const strList = (a: any, max: number) => (Array.isArray(a) ? a.slice(0, max).map((x) => String(x).slice(0, 80)) : undefined);
-    await setDoc(
-      doc(db, 'homework_results', id),
+    await hwStore.set(
+      'homework_results',
+      id,
       clean({
         id,
         studentId: p.studentId,
@@ -692,23 +695,23 @@ export const studentHubService = {
 
   async deletePartialResult(studentId: string, itemId: string): Promise<void> {
     try {
-      await deleteDoc(doc(db, 'homework_results', this.partialId(studentId, itemId)));
+      await hwStore.del('homework_results', this.partialId(studentId, itemId));
     } catch {
       /* لا يوجد حل غير مكتمل */
     }
-    await deleteDoc(doc(db, 'homework_answers', this.partialId(studentId, itemId))).catch(() => undefined);
+    await hwStore.del('homework_answers', this.partialId(studentId, itemId)).catch(() => undefined);
   },
 
   async getHomeworkResult(id: string): Promise<HomeworkResult | null> {
-    const snap = await getDoc(doc(db, 'homework_results', id));
-    return snap.exists() ? ({ ...(snap.data() as any), id: snap.id } as HomeworkResult) : null;
+    const d = await hwStore.get('homework_results', id);
+    return d ? ({ ...d, id } as HomeworkResult) : null;
   },
 
   async getHomeworkAnswers(id: string): Promise<HomeworkAnswer[]> {
-    const snap = await getDoc(doc(db, 'homework_answers', id));
-    if (!snap.exists()) return [];
+    const d = await hwStore.get('homework_answers', id);
+    if (!d) return [];
     try {
-      return JSON.parse(String((snap.data() as any).json || '[]'));
+      return JSON.parse(String(d.json || '[]'));
     } catch {
       return [];
     }
@@ -735,7 +738,7 @@ export const studentHubService = {
         // المستند غير موجود
       }
     }
-    await updateDoc(doc(db, 'homework_results', id), { audioCount: 0, audioDeleted: true });
+    await hwStore.patch('homework_results', id, { audioCount: 0, audioDeleted: true });
   },
 
   // تعديل الدرجة يدويًا (الإدارة أو معلمة الطالب). origScore تُحفظ مرة واحدة فقط
@@ -744,7 +747,7 @@ export const studentHubService = {
     const sc = Math.max(0, Math.min(r.total, Math.round(score * 100) / 100));
     const percent = r.total ? Math.round((sc / r.total) * 100) : 0;
     const origScore = r.origScore !== undefined ? r.origScore : r.score;
-    await updateDoc(doc(db, 'homework_results', r.id), { score: sc, percent, origScore, manual: sc !== origScore });
+    await hwStore.patch('homework_results', r.id, { score: sc, percent, origScore, manual: sc !== origScore });
     return { score: sc, percent, origScore };
   },
 
@@ -785,24 +788,25 @@ export const studentHubService = {
       weaknesses: sections.filter((g) => g.n && g.ok / g.n < 0.8).map(lb).slice(0, 12),
       reviewed: true
     };
-    await updateDoc(doc(db, 'homework_results', r.id), out);
+    await hwStore.patch('homework_results', r.id, out);
     return out;
   },
 
   // حفظ تصحيح الأسئلة يدويًا (درجة كل سؤال)
   async saveHomeworkAnswers(id: string, answers: HomeworkAnswer[]): Promise<void> {
-    await updateDoc(doc(db, 'homework_answers', id), { json: JSON.stringify(answers) });
+    await hwStore.patch('homework_answers', id, { json: JSON.stringify(answers) });
   },
 
   // درجة المحادثة من المعلمة
   async gradeHomeworkSpeaking(id: string, score: number, max: number): Promise<void> {
-    await updateDoc(doc(db, 'homework_results', id), { speakingScore: score, speakingMax: max });
+    RESULTS_CACHE.clear();
+    await hwStore.patch('homework_results', id, { speakingScore: score, speakingMax: max });
   },
 
   // يسجّل أن النجوم مُنحت لهذه النتيجة حتى لا تُمنح مرتين
   async markHomeworkStars(id: string, stars: number): Promise<void> {
     RESULTS_CACHE.clear();
-    await updateDoc(doc(db, 'homework_results', id), { starsGiven: stars });
+    await hwStore.patch('homework_results', id, { starsGiven: stars });
   },
 
   // كل واجب يظهر مرة واحدة: أول حلّ مكتمل هو المعتمد (إعادة الحل للتدريب لا تُحسب)،
@@ -824,17 +828,14 @@ export const studentHubService = {
   },
 
   async getMyHomeworkResults(studentId: string): Promise<HomeworkResult[]> {
-    const snap = await getDocs(query(collection(db, 'homework_results'), where('studentId', '==', studentId)));
-    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    const list = await hwStore.query('homework_results', { studentId });
+    return this.firstAttempts(list.map((d) => withSpeaking(d as HomeworkResult)));
   },
 
   // للمعلم: يجب تمرير معرّفه حتى تسمح القواعد بالقراءة
   async getHomeworkResultsFor(studentId: string, teacherId?: string): Promise<HomeworkResult[]> {
-    const q = teacherId
-      ? query(collection(db, 'homework_results'), where('studentId', '==', studentId), where('teacherId', '==', teacherId))
-      : query(collection(db, 'homework_results'), where('studentId', '==', studentId));
-    const snap = await getDocs(q);
-    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    const list = await hwStore.query('homework_results', teacherId ? { studentId, teacherId } : { studentId });
+    return this.firstAttempts(list.map((d) => withSpeaking(d as HomeworkResult)));
   },
 
   // كل النتائج: للإدارة، أو لطلاب المعلم فقط
@@ -843,26 +844,27 @@ export const studentHubService = {
     for (let i = 0; i < Math.max(Number(r.audioCount) || 0, 0); i++) {
       await deleteDoc(doc(db, 'homework_audio', `${r.id}_${i}`)).catch(() => undefined);
     }
-    await deleteDoc(doc(db, 'homework_answers', r.id)).catch(() => undefined);
-    await deleteDoc(doc(db, 'homework_results', r.id));
+    RESULTS_CACHE.clear();
+    await hwStore.del('homework_answers', r.id).catch(() => undefined);
+    await hwStore.del('homework_results', r.id);
   },
 
   // ربط كل نتيجة بمعلم الطالب الحالي (حتى يرى المعلم النتائج القديمة لطلابه)
   async syncResultTeachers(): Promise<number> {
     const [us, rs] = await Promise.all([
       getDocs(query(collection(db, 'users'), where('role', '==', 'student'))),
-      getDocs(collection(db, 'homework_results'))
+      hwStore.query('homework_results', {})
     ]);
     const tmap: Record<string, string> = {};
     us.docs.forEach((d) => (tmap[d.id] = String((d.data() as any).teacherId || '')));
     let n = 0;
-    for (const d of rs.docs) {
-      const r: any = d.data();
+    for (const r of rs) {
       if (!(r.studentId in tmap)) continue;
       const want = tmap[r.studentId];
       if (String(r.teacherId || '') === want) continue;
-      await updateDoc(d.ref, { teacherId: want ? want : deleteField() }).then(() => n++).catch(() => undefined);
+      await hwStore.patch('homework_results', r.id, { teacherId: want ? want : null }).then(() => n++).catch(() => undefined);
     }
+    RESULTS_CACHE.clear();
     return n;
   },
 
@@ -877,11 +879,8 @@ export const studentHubService = {
   },
 
   async getAllHomeworkResultsFresh(teacherId?: string): Promise<HomeworkResult[]> {
-    const q = teacherId
-      ? query(collection(db, 'homework_results'), where('teacherId', '==', teacherId))
-      : collection(db, 'homework_results');
-    const snap = await getDocs(q);
-    return this.firstAttempts(snap.docs.map((d) => withSpeaking({ ...(d.data() as any), id: d.id } as HomeworkResult)));
+    const list = await hwStore.query('homework_results', teacherId ? { teacherId } : {});
+    return this.firstAttempts(list.map((d) => withSpeaking(d as HomeworkResult)));
   },
 
   async saveHomeworkProgress(uid: string, data: Record<string, string>): Promise<void> {

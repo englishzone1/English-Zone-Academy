@@ -66,7 +66,7 @@ export const withAdminCache = async <T>(key: string, ttlMs: number, loader: () =
 export const clearAdminCache = (all = false) => {
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith(APREFIX) || (all && (k.startsWith('ez_autostars_') || k === 'ez_sync_members')))
+      .filter((k) => k.startsWith(APREFIX) || (all && (k.startsWith('ez_autostars_') || k.startsWith('ez_sync_members'))))
       .forEach((k) => localStorage.removeItem(k));
   } catch {
     /* ignore */
