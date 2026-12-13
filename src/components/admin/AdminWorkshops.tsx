@@ -226,7 +226,11 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
             {shown.map((r) => (
               <div key={r.serial} className="p-3 rounded-xl border border-gray-200 text-xs space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <b className="text-[#0A192F]">{r.name}</b>
+                  <NameEditor
+                    r={r}
+                    isAr={isAr}
+                    onSaved={(name) => setRegs((p) => p.map((x) => (x.serial === r.serial ? { ...x, name } : x)))}
+                  />
                   {(r as any).percent !== undefined && <span className="ms-1 px-1.5 py-0.5 rounded bg-[#D4AF37]/20 text-[#7a5a0c] text-[11px] font-bold">{(r as any).percent}%</span>}
                   <span className="text-[10px] text-gray-400">{r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</span>
                 </div>
@@ -279,6 +283,60 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
           </div>
         )}
       </div>
+    </div>
+  );
+};
+
+/* ------------------------------ Rename certificate holder ------------------------------ */
+
+const NameEditor: React.FC<{ r: WorkshopReg; isAr: boolean; onSaved: (name: string) => void }> = ({ r, isAr, onSaved }) => {
+  const tr = (en: string, ar: string) => (isAr ? ar : en);
+  const [open, setOpen] = useState(false);
+  const [val, setVal] = useState(r.name);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  if (!open)
+    return (
+      <span className="flex items-center gap-1.5">
+        <b className="text-[#0A192F]" dir="auto">{r.name}</b>
+        <button
+          onClick={() => {
+            setVal(r.name);
+            setErr('');
+            setOpen(true);
+          }}
+          className="px-2 py-0.5 rounded-lg border border-gray-300 text-[11px] font-bold text-[#0A192F] hover:border-[#D4AF37]"
+        >
+          ✏️ {tr('Edit name', 'تعديل الاسم')}
+        </button>
+      </span>
+    );
+  return (
+    <div className="w-full flex flex-wrap items-center gap-2">
+      <input value={val} onChange={(e) => setVal(e.target.value)} dir="auto" maxLength={80} className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+      <button
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setErr('');
+          try {
+            const n = await workshopService.renameRegistration(r, val);
+            onSaved(n);
+            setOpen(false);
+          } catch {
+            setErr(tr('Could not save. Make sure the latest Firestore rules are published.', 'تعذر الحفظ. تأكدي من نشر آخر قواعد Firestore.'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="px-3 py-2 rounded-xl bg-[#0A192F] text-white text-xs font-bold disabled:opacity-50"
+      >
+        {busy ? '…' : tr('Save', 'حفظ')}
+      </button>
+      <button onClick={() => setOpen(false)} className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold">
+        {tr('Cancel', 'إلغاء')}
+      </button>
+      {err && <p className="w-full text-[11px] text-red-600">{err}</p>}
     </div>
   );
 };

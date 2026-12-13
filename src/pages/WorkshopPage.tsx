@@ -54,7 +54,25 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           if (saved) {
             const c = JSON.parse(saved);
             if (c.held && w?.hold) setPending(c);
-            else setCert(c);
+            else {
+              setCert(c);
+              // تحديث الاسم إن عدّلته الإدارة
+              if (c?.serial)
+                workshopService
+                  .getCertificate(c.serial)
+                  .then((fresh) => {
+                    if (fresh && fresh.name && fresh.name !== c.name) {
+                      const u = { ...c, name: fresh.name };
+                      setCert(u);
+                      try {
+                        localStorage.setItem(savedKey(workshopId), JSON.stringify(u));
+                      } catch {
+                        /* ignore */
+                      }
+                    }
+                  })
+                  .catch(() => undefined);
+            }
           }
         } catch {
           /* ignore */

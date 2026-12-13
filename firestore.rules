@@ -448,6 +448,9 @@ service cloud.firestore {
         request.resource.data.benefit is int && request.resource.data.benefit >= 1 && request.resource.data.benefit <= 10 &&
         request.resource.data.feedback is string && request.resource.data.feedback.size() <= 2000;
       allow get, list, delete: if isAdmin();
+      // الإدارة تعدّل الاسم فقط
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
     }
 
     // قائمة شهادة الكورس: الإدارة تكتب، وأي أحد يقرأ سطرًا واحدًا برقمه (لا قائمة كاملة)
@@ -486,6 +489,9 @@ service cloud.firestore {
         request.resource.data.issuedAt is string && request.resource.data.issuedAt.size() == 10;
       allow get: if true;
       allow list, delete: if isAdmin();
+      // الإدارة تعدّل الاسم فقط
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
     }
 
     // --- سجل تنبيهات البريد: بريد واحد يوميًا لكل مستلم (الإنشاء مرة واحدة فقط، ولا تعديل) ---
