@@ -81,7 +81,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           const saved = localStorage.getItem(savedKey(workshopId));
           if (saved) {
             const c = JSON.parse(saved);
-            if (c.held && w?.hold) setPending(c);
+            // ورشة مؤجلة: لا تظهر الشهادة في الرابط العادي أبدًا، فقط في رابط الكود
+            if (w?.hold) setPending({ ...c, held: true });
             else {
               setCert(c);
               // تحديث الاسم إن عدّلته الإدارة
