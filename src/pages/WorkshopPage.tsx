@@ -47,6 +47,29 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [lookEmail, setLookEmail] = useState('');
   const [looking, setLooking] = useState(false);
   const [lookError, setLookError] = useState('');
+  // رابط الكود (?code=…): البريد أولًا ← الشهادة، ومن لم تسجّل تسجّل وتأخذ الشهادة فورًا.
+  // الرابط العادي: التسجيل فقط ورسالة «سيصلكم الكود»
+  const urlCode = code;
+  const [codeMode, setCodeMode] = useState<boolean | null>(() => (code ? null : false));
+  useEffect(() => {
+    if (!urlCode || !workshopId) return;
+    workshopService
+      .codeOk(workshopId, urlCode)
+      .then((ok) => setCodeMode(ok))
+      .catch(() => setCodeMode(false));
+  }, [workshopId]);
+  // شهادة مسجّلة على هذا الجهاز تظهر مباشرة في رابط الكود
+  useEffect(() => {
+    if (!codeMode || !pending) return;
+    const { held, ...clean } = pending as any;
+    try {
+      localStorage.setItem(savedKey(workshopId), JSON.stringify(clean));
+    } catch {
+      /* ignore */
+    }
+    setPending(null);
+    setCert(clean);
+  }, [codeMode, pending]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -58,10 +81,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           const saved = localStorage.getItem(savedKey(workshopId));
           if (saved) {
             const c = JSON.parse(saved);
-            if (c.held && w?.hold && w?.released) {
-              const { held, ...clean } = c;
-              setCert(clean);
-            } else if (c.held && w?.hold) setPending(c);
+            if (c.held && w?.hold) setPending(c);
             else {
               setCert(c);
               // تحديث الاسم إن عدّلته الإدارة
@@ -151,11 +171,11 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     try {
       const c = await workshopService.register(ws, form);
       try {
-        localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold && !ws.released ? { ...c, held: true } : c));
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold && !codeMode ? { ...c, held: true } : c));
       } catch {
         /* ignore */
       }
-      if (ws.hold && !ws.released) {
+      if (ws.hold && !codeMode) {
         setPending(c);
         setClaimEmail(form.email.trim());
       } else setCert(c);
@@ -309,7 +329,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
-  if (loading) {
+  if (loading || codeMode === null) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#D4AF37]" />
@@ -452,9 +472,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
                 {tr('The activation code will be sent to you within two days at most.', 'سيتم إرسال كود التفعيل لكم في مدة أقصاها يومان.')}
               </p>
             </div>
-            {unlockBox}
           </div>
-        ) : ws.hold && ws.released && !showForm ? (
+        ) : ws.hold && codeMode && !showForm ? (
           lookupBox
         ) : ws.hold && !ws.active ? (
           unlockBox
@@ -466,7 +485,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
             </div>
           )}
                     <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
-            <h2 className="font-bold text-lg text-[var(--ink)]">{ws.hold && !ws.released ? tr('Register for your certificate', '{سجّل|سجّلي} للحصول على {شهادتك|شهادتكِ}') : tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
+            <h2 className="font-bold text-lg text-[var(--ink)]">{ws.hold && !codeMode ? tr('Register for your certificate', '{سجّل|سجّلي} للحصول على {شهادتك|شهادتكِ}') : tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
             <div>
               <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Write your full name as you want it on the certificate *', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة *')}</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
@@ -512,7 +531,6 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               {ws.hold ? tr('Register', '{سجّل|سجّلي} الآن') : tr('Get my certificate', '{احصل|احصلي} على {شهادتك|شهادتكِ}')}
             </button>
           </form>
-          {ws.hold && unlockBox}
           </>
         )}
 
