@@ -232,6 +232,11 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
               <div className="p-3 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-wrap items-center gap-2">
                 <PencilLine className="w-4 h-4 text-indigo-700" />
                 <span className="text-xs font-bold text-[#0A192F]">{tr('Final score', 'الدرجة النهائية')}</span>
+                  {dirty && (
+                    <span className="w-full text-[11px] font-bold text-amber-700">
+                      {tr('You changed question marks: press “Save marking” at the bottom so the sections and final score update.', 'عدّلتِ درجات أسئلة: اضغطي «حفظ التصحيح» في الأسفل حتى تتحدّث الأجزاء والدرجة النهائية.')}
+                    </span>
+                  )}
                 <input
                   value={scoreIn}
                   onChange={(e) => setScoreIn(e.target.value)}
@@ -440,15 +445,16 @@ export const HomeworkAnswersPage: React.FC<Props> = ({ resultId, navigate }) => 
                 </div>
               ))}
               {staff && (
-                <div className="sticky bottom-3 flex items-center justify-end gap-2">
+                <div className="sticky bottom-24 sm:bottom-3 z-[60] flex flex-wrap items-center justify-start gap-2">
                   {gradeNote && <span className="text-xs text-gray-700 bg-white/90 px-2 py-1 rounded-lg">{gradeNote}</span>}
                   <button
                     onClick={saveQuestions}
                     disabled={saving || !dirty}
-                    className="px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#0A192F] text-sm font-bold shadow-lg flex items-center gap-1.5 disabled:opacity-40"
+                    className="px-5 py-3 rounded-xl bg-[#D4AF37] text-[#0A192F] text-sm font-bold shadow-lg flex items-center gap-1.5 disabled:opacity-40"
                   >
                     <Save className="w-4 h-4" />
                     {tr('Save marking', 'حفظ التصحيح')}
+                    {dirty && <span className="text-[11px] font-normal">({tr('unsaved changes', 'تعديلات غير محفوظة')})</span>}
                   </button>
                 </div>
               )}
