@@ -1,4 +1,5 @@
 import { QuotaNotice } from '../components/common/QuotaNotice';
+import { canvasToPdfBlob } from '../utils/imagePdf';
 import { isQuotaError } from '../utils/quota';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, Star, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
@@ -225,14 +226,14 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const printPdf = () => {
     const c = canvasRef.current;
     if (!c || !cert) return;
-    const data = c.toDataURL('image/png');
-    const landscape = c.width >= c.height;
-    const w = window.open('', '_blank');
-    if (!w) return;
-    w.document.write(
-      `<html><head><title>${cert.serial}</title><style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain}</style></head><body><img src="${data}" onload="setTimeout(function(){window.print()},300)"/></body></html>`
-    );
-    w.document.close();
+    const blob = canvasToPdfBlob(c);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `English-Zone-Certificate-${cert.serial}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
   if (loading) {
@@ -296,7 +297,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
               </button>
               <button onClick={printPdf} disabled={!ws.template} className="px-5 py-2.5 rounded-xl border border-[#D4AF37] text-[var(--ink)] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
                 <Printer className="w-4 h-4 text-[#AA820A]" />
-                {tr('Print / save as PDF', 'طباعة أو حفظ PDF')}
+                {tr('Download PDF', 'تحميل PDF')}
               </button>
             </div>
             <div className="text-xs text-[var(--muted)] flex flex-wrap items-center gap-2">
