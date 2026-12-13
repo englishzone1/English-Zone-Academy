@@ -402,6 +402,32 @@ export const workshopService = {
     return n;
   },
 
+  // المتدربة تصحّح اسمها في شهادتها بنفسها (مرتان كحد أقصى)
+  async selfRename(serial: string, name: string): Promise<string> {
+    const n = name.trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (n.length < 3) throw new Error('name');
+    let edits = 0;
+    try {
+      edits = Number(localStorage.getItem(`ez_rn_${serial}`) || 0);
+    } catch {
+      /* ignore */
+    }
+    try {
+      await updateDoc(doc(db, 'workshop_regs', serial), { name: n, nameEdits: Math.min(2, edits + 1) });
+    } catch (e: any) {
+      if (edits + 1 >= 2) throw e;
+      edits = 1;
+      await updateDoc(doc(db, 'workshop_regs', serial), { name: n, nameEdits: 2 });
+    }
+    await updateDoc(doc(db, 'certificates', serial), { name: n });
+    try {
+      localStorage.setItem(`ez_rn_${serial}`, String(edits + 1));
+    } catch {
+      /* ignore */
+    }
+    return n;
+  },
+
   async deleteRegistration(serial: string) {
     await deleteDoc(doc(db, 'workshop_regs', serial)).catch(() => undefined);
     await deleteDoc(doc(db, 'certificates', serial)).catch(() => undefined);
