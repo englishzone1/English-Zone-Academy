@@ -47,6 +47,32 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [lookEmail, setLookEmail] = useState('');
   const [looking, setLooking] = useState(false);
   const [lookError, setLookError] = useState('');
+  // تصحيح الاسم في الشهادة من المتدربة نفسها
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameErr, setRenameErr] = useState('');
+  const saveName = async () => {
+    if (!cert) return;
+    setRenameErr('');
+    if (newName.trim().length < 3) return setRenameErr(tr('Write your full name.', '{اكتب|اكتبي} {اسمك|اسمكِ} كاملًا.'));
+    setRenameBusy(true);
+    try {
+      const n = await workshopService.selfRename(cert.serial, newName);
+      const u = { ...cert, name: n };
+      setCert(u);
+      try {
+        localStorage.setItem(savedKey(workshopId), JSON.stringify(u));
+      } catch {
+        /* ignore */
+      }
+      setRenaming(false);
+    } catch {
+      setRenameErr(tr('The name can only be changed twice. Please contact the academy.', 'لا يمكن تعديل الاسم أكثر من مرتين، {تواصل|تواصلي} مع الأكاديمية.'));
+    } finally {
+      setRenameBusy(false);
+    }
+  };
   // رابط الكود (?code=…): البريد أولًا ← الشهادة، ومن لم تسجّل تسجّل وتأخذ الشهادة فورًا.
   // الرابط العادي: التسجيل فقط ورسالة «سيصلكم الكود»
   const urlCode = code;
@@ -394,6 +420,33 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
                 {tr('Download PDF', 'تحميل PDF')}
               </button>
             </div>
+            {renaming ? (
+              <div className="p-3 rounded-2xl bg-[var(--box)] border border-[var(--boxLine)] space-y-2">
+                <label className="block text-xs font-bold text-[var(--ink)]">{tr('Your name as it should appear on the certificate', '{اسمك|اسمكِ} كما {تريده|تريدينه} في الشهادة')}</label>
+                <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} dir="auto" className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+                {renameErr && <p className="text-xs text-red-600">{renameErr}</p>}
+                <div className="flex gap-2">
+                  <button onClick={saveName} disabled={renameBusy} className="px-5 py-2.5 rounded-xl [background:var(--btn)] text-[var(--btnInk)] text-xs font-bold disabled:opacity-50 flex items-center gap-1.5">
+                    {renameBusy && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {tr('Save name', 'حفظ الاسم')}
+                  </button>
+                  <button onClick={() => setRenaming(false)} className="px-5 py-2.5 rounded-xl border border-[var(--line)] text-[var(--ink)] text-xs font-bold">
+                    {tr('Cancel', 'إلغاء')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setNewName(cert.name);
+                  setRenameErr('');
+                  setRenaming(true);
+                }}
+                className="text-xs font-bold text-[var(--ink)] underline"
+              >
+                ✏️ {tr('Is there a mistake in your name? Edit it', 'هل يوجد خطأ في {اسمك|اسمكِ}؟ {عدّله|عدّليه}')}
+              </button>
+            )}
             <div className="text-xs text-[var(--muted)] flex flex-wrap items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               {tr('Serial number:', 'الرقم التسلسلي:')} <b dir="ltr">{cert.serial}</b>

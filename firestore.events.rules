@@ -39,6 +39,11 @@ service cloud.firestore {
       // الإدارة تعدّل الاسم فقط
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
         request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
+      // المتدربة تصحّح اسمها بنفسها (مرتان كحد أقصى)
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameEdits']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.nameEdits is int && request.resource.data.nameEdits >= 1 && request.resource.data.nameEdits <= 2 &&
+        (!('nameEdits' in resource.data) || request.resource.data.nameEdits > resource.data.nameEdits);
     }
 
     // قائمة شهادة الكورس: الإدارة تكتب، وأي أحد يقرأ سطرًا واحدًا برقمه (لا قائمة كاملة)
@@ -80,6 +85,9 @@ service cloud.firestore {
       // الإدارة تعدّل الاسم فقط
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
         request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
+      // الشهادة تتبع الاسم المصحّح في التسجيل
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
+        request.resource.data.name == get(/databases/$(database)/documents/workshop_regs/$(serial)).data.name;
     }
 
     // التسجيل قبل الورشة بلا حساب: الزائرة تكتب بياناتها، والإدارة فقط تقرأ وتحذف
