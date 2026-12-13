@@ -1,0 +1,111 @@
+rules_version = '2';
+
+// قواعد مشروع الفعاليات english-zone-events (الورش والمعسكرات والشهادات)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email == 'amalalhasan2006@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // الورشة: قراءة عامة (صفحة التسجيل)، والإدارة فقط تنشئ وتعدّل
+    match /workshops/{workshopId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // التسجيل والتقييم: أي زائرة تنشئه مرة واحدة لورشة مفتوحة، والإدارة فقط تقرأ وتحذف
+    match /workshop_regs/{serial} {
+      allow create: if serial.matches('^EZ-[0-9]{4}-[A-Z0-9]{6}$') &&
+        request.resource.data.keys().hasOnly(['serial', 'workshopId', 'workshopTitle', 'name', 'email', 'phone', 'country', 'rating', 'benefit', 'feedback', 'createdAt', 'percent', 'phoneKey']) &&
+        request.resource.data.serial == serial &&
+        // شهادة الكورس: الاسم والنسبة كما في قائمة الإدارة تمامًا
+        (!('percent' in request.resource.data) || (
+          request.resource.data.phoneKey is string &&
+          exists(/databases/$(database)/documents/cert_roster/$(request.resource.data.workshopId + '_' + request.resource.data.phoneKey)) &&
+          get(/databases/$(database)/documents/cert_roster/$(request.resource.data.workshopId + '_' + request.resource.data.phoneKey)).data.name == request.resource.data.name &&
+          get(/databases/$(database)/documents/cert_roster/$(request.resource.data.workshopId + '_' + request.resource.data.phoneKey)).data.percent == request.resource.data.percent
+        )) &&
+        get(/databases/$(database)/documents/workshops/$(request.resource.data.workshopId)).data.active == true &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 150 &&
+        request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
+        request.resource.data.benefit is int && request.resource.data.benefit >= 1 && request.resource.data.benefit <= 10 &&
+        request.resource.data.feedback is string && request.resource.data.feedback.size() <= 2000;
+      allow get, list, delete: if isAdmin();
+      // الإدارة تعدّل الاسم فقط
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
+    }
+
+    // قائمة شهادة الكورس: الإدارة تكتب، وأي أحد يقرأ سطرًا واحدًا برقمه (لا قائمة كاملة)
+    match /cert_roster/{rowId} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // كود تفعيل الشهادة: الإدارة تنشئه، والزائرة تتحقق منه بكتابته (لا يمكن سرد الأكواد)
+    match /cert_unlock/{codeId} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // الشهادة المؤجلة: رقم الشهادة محفوظ ببريد صاحبتها حتى تستلمها بالكود من أي جهاز
+    match /cert_claims/{claimId} {
+      allow create: if request.resource.data.keys().hasOnly(['serial', 'workshopId', 'name', 'issuedAt']) &&
+        request.resource.data.serial is string &&
+        exists(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)) &&
+        get(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)).data.workshopId == request.resource.data.workshopId &&
+        get(/databases/$(database)/documents/workshop_regs/$(request.resource.data.serial)).data.name == request.resource.data.name &&
+        claimId.matches('^' + request.resource.data.workshopId + '_e_[a-z0-9_]+$');
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+    }
+
+    // الشهادة: بيانات التحقق العامة (الاسم والورشة والتاريخ)، تُنشأ مع التسجيل نفسه ولا تُعدّل
+    match /certificates/{serial} {
+      allow create: if serial.matches('^EZ-[0-9]{4}-[A-Z0-9]{6}$') &&
+        request.resource.data.keys().hasOnly(['serial', 'workshopId', 'workshopTitle', 'name', 'issuedAt', 'percent']) &&
+        (!('percent' in request.resource.data) || get(/databases/$(database)/documents/workshop_regs/$(serial)).data.percent == request.resource.data.percent) &&
+        request.resource.data.serial == serial &&
+        exists(/databases/$(database)/documents/workshop_regs/$(serial)) &&
+        get(/databases/$(database)/documents/workshop_regs/$(serial)).data.name == request.resource.data.name &&
+        get(/databases/$(database)/documents/workshop_regs/$(serial)).data.workshopId == request.resource.data.workshopId &&
+        request.resource.data.issuedAt is string && request.resource.data.issuedAt.size() == 10;
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      // الإدارة تعدّل الاسم فقط
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
+    }
+
+    // التسجيل قبل الورشة بلا حساب: الزائرة تكتب بياناتها، والإدارة فقط تقرأ وتحذف
+    match /workshop_signups/{id} {
+      allow create, update: if
+        request.resource.data.keys().hasOnly(['workshopId', 'workshopTitle', 'name', 'age', 'email', 'phone', 'createdAt']) &&
+        request.resource.data.workshopId is string &&
+        id.matches('^' + request.resource.data.workshopId + '_e_[a-z0-9_]+$') &&
+        request.resource.data.workshopTitle is string && request.resource.data.workshopTitle.size() <= 150 &&
+        request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80 &&
+        request.resource.data.age is int && request.resource.data.age >= 1 && request.resource.data.age <= 99 &&
+        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 150 &&
+        request.resource.data.phone is string && request.resource.data.phone.size() <= 30 &&
+        request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
+      allow get, list, delete: if isAdmin();
+    }
+
+    // آراء الورش المنشورة (نسخة عامة تعرضها صفحة التسجيل)
+    match /public_reviews/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // كل ما عدا ذلك: الإدارة فقط
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

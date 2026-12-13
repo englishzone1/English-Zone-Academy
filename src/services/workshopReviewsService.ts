@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { eventsDb } from './firebaseEvents';
 import type { WorkshopReg } from './workshopService';
 
 // نشر آراء حضور الورش في الموقع: الإدارة تختار الرأي وتراجعه، فتُحفظ نسخة عامة في testimonials
@@ -54,10 +55,19 @@ export const workshopReviewsService = {
       submittedAt: r.createdAt || new Date().toISOString()
     };
     await setDoc(doc(db, 'testimonials', id), data);
+    // نسخة في مشروع الفعاليات تعرضها صفحة تسجيل الورشة دون قراءة من المنصة
+    await setDoc(doc(eventsDb, 'public_reviews', id), data).catch(() => undefined);
     return data as PublicWorkshopReview;
   },
 
   async unpublish(serial: string): Promise<void> {
     await deleteDoc(doc(db, 'testimonials', reviewDocId(serial)));
+    await deleteDoc(doc(eventsDb, 'public_reviews', reviewDocId(serial))).catch(() => undefined);
   }
+};
+
+// آراء الورش المنشورة من مشروع الفعاليات (لصفحة التسجيل)
+export const listPublicWorkshopReviews = async (): Promise<any[]> => {
+  const snap = await getDocs(collection(eventsDb, 'public_reviews'));
+  return snap.docs.map((d) => ({ ...(d.data() as any), id: d.id }));
 };
