@@ -117,6 +117,28 @@ export const certRosterService = {
     const same = all.filter((x) => (entry.uid ? x.uid === entry.uid : x.name === entry.name));
     for (const x of same) await deleteDoc(doc(db, 'cert_roster', `${workshopId}_${x.phoneKey}`));
   },
+  // تحديث نسبة الشهادات المستلمة بعد تصحيح الاختبارات (بالبريد أو رقم الهاتف)
+  async syncIssued(workshopId: string, list: { email?: string; phone?: string; percent: number }[]): Promise<number> {
+    const snap = await getDocs(query(collection(db, 'workshop_regs'), where('workshopId', '==', workshopId)));
+    const want = new Map<string, number>();
+    list.forEach((x) => {
+      const pc = Math.max(0, Math.min(100, Math.round(Number(x.percent) || 0)));
+      const e = (x.email || '').trim().toLowerCase();
+      if (e) want.set('e:' + e, pc);
+      const k = phoneKey(x.phone || '');
+      if (k.length >= 7) want.set('p:' + k, pc);
+    });
+    let n = 0;
+    for (const d of snap.docs) {
+      const r = d.data() as any;
+      const pc = want.get('e:' + String(r.email || '').toLowerCase()) ?? want.get('p:' + String(r.phoneKey || ''));
+      if (pc === undefined || pc === r.percent) continue;
+      await updateDoc(doc(db, 'workshop_regs', d.id), { percent: pc });
+      await updateDoc(doc(db, 'certificates', d.id), { percent: pc }).catch(() => undefined);
+      n++;
+    }
+    return n;
+  },
   async find(workshopId: string, input: string): Promise<RosterEntry | null> {
     const key = lookupKey(input);
     if (key.length < 7) return null;

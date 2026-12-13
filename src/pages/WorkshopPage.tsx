@@ -116,8 +116,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
                 workshopService
                   .getCertificate(c.serial)
                   .then((fresh) => {
-                    if (fresh && fresh.name && fresh.name !== c.name) {
-                      const u = { ...c, name: fresh.name };
+                    if (fresh && fresh.name && (fresh.name !== c.name || fresh.percent !== c.percent)) {
+                      const u = { ...c, name: fresh.name, percent: fresh.percent };
                       setCert(u);
                       try {
                         localStorage.setItem(savedKey(workshopId), JSON.stringify(u));

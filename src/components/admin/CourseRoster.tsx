@@ -90,7 +90,14 @@ export const CourseRoster: React.FC<{ isAr: boolean; workshopId: string; tests: 
         if (!r.name.trim()) continue;
         if ((await certRosterService.save({ workshopId, phoneKey: '', phone: r.phone, name: r.name, email: r.email, percent: r.percent, uid: r.uid })) > 0) n++;
       }
-      onNotice(tr(`${n} students can now get the certificate.`, `${n} طالبة يمكنها الآن استلام الشهادة.`));
+      // الشهادات المستلمة من قبل تتحدّث نسبتها أيضًا
+      const up = await certRosterService.syncIssued(workshopId, list.map((r) => ({ email: r.email, phone: r.phone, percent: r.percent }))).catch(() => 0);
+      onNotice(
+        tr(
+          `${n} students can now get the certificate.${up ? ` ${up} issued certificates updated.` : ''}`,
+          `${n} طالبة يمكنها الآن استلام الشهادة.${up ? ` وتحدّثت نسبة ${up} شهادة مستلمة.` : ''}`
+        )
+      );
       await loadSaved();
     } catch (e: any) {
       onNotice(`${tr('Could not save:', 'تعذر الحفظ:')} ${e?.code || e?.message || ''}`);
