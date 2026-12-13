@@ -43,6 +43,8 @@ export interface Workshop {
   course?: { tests: string[]; min: number };
   // الشهادة لا تظهر بعد التسجيل حتى تُدخل الطالبة كود التفعيل الذي تعلنه الإدارة
   hold?: boolean;
+  // بعد إنشاء كود التفعيل: الرابط يطلب البريد فقط ويُظهر الشهادة مباشرة
+  released?: boolean;
 }
 
 export interface WorkshopReg {
@@ -452,6 +454,11 @@ export const workshopService = {
   async getCode(workshopId: string): Promise<string> {
     const snap = await getDocs(query(collection(db, 'cert_unlock'), where('workshopId', '==', workshopId)));
     const rows = snap.docs.map((d) => d.data() as any).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    // ورشة لها كود من قبل: تُعلَّم «متاحة» حتى يطلب رابطها البريد فقط
+    if (rows.length) {
+      const w = await getDoc(doc(db, 'workshops', workshopId));
+      if (w.exists() && !(w.data() as any).released) await updateDoc(doc(db, 'workshops', workshopId), { released: true }).catch(() => undefined);
+    }
     return rows[0]?.code || '';
   },
   async newCode(workshopId: string): Promise<string> {
@@ -459,6 +466,7 @@ export const workshopService = {
     let code = 'EZ';
     for (let i = 0; i < 5; i++) code += A[Math.floor(Math.random() * A.length)];
     await setDoc(doc(db, 'cert_unlock', `${workshopId}_${code}`), { workshopId, code, createdAt: new Date().toISOString() });
+    await updateDoc(doc(db, 'workshops', workshopId), { released: true }).catch(() => undefined);
     return code;
   },
 
