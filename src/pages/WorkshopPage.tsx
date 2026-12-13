@@ -42,6 +42,11 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [claimEmail, setClaimEmail] = useState('');
   const [unlocking, setUnlocking] = useState(false);
   const [codeError, setCodeError] = useState('');
+  // بعد إتاحة الشهادات: البريد أولًا، ومن لم تسجّل يظهر لها النموذج
+  const [showForm, setShowForm] = useState(false);
+  const [lookEmail, setLookEmail] = useState('');
+  const [looking, setLooking] = useState(false);
+  const [lookError, setLookError] = useState('');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -53,7 +58,10 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
           const saved = localStorage.getItem(savedKey(workshopId));
           if (saved) {
             const c = JSON.parse(saved);
-            if (c.held && w?.hold) setPending(c);
+            if (c.held && w?.hold && w?.released) {
+              const { held, ...clean } = c;
+              setCert(clean);
+            } else if (c.held && w?.hold) setPending(c);
             else {
               setCert(c);
               // تحديث الاسم إن عدّلته الإدارة
@@ -143,11 +151,11 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     try {
       const c = await workshopService.register(ws, form);
       try {
-        localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold ? { ...c, held: true } : c));
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold && !ws.released ? { ...c, held: true } : c));
       } catch {
         /* ignore */
       }
-      if (ws.hold) {
+      if (ws.hold && !ws.released) {
         setPending(c);
         setClaimEmail(form.email.trim());
       } else setCert(c);
@@ -198,6 +206,53 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
       setUnlocking(false);
     }
   };
+
+  const lookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ws) return;
+    setLookError('');
+    if (!/^\S+@\S+\.\S+$/.test(lookEmail.trim())) return setLookError(tr('Write a valid email.', '{اكتب|اكتبي} بريدًا إلكترونيًا صحيحًا.'));
+    setLooking(true);
+    try {
+      const c = await workshopService.findHeld(ws.id, lookEmail);
+      if (!c) {
+        setForm((f) => ({ ...f, email: lookEmail.trim() }));
+        setShowForm(true);
+        setLookError('');
+        return;
+      }
+      try {
+        localStorage.setItem(savedKey(ws.id), JSON.stringify(c));
+      } catch {
+        /* ignore */
+      }
+      setCert(c);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: any) {
+      if (isQuotaError(err?.code)) setQuota(true);
+      setLookError(tr('Could not check, please try again.', 'تعذر التحقق، {حاول|حاولي} مرة أخرى.'));
+    } finally {
+      setLooking(false);
+    }
+  };
+
+  const lookupBox = (
+    <form onSubmit={lookup} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[#D4AF37]/60 shadow-md space-y-3">
+      <h2 className="font-bold text-lg text-[var(--ink)] flex items-center gap-2">
+        <Award className="w-5 h-5 text-[#D4AF37]" />
+        {tr('Get your certificate', '{استلم|استلمي} {شهادتك|شهادتكِ}')}
+      </h2>
+      <div>
+        <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('The email you registered with *', 'البريد الذي {سجّلت|سجّلتِ} به *')}</label>
+        <input type="email" dir="ltr" value={lookEmail} onChange={(e) => setLookEmail(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+      </div>
+      {lookError && <p className="text-xs text-red-600">{lookError}</p>}
+      <button type="submit" disabled={looking} className="w-full py-3.5 rounded-xl [background:var(--btn)] text-[var(--btnInk)] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+        {looking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Award className="w-4 h-4 text-[#D4AF37]" />}
+        {tr('Show my certificate', '{أظهر|أظهري} شهادتي')}
+      </button>
+    </form>
+  );
 
   const unlockBox = (
     <form onSubmit={unlock} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[#D4AF37]/60 shadow-md space-y-3">
@@ -399,12 +454,19 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
             </div>
             {unlockBox}
           </div>
+        ) : ws.hold && ws.released && !showForm ? (
+          lookupBox
         ) : ws.hold && !ws.active ? (
           unlockBox
         ) : (
           <>
-          <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
-            <h2 className="font-bold text-lg text-[var(--ink)]">{ws.hold ? tr('Register for your certificate', '{سجّل|سجّلي} للحصول على {شهادتك|شهادتكِ}') : tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
+          {showForm && (
+            <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-sm font-bold text-amber-900 text-center">
+              {tr('You have not registered before. Register now to get your certificate.', '{أنت|أنتِ} لم {تسجّل|تسجّلي} من قبل، {سجّل|سجّلي} الآن {لتحصل|لتحصلي} على {شهادتك|شهادتكِ}.')}
+            </div>
+          )}
+                    <form onSubmit={submit} className="bg-[var(--card)] backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-[var(--line)] shadow-md space-y-4">
+            <h2 className="font-bold text-lg text-[var(--ink)]">{ws.hold && !ws.released ? tr('Register for your certificate', '{سجّل|سجّلي} للحصول على {شهادتك|شهادتكِ}') : tr('Register & get your certificate', '{سجّل|سجّلي} {واحصل|واحصلي} على {شهادتك|شهادتكِ} فورًا')}</h2>
             <div>
               <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Write your full name as you want it on the certificate *', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة *')}</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
