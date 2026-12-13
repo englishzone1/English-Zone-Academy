@@ -307,6 +307,17 @@ export const workshopService = {
       .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   },
 
+  // تعديل اسم صاحبة الشهادة (الإدارة): التسجيل + بيانات التحقق + الشهادة المؤجلة
+  async renameRegistration(r: { serial: string; workshopId: string; email: string }, name: string) {
+    const n = name.trim().slice(0, 80);
+    if (n.length < 2) throw new Error('name');
+    await updateDoc(doc(db, 'workshop_regs', r.serial), { name: n });
+    await updateDoc(doc(db, 'certificates', r.serial), { name: n });
+    const k = emailKey(r.email);
+    if (k) await updateDoc(doc(db, 'cert_claims', `${r.workshopId}_${k}`), { name: n }).catch(() => undefined);
+    return n;
+  },
+
   async deleteRegistration(serial: string) {
     await deleteDoc(doc(db, 'workshop_regs', serial)).catch(() => undefined);
     await deleteDoc(doc(db, 'certificates', serial)).catch(() => undefined);
