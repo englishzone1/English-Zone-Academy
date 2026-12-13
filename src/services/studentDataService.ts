@@ -1,3 +1,4 @@
+import { invalidateOnWrite } from '../utils/localCache';
 import {
   deleteField,
   collection, 
@@ -348,3 +349,5 @@ export const studentDataService = {
     }
   }
 };
+
+invalidateOnWrite(studentDataService);

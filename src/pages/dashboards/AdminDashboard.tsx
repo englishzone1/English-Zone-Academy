@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { clearLocalCache } from '../../utils/localCache';
+import { clearLocalCache, withAdminCache, clearAdminCache, onceEvery, HOURS } from '../../utils/localCache';
 import { copyText } from '../../utils/copyText';
 import { collection, getDocs, doc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from '../../services/firebase';
@@ -125,11 +125,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   // عند فتح لوحة الإدارة: تحديث لوحات المجموعات التي يراها الطلاب (الاسم والنقاط)
   // الإدارة ترى محتوى الموقع العام محدّثًا دائمًا (الزوار يحتفظون بنسخة لساعات لتوفير الحصة)
   useEffect(() => {
-    clearLocalCache();
+    // مسح ذاكرة محتوى الموقع العام مرة كل 30 دقيقة فقط (لا عند كل فتح)
+    if (onceEvery('ez_clear_site_cache', HOURS / 2)) clearLocalCache();
   }, []);
 
   useEffect(() => {
-    groupService.syncAllMembers().catch((err) => console.error('Group boards sync failed:', err));
+    // تحديث لوحات المجموعات: مرة كل 6 ساعات لكل جهاز (كانت تقرأ كل الحسابات عند كل فتح)
+    if (onceEvery('ez_sync_members', 6 * HOURS)) groupService.syncAllMembers().catch((err) => console.error('Group boards sync failed:', err));
     // نجوم الواجبات والاختبارات التي حلّتها الطالبات في الموقع
     autoAwardHomeworkStars({ awardedBy: 'English Zone' }).then((n) => {
       if (n) notify(isAr ? `مُنحت نجوم تلقائية عن ${n} واجب/اختبار حلّته الطالبات.` : `Auto stars given for ${n} solved homework/tests.`, 6000);
@@ -204,7 +206,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   useEffect(() => {
     const fetchRegs = async () => {
       try {
-        const regs = await studentDataService.getRegistrationRequests();
+        const regs = await withAdminCache('regs', 15 * 60 * 1000, () => studentDataService.getRegistrationRequests());
         setRegistrations(regs);
         // طلبات مقبولة تنتظر حساب الطالب: نحاول ربطها تلقائيًا
         const waiting = regs.filter((r: any) => r.status === 'approved' && r.awaitingAccount && !r.linkedUserId);
@@ -236,8 +238,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     };
     const fetchUsers = async () => {
       try {
-        const snap = await getDocs(collection(db, 'users'));
-        setUsersList(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as UserProfile)));
+        const list = await withAdminCache('users', 15 * 60 * 1000, async () => {
+          const snap = await getDocs(collection(db, 'users'));
+          return snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as UserProfile));
+        });
+        setUsersList(list);
       } catch (err) {
         console.error('Error fetching users:', err);
       }
@@ -251,15 +256,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     };
     const fetchCms = async () => {
       try {
-        const [secs, crs, bks, ofs, tms, stg, cfg] = await Promise.all([
-          contentManagementService.getSections(),
-          contentManagementService.getCourses(),
-          contentManagementService.getLibraryMaterials(),
-          contentManagementService.getOffers(),
-          contentManagementService.getTestimonials(),
-          contentManagementService.getStagePricing(),
-          contentManagementService.getAcademySettings()
-        ]);
+        const [secs, crs, bks, ofs, tms, stg, cfg] = await withAdminCache('cms', 30 * 60 * 1000, () =>
+          Promise.all([
+            contentManagementService.getSections(),
+            contentManagementService.getCourses(),
+            contentManagementService.getLibraryMaterials(),
+            contentManagementService.getOffers(),
+            contentManagementService.getTestimonials(),
+            contentManagementService.getStagePricing(),
+            contentManagementService.getAcademySettings()
+          ])
+        );
         setWebsiteSections(secs);
         setCoursesList(crs);
         setLibraryBooks(bks);
@@ -878,6 +885,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         {/* OVERVIEW */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+              <span>{tr('To save the daily quota, the panel keeps data for 15 minutes.', 'لتوفير الحصة اليومية، تحتفظ اللوحة بالبيانات 15 دقيقة.')}</span>
+              <button
+                onClick={() => {
+                  clearAdminCache(true);
+                  clearLocalCache();
+                  window.location.reload();
+                }}
+                className="px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-[#0A192F]"
+              >
+                🔄 {tr('Refresh data now', 'تحديث البيانات الآن')}
+              </button>
+            </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
                 <span className="text-xs text-gray-500 block">{tr('Students', 'عدد الطلاب')}</span>

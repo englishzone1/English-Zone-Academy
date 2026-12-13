@@ -1,3 +1,4 @@
+import { invalidateOnWrite } from '../utils/localCache';
 import {
   collection,
   doc,
@@ -462,3 +463,5 @@ export const contentManagementService = {
     await removeItem('grades', gradeId);
   }
 };
+
+invalidateOnWrite(contentManagementService);
