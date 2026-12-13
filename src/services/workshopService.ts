@@ -1,5 +1,6 @@
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
-import { db } from './firebase';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { db as mainDb } from './firebase';
+import { eventsDb as db } from './firebaseEvents';
 import { drawQR } from './qr';
 
 /* ------------------------------------------------------------------ */
@@ -122,6 +123,87 @@ export const certRosterService = {
   }
 };
 
+// قراءة من مشروع الفعاليات، وإن لم توجد (بيانات قديمة قبل النقل) من المنصة
+const getWithFallback = async (col: string, id: string) => {
+  const s = await getDoc(doc(db, col, id));
+  if (s.exists()) return s;
+  try {
+    return await getDoc(doc(mainDb, col, id));
+  } catch {
+    return s;
+  }
+};
+
+// نقل بيانات الورش القديمة من المنصة إلى مشروع الفعاليات (مرة واحدة من لوحة الإدارة)
+export const MIGRATE_COLLECTIONS = ['workshops', 'workshop_regs', 'certificates', 'cert_unlock', 'cert_claims', 'cert_roster'];
+export const migrateEventsData = async (onStep?: (msg: string) => void): Promise<number> => {
+  let total = 0;
+  for (const col of MIGRATE_COLLECTIONS) {
+    onStep?.(col);
+    const snap = await getDocs(collection(mainDb, col));
+    let batch = writeBatch(db);
+    let n = 0;
+    for (const d of snap.docs) {
+      batch.set(doc(db, col, d.id), d.data());
+      n++;
+      total++;
+      if (n >= 400) {
+        await batch.commit();
+        batch = writeBatch(db);
+        n = 0;
+      }
+    }
+    if (n) await batch.commit();
+  }
+  // آراء الورش المنشورة → public_reviews
+  onStep?.('public_reviews');
+  try {
+    const t = await getDocs(query(collection(mainDb, 'testimonials'), where('source', '==', 'workshop')));
+    for (const d of t.docs) {
+      await setDoc(doc(db, 'public_reviews', d.id), d.data());
+      total++;
+    }
+  } catch {
+    /* ignore */
+  }
+  return total;
+};
+
+/* ---------- التسجيل في الورشة قبل موعدها (بلا حساب في المنصة) ---------- */
+// workshop_signups/{workshopId}_{emailKey}
+export interface WorkshopSignup {
+  workshopId: string;
+  workshopTitle: string;
+  name: string;
+  age: number;
+  email: string;
+  phone: string;
+  createdAt: string;
+}
+export const signupService = {
+  async add(p: Omit<WorkshopSignup, 'createdAt'>): Promise<void> {
+    const k = emailKey(p.email);
+    if (!k) throw new Error('email');
+    const id = `${p.workshopId || 'general'}_${k}`;
+    await setDoc(doc(db, 'workshop_signups', id), {
+      workshopId: p.workshopId || 'general',
+      workshopTitle: (p.workshopTitle || '').slice(0, 150),
+      name: p.name.trim().slice(0, 80),
+      age: Math.max(1, Math.min(99, Math.round(Number(p.age) || 0))),
+      email: p.email.trim().toLowerCase().slice(0, 150),
+      phone: p.phone.trim().slice(0, 30),
+      createdAt: new Date().toISOString()
+    });
+  },
+  async list(): Promise<WorkshopSignup[]> {
+    const snap = await getDocs(collection(db, 'workshop_signups'));
+    return snap.docs.map((d) => d.data() as WorkshopSignup).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  },
+  async remove(s: WorkshopSignup) {
+    await deleteDoc(doc(db, 'workshop_signups', `${s.workshopId}_${emailKey(s.email)}`));
+  }
+};
+
 export const DEFAULT_LAYOUT: CertLayout = {
   name: { x: 50, y: 48, size: 4.2, color: '#0A192F', font: 'Tajawal', show: true },
   date: { x: 25, y: 82, size: 1.6, color: '#0A192F', font: 'Tajawal', show: true },
@@ -182,11 +264,11 @@ export const isPageDocId = (id: string) => id.endsWith(PAGE_SUFFIX) || id === 'c
 
 export const workshopPageService = {
   async get(workshopId: string): Promise<WorkshopPage | null> {
-    const snap = await getDoc(doc(db, 'workshops', workshopId + PAGE_SUFFIX));
+    const snap = await getWithFallback('workshops', workshopId + PAGE_SUFFIX);
     return snap.exists() ? ({ ...(snap.data() as any), workshopId } as WorkshopPage) : null;
   },
   async current(): Promise<WorkshopPage | null> {
-    const ptr = await getDoc(doc(db, 'workshops', 'current_page'));
+    const ptr = await getWithFallback('workshops', 'current_page');
     const id = ptr.exists() ? String((ptr.data() as any).workshopId || '') : '';
     if (!id) return null;
     const p = await this.get(id);
@@ -267,7 +349,7 @@ export const workshopService = {
   },
 
   async get(id: string): Promise<Workshop | null> {
-    const snap = await getDoc(doc(db, 'workshops', id));
+    const snap = await getWithFallback('workshops', id);
     return snap.exists() ? ({ ...(snap.data() as any), id: snap.id } as Workshop) : null;
   },
 
@@ -405,7 +487,7 @@ export const workshopService = {
   },
 
   async getCertificate(serial: string): Promise<CertificateRecord | null> {
-    const snap = await getDoc(doc(db, 'certificates', serial));
+    const snap = await getWithFallback('certificates', serial);
     return snap.exists() ? (snap.data() as CertificateRecord) : null;
   }
 };

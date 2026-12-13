@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
 import { studentHubService } from '../../services/studentHubService';
+import { listPublicWorkshopReviews } from '../../services/workshopReviewsService';
 
 // آراء حضور الورش السابقة (التي نشرتها الإدارة) في صفحة تسجيل الورشة
 export const WorkshopReviewsStrip: React.FC = () => {
   const [items, setItems] = useState<any[]>([]);
   useEffect(() => {
-    studentHubService
-      .getApprovedTestimonials()
-      .then((l) => setItems(l.filter((x) => x.source === 'workshop').slice(0, 8)))
+    // من مشروع الفعاليات أولًا (لا يستهلك حصة المنصة)، وإن كان فارغًا فمن المنصة
+    listPublicWorkshopReviews()
+      .then((l) => (l.length ? l : studentHubService.getApprovedTestimonials()))
+      .then((l: any[]) => setItems(l.filter((x) => x.source === 'workshop' && x.isApproved !== false).slice(0, 8)))
       .catch(() => {});
   }, []);
   if (!items.length) return null;

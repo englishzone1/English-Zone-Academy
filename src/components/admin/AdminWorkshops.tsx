@@ -4,6 +4,8 @@ import { RegPageStrip } from './WorkshopRegPage';
 import { CourseRoster, COURSE_TESTS } from './CourseRoster';
 import { workshopReviewsService, firstName, PublicWorkshopReview } from '../../services/workshopReviewsService';
 import { WsThemePicker, WsTheme } from '../common/WorkshopTheme';
+import { eventsAdmin, EVENTS_ADMIN_EMAIL } from '../../services/firebaseEvents';
+import { migrateEventsData, signupService, WorkshopSignup } from '../../services/workshopService';
 import { Plus, Copy, Trash2, Edit3, Upload, Save, Download, Link as LinkIcon, Eye, EyeOff, Loader2, X, Star, Files } from 'lucide-react';
 import {
   workshopService,
@@ -24,7 +26,7 @@ import {
 const FONTS: TextSpot['font'][] = ['Tajawal', 'Cinzel', 'Plus Jakarta Sans'];
 
 // الإدارة فقط: الورش المجانية وقالب الشهادة والمسجّلات وتقييماتهن
-export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => void }> = ({ isAr, onNotice }) => {
+const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => void }> = ({ isAr, onNotice }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const [list, setList] = useState<Workshop[]>([]);
   const [published, setPublished] = useState<Record<string, PublicWorkshopReview>>({});
@@ -278,6 +280,168 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+// بيانات الورش في مشروع Firebase منفصل: الإدارة تدخل إليه بحساب Google مرة واحدة
+export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => void }> = ({ isAr, onNotice }) => {
+  const [user, setUser] = useState<any>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => eventsAdmin.onChange(setUser), []);
+  if (user === undefined)
+    return (
+      <div className="p-10 flex justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#D4AF37]" />
+      </div>
+    );
+  if (!eventsAdmin.isIn(user))
+    return (
+      <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-3 text-center max-w-lg mx-auto" dir="rtl">
+        <h2 className="font-bold text-lg text-[#0A192F]">بيانات الورش والشهادات</h2>
+        <p className="text-sm text-gray-600">
+          الورش والشهادات الآن في مشروع منفصل حتى لا يؤثر ضغط الزوار على المنصة. سجّلي الدخول مرة واحدة بحساب Google:
+          <br />
+          <b dir="ltr">{EVENTS_ADMIN_EMAIL}</b>
+        </p>
+        <p className="text-[11px] text-gray-400" dir="ltr">Workshops data lives in a separate project. Sign in once with the admin Google account.</p>
+        {user && <p className="text-xs text-red-600">هذا الحساب ({user.email}) ليس حساب الإدارة. سجّلي الدخول بالبريد الصحيح.</p>}
+        {err && <p className="text-xs text-red-600">{err}</p>}
+        <button
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setErr('');
+            try {
+              if (user) await eventsAdmin.signOut();
+              await eventsAdmin.signIn();
+            } catch (e: any) {
+              setErr(`تعذر الدخول (${e?.code || ''})`);
+            } finally {
+              setBusy(false);
+            }
+          }}
+          className="w-full py-3 rounded-xl bg-[#0A192F] text-white text-sm font-bold disabled:opacity-50"
+        >
+          {busy ? '…' : 'الدخول بحساب Google'}
+        </button>
+      </div>
+    );
+  return (
+    <div className="space-y-6">
+      <EventsTools isAr={isAr} onNotice={onNotice} />
+      <AdminWorkshopsInner isAr={isAr} onNotice={onNotice} />
+    </div>
+  );
+};
+
+// المسجّلات قبل الورشة (بلا حساب) + نقل البيانات القديمة
+const EventsTools: React.FC<{ isAr: boolean; onNotice: (m: string) => void }> = ({ onNotice }) => {
+  const [rows, setRows] = useState<WorkshopSignup[] | null>(null);
+  const [filter, setFilter] = useState('');
+  const [migrating, setMigrating] = useState('');
+  const [migrated, setMigrated] = useState(() => {
+    try {
+      return !!localStorage.getItem('ez_events_migrated');
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    signupService.list().then(setRows).catch(() => setRows([]));
+  }, []);
+  const groups = useMemo(() => {
+    const m: Record<string, string> = {};
+    (rows || []).forEach((r) => (m[r.workshopId] = r.workshopTitle || r.workshopId));
+    return m;
+  }, [rows]);
+  const shown = (rows || []).filter((r) => !filter || r.workshopId === filter);
+  const copyEmails = async () => {
+    const t = Array.from(new Set(shown.map((r) => r.email))).join(', ');
+    if (await copyText(t)) onNotice(`تم نسخ ${new Set(shown.map((r) => r.email)).size} بريد.`);
+  };
+  const copyPhones = async () => {
+    const t = Array.from(new Set(shown.map((r) => r.phone).filter(Boolean))).join('\n');
+    if (await copyText(t)) onNotice('تم نسخ أرقام الواتساب.');
+  };
+  const csv = () => {
+    const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['Workshop', 'Name', 'Age', 'Email', 'WhatsApp', 'Date'].join(','), ...shown.map((r) => [r.workshopTitle, r.name, r.age, r.email, r.phone, r.createdAt?.slice(0, 10)].map(esc).join(','))];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'workshop-signups.csv';
+    a.click();
+  };
+  return (
+    <div className="space-y-4" dir="rtl">
+      {!migrated && (
+        <div className="bg-amber-50 rounded-3xl p-5 border border-amber-300 space-y-2">
+          <p className="text-sm font-bold text-amber-900">نقل بيانات الورش القديمة إلى المشروع الجديد (مرة واحدة)</p>
+          <p className="text-xs text-amber-800">ينقل الورش والشهادات والمسجّلات والأكواد والآراء المنشورة. الشهادات القديمة تبقى صالحة للتحقق.</p>
+          <button
+            disabled={!!migrating}
+            onClick={async () => {
+              try {
+                const n = await migrateEventsData((c) => setMigrating(c));
+                try {
+                  localStorage.setItem('ez_events_migrated', '1');
+                } catch {
+                  /* ignore */
+                }
+                setMigrated(true);
+                onNotice(`تم النقل: ${n} عنصر. حدّثي الصفحة.`);
+              } catch (e: any) {
+                onNotice(`تعذر النقل (${e?.code || ''}). تأكدي من نشر قواعد مشروع الفعاليات.`);
+              } finally {
+                setMigrating('');
+              }
+            }}
+            className="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold disabled:opacity-60"
+          >
+            {migrating ? `جارٍ النقل… ${migrating}` : 'نقل البيانات الآن'}
+          </button>
+        </div>
+      )}
+      <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-[#0A192F]">المسجّلات قبل الورشة ({rows ? shown.length : '…'})</h3>
+          <select value={filter} onChange={(e) => setFilter(e.target.value)} className="px-3 py-2 rounded-xl border border-gray-300 text-xs">
+            <option value="">كل الورش</option>
+            {Object.entries(groups).map(([id, t]) => (
+              <option key={id} value={id}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={copyEmails} disabled={!shown.length} className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold disabled:opacity-50">📋 نسخ الإيميلات</button>
+          <button onClick={copyPhones} disabled={!shown.length} className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold disabled:opacity-50">📱 نسخ أرقام الواتساب</button>
+          <button onClick={csv} disabled={!shown.length} className="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold disabled:opacity-50">Excel</button>
+        </div>
+        {rows && shown.length > 0 && (
+          <div className="max-h-80 overflow-y-auto divide-y divide-gray-100 text-xs">
+            {shown.map((r) => (
+              <div key={r.workshopId + r.email} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <b dir="auto">{r.name}</b> ({r.age}) • <span dir="ltr">{r.email}</span> • <span dir="ltr">{r.phone}</span>
+                </span>
+                <button
+                  onClick={async () => {
+                    await signupService.remove(r).catch(() => undefined);
+                    setRows((p) => (p || []).filter((x) => x !== r));
+                  }}
+                  className="p-1 text-gray-400 hover:text-red-600"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             ))}
           </div>
