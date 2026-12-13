@@ -1,3 +1,4 @@
+import { invalidateOnWrite } from '../utils/localCache';
 import {
   collection,
   doc,
@@ -423,3 +424,5 @@ export const groupService = {
     await deleteDoc(doc(db, 'grades', id));
   }
 };
+
+invalidateOnWrite(groupService);
