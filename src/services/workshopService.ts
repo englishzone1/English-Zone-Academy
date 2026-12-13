@@ -428,7 +428,8 @@ export const workshopService = {
     const cert: CertificateRecord = { serial, workshopId: w.id, workshopTitle: w.title, name: reg.name, issuedAt };
     await setDoc(doc(db, 'certificates', serial), cert);
     // شهادة مؤجلة: نحفظ رقمها بالبريد حتى تستلمها من أي جهاز بعد كود التفعيل
-    if (w.hold) {
+    // رقم الشهادة محفوظ بالبريد دائمًا حتى تستلمها من رابط الكود من أي جهاز
+    {
       const k = emailKey(reg.email);
       if (k) await setDoc(doc(db, 'cert_claims', `${w.id}_${k}`), { serial, workshopId: w.id, name: reg.name, issuedAt }).catch(() => undefined);
     }
