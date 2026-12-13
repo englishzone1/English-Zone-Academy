@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { clearLocalCache, withAdminCache, clearAdminCache, onceEvery, HOURS } from '../../utils/localCache';
+import { hwAdmin, hwMigrated } from '../../services/hwStore';
 import { copyText } from '../../utils/copyText';
 import { collection, getDocs, doc, updateDoc, deleteField } from 'firebase/firestore';
 import { db } from '../../services/firebase';
@@ -132,6 +133,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   useEffect(() => {
     // تحديث لوحات المجموعات: مرة كل 6 ساعات لكل جهاز (كانت تقرأ كل الحسابات عند كل فتح)
     if (onceEvery('ez_sync_members', 6 * HOURS)) groupService.syncAllMembers().catch((err) => console.error('Group boards sync failed:', err));
+    // صلاحيات الإدارة والمعلمين في قاعدة Cloudflare (بعد نقل النتائج)
+    hwMigrated().then(async (m) => {
+      if (!m || !onceEvery('ez_sync_members_hw', 6 * HOURS)) return;
+      const [a, t] = await Promise.all([getDocs(collection(db, 'admins')), getDocs(collection(db, 'teachers'))]);
+      await hwAdmin.syncStaff([...t.docs.map((d) => ({ uid: d.id, role: 'teacher' as const })), ...a.docs.map((d) => ({ uid: d.id, role: 'admin' as const }))]);
+    }).catch(() => undefined);
     // نجوم الواجبات والاختبارات التي حلّتها الطالبات في الموقع
     autoAwardHomeworkStars({ awardedBy: 'English Zone' }).then((n) => {
       if (n) notify(isAr ? `مُنحت نجوم تلقائية عن ${n} واجب/اختبار حلّته الطالبات.` : `Auto stars given for ${n} solved homework/tests.`, 6000);

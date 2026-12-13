@@ -1,4 +1,5 @@
 import { invalidateOnWrite } from '../utils/localCache';
+import { hwStore } from './hwStore';
 import {
   deleteField,
   collection, 
@@ -215,12 +216,12 @@ export const studentDataService = {
     }
     // نتائج الواجبات والاختبارات وإجاباتها وتسجيلاتها: إن عاد يبدأ من جديد تمامًا
     try {
-      const rs = await getDocs(query(collection(db, 'homework_results'), where('studentId', '==', uid)));
-      for (const d of rs.docs) {
-        const n = Number((d.data() as any).audioCount) || 0;
+      const rs = await hwStore.query('homework_results', { studentId: uid });
+      for (const d of rs) {
+        const n = Number(d.audioCount) || 0;
         for (let i = 0; i < n; i++) await deleteDoc(doc(db, 'homework_audio', `${d.id}_${i}`)).catch(() => undefined);
-        await deleteDoc(doc(db, 'homework_answers', d.id)).catch(() => undefined);
-        await deleteDoc(d.ref).catch(() => undefined);
+        await hwStore.del('homework_answers', d.id).catch(() => undefined);
+        await hwStore.del('homework_results', d.id).catch(() => undefined);
       }
     } catch {
       // لا نتائج

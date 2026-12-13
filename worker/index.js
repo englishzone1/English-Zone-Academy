@@ -117,9 +117,18 @@ export async function handleRtc(request, env, fetchImpl = fetch) {
   });
 }
 
+import { handleHw } from './hw.js';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/hw') {
+      try {
+        return await handleHw(request, env);
+      } catch (e) {
+        return json({ error: 'server_error', detail: String((e && e.message) || e).slice(0, 200) }, 500);
+      }
+    }
     if (url.pathname === '/api/rtc' || url.pathname.startsWith('/api/rtc/')) {
       try {
         return await handleRtc(request, env);

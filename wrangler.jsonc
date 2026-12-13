@@ -13,5 +13,7 @@
   },
   // لا تمسح المتغيرات المضافة من لوحة Cloudflare عند كل نشر
   "keep_vars": true,
+  // نتائج الواجبات وإجاباتها (بدل Firestore لتوفير الحصة)
+  "d1_databases": [{ "binding": "DB", "database_name": "ez-platform", "database_id": "1c8425d0-42e5-4a31-9d01-993343e8f4c3" }],
   "observability": { "enabled": true }
 }

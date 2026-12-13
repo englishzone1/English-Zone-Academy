@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { studentHubService, HomeworkResult } from '../../services/studentHubService';
 import { groupService, StudyGroup } from '../../services/groupService';
+import { hwAdmin, hwMigrated } from '../../services/hwStore';
 
 interface Props {
   onNotice: (message: string) => void;
@@ -217,6 +218,7 @@ export const AdminHomeworkResults: React.FC<Props> = ({ onNotice, teacherMode = 
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-5">
+      {!teacherMode && <HwMigrateBox onNotice={onNotice} />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-serif-luxury font-bold text-xl text-[#0A192F]">{tr('Homework & Test Results', 'نتائج الواجبات والاختبارات')}</h2>
@@ -416,6 +418,42 @@ export const AdminHomeworkResults: React.FC<Props> = ({ onNotice, teacherMode = 
           </table>
         </div>
       )}
+    </div>
+  );
+};
+
+
+// نقل النتائج والإجابات إلى Cloudflare D1 (مرة واحدة): بعدها لا تستهلك القراءة حصة Firestore
+const HwMigrateBox: React.FC<{ onNotice: (m: string) => void }> = ({ onNotice }) => {
+  const [state, setState] = useState<'checking' | 'todo' | 'done'>('checking');
+  const [step, setStep] = useState('');
+  useEffect(() => {
+    hwMigrated().then((m) => setState(m ? 'done' : 'todo'));
+  }, []);
+  if (state !== 'todo') return null;
+  return (
+    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2" dir="rtl">
+      <p className="text-sm font-bold text-amber-900">نقل نتائج الواجبات إلى قاعدة Cloudflare (مرة واحدة)</p>
+      <p className="text-xs text-amber-800">
+        بعد النقل تُقرأ النتائج والإجابات من Cloudflare، وحصتها اليومية المجانية 5 ملايين قراءة، فلا تتوقف المنصة بسببها. يُفضَّل النقل في وقت قليل الاستخدام.
+      </p>
+      <button
+        disabled={!!step}
+        onClick={async () => {
+          try {
+            const r = await hwAdmin.migrate((c) => setStep(c === 'homework_results' ? 'النتائج' : 'الإجابات'));
+            setState('done');
+            onNotice(`تم النقل ✅ ${r.results} نتيجة و${r.answers} إجابة. حدّثي الصفحة.`);
+          } catch (e: any) {
+            onNotice(`تعذر النقل (${e?.code || e?.message || ''}). لم يتغير شيء، حاولي مرة أخرى.`);
+          } finally {
+            setStep('');
+          }
+        }}
+        className="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold disabled:opacity-60"
+      >
+        {step ? `جارٍ نقل ${step}…` : 'نقل البيانات الآن'}
+      </button>
     </div>
   );
 };
