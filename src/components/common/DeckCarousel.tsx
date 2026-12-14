@@ -111,16 +111,12 @@ export const DeckCarousel: React.FC<{
         )}
       </div>
       {n > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-1.5 flex-wrap px-4">
-          {Array.from({ length: n }, (_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => go(i)}
-              aria-label={`${i + 1}`}
-              className={`h-2.5 rounded-full transition-all ${i === idx ? 'w-8 bg-[#D4AF37]' : 'w-2.5 bg-[#0A192F]/25 hover:bg-[#0A192F]/50'}`}
-            />
-          ))}
+        // عدّاد بدل النقاط (النقاط كانت تملأ الشاشة مع كثرة التقييمات)
+        <div className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-[#0A192F]" dir={ar ? 'rtl' : 'ltr'}>
+          <span className="px-4 py-1.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/50">
+            {ar ? `${idx + 1} من ${n}` : `${idx + 1} of ${n}`}
+          </span>
+          <span className="text-xs font-normal text-gray-500">{ar ? `عدد التقييمات: ${n}` : `${n} reviews`}</span>
         </div>
       )}
     </div>
