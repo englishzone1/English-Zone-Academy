@@ -91,8 +91,10 @@ export const invalidateOnWrite = <T extends Record<string, any>>(svc: T): T => {
     if (typeof f !== 'function' || /^(get|has|list|find|load|fetch|count|is)/.test(k)) return;
     (svc as any)[k] = function (this: any, ...args: any[]) {
       const out = f.apply(this, args);
-      if (out && typeof out.then === 'function') return out.then((v: any) => (clearAdminCache(), v));
+      // يمسح ذاكرة اللوحة وذاكرة محتوى الموقع في هذا الجهاز، فيظهر التعديل فورًا
+      if (out && typeof out.then === 'function') return out.then((v: any) => (clearAdminCache(), clearLocalCache(), v));
       clearAdminCache();
+      clearLocalCache();
       return out;
     };
   });

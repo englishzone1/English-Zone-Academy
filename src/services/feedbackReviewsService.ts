@@ -1,4 +1,4 @@
-import { withLocalCache, HOURS } from '../utils/localCache';
+import { withLocalCache, HOURS, invalidateOnWrite } from '../utils/localCache';
 import {
   collection,
   doc,
@@ -207,7 +207,7 @@ export const feedbackReviewsService = {
     if (!db) return [];
     try {
       const q = query(collection(db, COLLECTION_NAME), where('isPublished', '==', true));
-      return await withLocalCache('shots', 6 * HOURS, async () => {
+      return await withLocalCache('shots', 1 * HOURS, async () => {
         const snap = await getDocs(q);
         return snap.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<FeedbackScreenshot, 'id'>) }))
@@ -313,3 +313,5 @@ export const feedbackReviewsService = {
     }
   }
 };
+
+invalidateOnWrite(feedbackReviewsService);
