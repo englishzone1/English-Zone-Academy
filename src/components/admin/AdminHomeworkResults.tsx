@@ -443,9 +443,9 @@ const HwMigrateBox: React.FC<{ onNotice: (m: string) => void }> = ({ onNotice })
           try {
             const r = await hwAdmin.migrate((c) => setStep(c === 'homework_results' ? 'النتائج' : 'الإجابات'));
             setState('done');
-            onNotice(`تم النقل ✅ ${r.results} نتيجة و${r.answers} إجابة. حدّثي الصفحة.`);
+            onNotice(`تم النقل ✅ ${r.results} نتيجة و${r.answers} إجابة${r.skipped ? ` (تعذر نقل ${r.skipped})` : ''}. حدّثي الصفحة.`);
           } catch (e: any) {
-            onNotice(`تعذر النقل (${e?.code || e?.message || ''}). لم يتغير شيء، حاولي مرة أخرى.`);
+            onNotice(`تعذر النقل (${e?.message || e?.code || ''}). لم يتغير شيء، حاولي مرة أخرى.`);
           } finally {
             setStep('');
           }

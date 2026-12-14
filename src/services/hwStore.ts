@@ -15,7 +15,7 @@ const call = async (body: any): Promise<any> => {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const e: any = new Error(j.error || `hw_${r.status}`);
+    const e: any = new Error([j.error || `hw_${r.status}`, j.detail].filter(Boolean).join(': '));
     e.code = j.error === 'denied' ? 'permission-denied' : j.error || `hw-${r.status}`;
     throw e;
   }
@@ -103,7 +103,7 @@ export const hwAdmin = {
   status: () => call({ op: 'status' }),
   count: () => call({ op: 'count' }),
   syncStaff: (list: { uid: string; role: 'admin' | 'teacher' }[]) => call({ op: 'staff', list }),
-  async migrate(onStep?: (m: string) => void): Promise<{ results: number; answers: number }> {
+  async migrate(onStep?: (m: string) => void): Promise<{ results: number; answers: number; skipped: number }> {
     // الطاقم (الإدارة والمعلمون) حتى يعرف الخادم الصلاحيات
     const [admins, teachers] = await Promise.all([getDocs(collection(db, 'admins')), getDocs(collection(db, 'teachers'))]);
     const staff = [
@@ -111,7 +111,8 @@ export const hwAdmin = {
       ...admins.docs.map((d) => ({ uid: d.id, role: 'admin' as const }))
     ];
     await call({ op: 'staff', list: staff });
-    const out = { results: 0, answers: 0 };
+    const out = { results: 0, answers: 0, skipped: 0 };
+    const skipped: string[] = [];
     for (const col of ['homework_results', 'homework_answers'] as HwCol[]) {
       onStep?.(col);
       const snap = await getDocs(collection(db, col));
@@ -119,14 +120,26 @@ export const hwAdmin = {
       let size = 0;
       const flush = async () => {
         if (!batch.length) return;
-        await call({ op: 'import', col, docs: batch });
+        try {
+          await call({ op: 'import', col, docs: batch });
+        } catch {
+          // دفعة فشلت: نرسل مستندًا مستندًا
+          for (const one of batch) {
+            try {
+              await call({ op: 'import', col, docs: [one] });
+            } catch (e) {
+              skipped.push(`${col}/${one.id}`);
+              console.error('import failed', one.id, e);
+            }
+          }
+        }
         batch = [];
         size = 0;
       };
       for (const d of snap.docs) {
         const data = { ...(d.data() as any), id: d.id };
         const len = JSON.stringify(data).length;
-        if (size + len > 2_500_000 || batch.length >= 90) await flush();
+        if (size + len > 700_000 || batch.length >= 20) await flush();
         batch.push({ id: d.id, data });
         size += len;
         if (col === 'homework_results') out.results++;
@@ -134,6 +147,8 @@ export const hwAdmin = {
       }
       await flush();
     }
+    out.skipped = skipped.length;
+    if (skipped.length > 5) throw new Error(`skipped ${skipped.length}`);
     await call({ op: 'meta', k: 'migrated', v: '1' });
     migrated = true;
     migratedAt = Date.now();
