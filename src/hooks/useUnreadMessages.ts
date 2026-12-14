@@ -44,7 +44,8 @@ export const useUnreadMessages = (role: 'student' | 'teacher' | 'academy' | null
         ? query(collection(db, 'contact_messages'), where('studentId', '==', uid))
         : role === 'teacher'
         ? query(collection(db, 'contact_messages'), where('teacherId', '==', uid))
-        : collection(db, 'contact_messages');
+        : // الإدارة: الرسائل الجديدة فقط (كانت تستمع لكل الرسائل في كل فتح للوحة)
+          query(collection(db, 'contact_messages'), where('status', '==', 'new'));
     const unsub = onSnapshot(
       q,
       (snap) => {
