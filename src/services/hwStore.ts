@@ -113,9 +113,17 @@ export const hwAdmin = {
     await call({ op: 'staff', list: staff });
     const out = { results: 0, answers: 0, skipped: 0 };
     const skipped: string[] = [];
+    // الإجابات لا تُقرأ كقائمة (قواعد Firestore)، فنقرؤها مستندًا مستندًا حسب النتائج
+    const resSnap = await getDocs(collection(db, 'homework_results'));
+    const ansDocs: { id: string; data: () => any }[] = [];
+    for (const d of resSnap.docs) {
+      if (!(d.data() as any).hasAnswers) continue;
+      const a = await getDoc(doc(db, 'homework_answers', d.id)).catch(() => null);
+      if (a && a.exists()) ansDocs.push({ id: a.id, data: () => a.data() });
+    }
     for (const col of ['homework_results', 'homework_answers'] as HwCol[]) {
       onStep?.(col);
-      const snap = await getDocs(collection(db, col));
+      const snap = { docs: col === 'homework_results' ? resSnap.docs.map((d) => ({ id: d.id, data: () => d.data() })) : ansDocs };
       let batch: { id: string; data: any }[] = [];
       let size = 0;
       const flush = async () => {
