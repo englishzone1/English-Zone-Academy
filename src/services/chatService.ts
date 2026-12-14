@@ -1,4 +1,5 @@
 import {
+  limitToLast,
   collection,
   addDoc,
   deleteDoc,
@@ -39,7 +40,8 @@ const col = (threadId: string) => collection(db, 'chats', threadId, 'messages');
 export const chatService = {
   listen(threadId: string, cb: (msgs: ChatMessage[]) => void, onErr?: (e: any) => void) {
     const since = isGroupThread(threadId) ? Date.now() - WEEK_MS : 0;
-    const q = query(col(threadId), where('createdAtMs', '>=', since), orderBy('createdAtMs', 'asc'));
+    // آخر 60 رسالة فقط (كل عضو كان يقرأ كل رسائل الأسبوع عند كل فتح)
+    const q = query(col(threadId), where('createdAtMs', '>=', since), orderBy('createdAtMs', 'asc'), limitToLast(60));
     return onSnapshot(
       q,
       (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as any), id: d.id } as ChatMessage))),
