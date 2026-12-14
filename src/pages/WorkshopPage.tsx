@@ -3,7 +3,7 @@ import { canvasToPdfBlob } from '../utils/imagePdf';
 import { isQuotaError } from '../utils/quota';
 import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, Star, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
+import { useWsLang, WsLangToggle } from '../components/common/WsLangToggle';
 import { WsBackdrop, wsVars } from '../components/common/WorkshopTheme';
 import { workshopService, renderCertificate, Workshop, CertificateRecord, verifyUrl, certRosterService, RosterEntry } from '../services/workshopService';
 
@@ -16,8 +16,8 @@ const savedKey = (id: string) => `ez_ws_cert_${id}`;
 
 // صفحة الورشة العامة: تسجيل + تقييم ← شهادة فورية + دعوة للانضمام للمنصة
 export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
-  const { language } = useLanguage();
-  const isAr = language === 'ar';
+  // عربي افتراضيًا للجميع، مع زر للإنجليزية
+  const { isAr, toggle: toggleLang } = useWsLang();
   const tr = (en: string, ar: string) => (isAr ? ar : en);
 
   const [ws, setWs] = useState<Workshop | null>(null);
@@ -381,6 +381,7 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
 
   return (
     <div className={`relative min-h-screen py-10 ${ws.theme === 'white' ? 'ez-light' : ''}`} dir={isAr ? 'rtl' : 'ltr'} style={wsVars(ws.theme, '#0A192F', '#eef2f9')}>
+      <WsLangToggle isAr={isAr} onToggle={toggleLang} />
       <WsBackdrop theme={ws.theme} />
       <div className="relative z-10 max-w-3xl mx-auto px-4 space-y-6">
         <div className="text-center space-y-2">
