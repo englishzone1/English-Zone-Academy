@@ -142,7 +142,7 @@ export const certRosterService = {
   async find(workshopId: string, input: string): Promise<RosterEntry | null> {
     const key = lookupKey(input);
     if (key.length < 7) return null;
-    const snap = await getDoc(doc(db, 'cert_roster', `${workshopId}_${key}`));
+    const snap = await getWithFallback('cert_roster', `${workshopId}_${key}`);
     return snap.exists() ? (snap.data() as RosterEntry) : null;
   }
 };
