@@ -351,7 +351,7 @@ const SLPriceTable: React.FC<{ isAr: boolean }> = ({ isAr }) => {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-gray-500">{tr('Monthly package = 8 lessons with 10% off.', 'الباقة الشهرية = 8 حصص بخصم 10%.')}</p>
+      <p className="text-[11px] text-gray-500">{tr('Monthly package = 8 lessons. New bookings: 10% off for the first 2 months. 4+ subjects: 15% off the full price for the first 3 months (not combined).', 'الباقة الشهرية = 8 حصص. الحجز الجديد: خصم 10% لأول شهرين. 4 مواد فأكثر: خصم 15% من السعر الأصلي لأول 3 أشهر (لا يُجمعان).')}</p>
     </div>
   );
 };

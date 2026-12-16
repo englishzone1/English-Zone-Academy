@@ -372,17 +372,27 @@ const BookingForm: React.FC<{
   const priceLine = (v: number) => (country ? fmtPrice(v, country, isAr) : '');
   const pickedRows = subjectOptions.filter((o) => picked.includes(o.en)).map((o) => ({ o, p: priceOf(o.en) }));
   const totLesson = pickedRows.reduce((a, r) => a + (r.p?.lesson || 0), 0);
+  // السعر الأصلي للباقة = 8 حصص بدون خصم
+  const fullOf = (r: { p: any }) => (r.p ? r.p.lesson * SL_PACKAGE_LESSONS : 0);
+  const totFull = pickedRows.reduce((a, r) => a + fullOf(r), 0);
+  // حجز جديد: خصم 10% لأول شهرين (سعر الباقة المخفّض لكل مادة)
   const totPack = pickedRows.reduce((a, r) => a + (r.p?.pack || 0), 0);
-  // 4 مواد أو أكثر: خصم إضافي 15% على الباقات لأول 3 أشهر
+  // 4 مواد أو أكثر: خصم 15% من السعر الأصلي لأول 3 أشهر (بدل خصم 10%، لا يُجمعان)
   const multi = pickedRows.length >= 4;
   const small = country ? SL_COUNTRIES[country].small : false;
-  const discPack = multi ? (small ? Math.round(totPack * 0.85 * 2) / 2 : Math.round((totPack * 0.85) / 5) * 5) : totPack;
+  const discPack = multi ? (small ? Math.round(totFull * 0.85 * 2) / 2 : Math.round((totFull * 0.85) / 5) * 5) : totPack;
   const priceNote = pickedRows.length && canPrice
     ? (group ? (isAr ? 'مجموعة صغيرة (2–4 طلاب). ' : 'Small group (2–4 students). ') : isAr ? 'حصص فردية. ' : 'Private lessons. ') +
       (isAr ? 'الأسعار المعروضة: ' : 'Prices shown: ') +
       pickedRows.map((r) => `${isAr ? r.o.ar : r.o.en} ${r.p ? priceLine(r.p.lesson) : ''}`).join(isAr ? '، ' : ', ') +
-      (isAr ? ` (للحصة). مجموع الباقات: ${priceLine(totPack)}` : ` (per lesson). Packages total: ${priceLine(totPack)}`) +
-      (multi ? (isAr ? `، وبعد خصم 15% لأول 3 أشهر: ${priceLine(discPack)}` : `, after 15% off for the first 3 months: ${priceLine(discPack)}`) : '')
+      (isAr ? ` (للحصة). مجموع الباقات بالسعر الأصلي: ${priceLine(totFull)}` : ` (per lesson). Packages total (full price): ${priceLine(totFull)}`) +
+      (multi
+        ? isAr
+          ? `، وبعد خصم 15% من السعر الأصلي لأول 3 أشهر: ${priceLine(discPack)}`
+          : `, after 15% off the full price for the first 3 months: ${priceLine(discPack)}`
+        : isAr
+          ? `، وبعد خصم 10% للحجز الجديد لأول شهرين: ${priceLine(totPack)}`
+          : `, after 10% new-booking discount for the first 2 months: ${priceLine(totPack)}`)
     : '';
 
   const subjectsText = subjectOptions
@@ -588,30 +598,38 @@ const BookingForm: React.FC<{
                           <tr key={r.o.en} className="border-t border-red-100">
                             <td className="p-1 font-bold text-[#4A0D0D]">{isAr ? r.o.ar : r.o.en}</td>
                             <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.lesson) : '—'}</td>
-                            <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(r.p.pack) : '—'}</td>
+                            <td className="p-1 text-center font-extrabold text-red-700">{r.p ? priceLine(fullOf(r)) : '—'}</td>
                           </tr>
                         ))}
                         {pickedRows.length > 1 && (
                           <tr className="border-t-2 border-red-300">
                             <td className="p-1 font-extrabold text-[#4A0D0D]">{tr('Total', 'المجموع')}</td>
                             <td className="p-1 text-center font-extrabold text-[#4A0D0D]">{priceLine(totLesson)}</td>
-                            <td className="p-1 text-center font-extrabold text-[#4A0D0D]">{priceLine(totPack)}</td>
+                            <td className="p-1 text-center font-extrabold text-[#4A0D0D]">{priceLine(totFull)}</td>
                           </tr>
                         )}
                       </tbody>
                     </table>
-                    <p className="text-[11px] font-bold text-green-700 text-center">{tr('The monthly package includes a 10% discount.', 'الباقة الشهرية فيها خصم 10%.')}</p>
                     {multi ? (
                       <div className="rounded-xl bg-green-600 text-white text-center px-3 py-2">
-                        <p className="text-xs font-bold">{tr('4 subjects or more: an extra 15% off for the first 3 months', '4 مواد أو أكثر: خصم إضافي 15% لأول 3 أشهر')}</p>
+                        <p className="text-xs font-bold">{tr('4 subjects or more: 15% off the full price for the first 3 months', '4 مواد أو أكثر: خصم 15% من السعر الأصلي لأول 3 أشهر')}</p>
                         <p className="text-lg font-extrabold">
-                          <s className="opacity-70 text-sm">{priceLine(totPack)}</s> {priceLine(discPack)} <span className="text-xs font-bold">{tr('per month', 'شهريًا')}</span>
+                          <s className="opacity-70 text-sm">{priceLine(totFull)}</s> {priceLine(discPack)} <span className="text-xs font-bold">{tr('per month', 'شهريًا')}</span>
                         </p>
+                        <p className="text-[10px] opacity-90">{tr('Instead of the 10% discount (discounts are not combined).', 'بدل خصم 10% (الخصمان لا يُجمعان).')}</p>
                       </div>
                     ) : (
-                      <p className="text-[11px] font-bold text-[#4A0D0D] text-center bg-white rounded-lg border border-green-200 px-2 py-1">
-                        {tr('Choose 4 subjects or more and get an extra 15% off for the first 3 months.', '{اختر|اختاري} 4 مواد أو أكثر {واحصل|واحصلي} على خصم إضافي 15% لأول 3 أشهر.')}
-                      </p>
+                      <>
+                        <div className="rounded-xl bg-green-600 text-white text-center px-3 py-2">
+                          <p className="text-xs font-bold">{tr('New booking: 10% off the monthly package for the first 2 months', 'حجز جديد: خصم 10% على الباقة الشهرية لأول شهرين')}</p>
+                          <p className="text-lg font-extrabold">
+                            <s className="opacity-70 text-sm">{priceLine(totFull)}</s> {priceLine(totPack)} <span className="text-xs font-bold">{tr('per month', 'شهريًا')}</span>
+                          </p>
+                        </div>
+                        <p className="text-[11px] font-bold text-[#4A0D0D] text-center bg-white rounded-lg border border-green-200 px-2 py-1">
+                          {tr('Choose 4 subjects or more and get 15% off the full price for the first 3 months.', '{اختر|اختاري} 4 مواد أو أكثر {واحصل|واحصلي} على خصم 15% من السعر الأصلي لأول 3 أشهر.')}
+                        </p>
+                      </>
                     )}
                   </>
                 )}
