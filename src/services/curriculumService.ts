@@ -29,7 +29,7 @@ export interface CurriculumBook {
 const efBook = (name: string, count: number): CurriculumBook => ({
   folder: `/curriculum/ef5-a1/books/888b3c80cf9c/${name}`,
   count,
-  pdf: `/curriculum/ef5-a1/books/888b3c80cf9c-${name}.pdf?v=2`
+  pdf: `/curriculum/ef5-a1/books/888b3c80cf9c-${name}.pdf?v=3`
 });
 // كتب A2: الصور داخل الموقع، وملف PDF بحجمه الأصلي من GitHub (أكبر من حد ملفات الموقع)
 const a2Book = (name: string, count: number): CurriculumBook => ({
@@ -39,7 +39,7 @@ const a2Book = (name: string, count: number): CurriculumBook => ({
 });
 export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; appendix?: CurriculumBook }> = {
   'ef5-a1': {
-    stages: [efBook('stage1', 93), efBook('stage2', 88), efBook('stage3', 80)],
+    stages: [efBook('stage1', 92), efBook('stage2', 88), efBook('stage3', 80)],
     appendix: efBook('appendix', 61)
   },
   'ef5-a2': {
