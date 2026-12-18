@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-const src = (folder: string, n: number) => `${folder}/${String(n).padStart(3, '0')}.jpg?v=2`;
+const src = (folder: string, n: number) => `${folder}/${String(n).padStart(3, '0')}.jpg?v=3`;
 
 // قارئ الكتاب داخل الموقع: صفحة بصفحة (صور)، يعمل على كل الهواتف دون عارض PDF
 export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, onClose }) => {
