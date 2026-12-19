@@ -2,7 +2,7 @@ import React from 'react';
 import { BookOpen, CalendarDays, LogOut, MessageCircle, LayoutDashboard, PlusCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
-import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
+import { whatsappWithText, DURUS_WHATSAPP } from '../hooks/useAcademySettings';
 import { INTERACTIVE_COURSES } from '../services/curriculumService';
 import { InteractiveCourse } from '../components/student/InteractiveCourse';
 
@@ -12,13 +12,12 @@ export const DurusAccountPage: React.FC<{ navigate: (r: string) => void }> = ({ 
   const isAr = language === 'ar';
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const { user, firebaseUser, logout, isAdmin, isSuperAdmin, isTeacher } = useAuth();
-  const settings: any = useAcademySettings();
   const u: any = user || {};
   const curId = String(u.curriculumId || '');
   const course = INTERACTIVE_COURSES[curId];
   const days: number[] = Array.isArray(u.lessonDays) ? u.lessonDays : [];
   const dayNames = isAr ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const wa: string = settings?.whatsapp || '';
+  const wa: string = DURUS_WHATSAPP;
   const card = 'rounded-3xl bg-white border-2 border-[#E9D9A6] shadow-sm p-5 space-y-3';
 
   return (

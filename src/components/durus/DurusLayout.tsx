@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { LogIn, UserRound, MessageCircle, BookOpen } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { useAcademySettings } from '../../hooks/useAcademySettings';
+import { DURUS_WHATSAPP } from '../../hooks/useAcademySettings';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 // شعار «دروس زون»: كتاب مفتوح ونجمة داخل دائرة
@@ -30,8 +30,7 @@ export const DurusLayout: React.FC<{ navigate: (r: string) => void; children: Re
   const isAr = language === 'ar';
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const { isAuthenticated } = useAuth();
-  const settings: any = useAcademySettings();
-  const wa: string = settings?.whatsapp || '';
+  const wa: string = DURUS_WHATSAPP;
 
   useEffect(() => {
     const old = document.title;

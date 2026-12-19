@@ -3,7 +3,7 @@ import { ArrowRight, ArrowLeft, School, X, CheckCircle2, Loader2, MessageCircle,
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolLessons } from '../hooks/useSchoolLessons';
-import { useAcademySettings, whatsappWithText } from '../hooks/useAcademySettings';
+import { useAcademySettings, whatsappWithText, DURUS_WHATSAPP } from '../hooks/useAcademySettings';
 import { SL_SERVICES, SL_FROM_USD, SL_FROM_LOCAL, SL_HYPE_AR, SL_HYPE_EN, SL_TEACHERS_AR, SL_TEACHERS_EN, SL_RELIGION_AR, SL_RELIGION_EN, SL_MAIN_AR, SL_MAIN_EN, SL_SUPPORT_AR, SL_SUPPORT_EN, SL_TRIAL_AR, SL_TRIAL_EN } from '../components/home/SchoolLessonsBox';
 import { schoolLessonsService, SLCurriculum, SLGrade } from '../services/schoolLessonsService';
 import { SL_COUNTRIES, SL_COUNTRY_ORDER, SLCountry, slPrice, gradeNumber, cleanLocal, fmtPrice, SL_PACKAGE_LESSONS, slReligionPrice, SL_RELIGION, isReligion, isScience, slSubjectPrice, slGroupPrice } from '../services/schoolPricing';
@@ -264,7 +264,7 @@ export const SchoolLessonsPage: React.FC<{ navigate: (r: string) => void; curric
           curriculum={cur}
           grade={grade}
           terms={terms}
-          whatsapp={settings.whatsapp}
+          whatsapp={DURUS_WHATSAPP}
           onClose={() => {
             setBooking(false);
             setGrade(null);
