@@ -129,3 +129,6 @@ export const formatMoney = (amount: number | string, currency?: string): string 
   if (!c) return `${amount} ${code}`;
   return c.prefix ? `${c.symbol}${amount}` : `${amount} ${c.symbol}`;
 };
+
+// رقم واتساب منصة دروس زون (منفصل عن رقم English Zone)
+export const DURUS_WHATSAPP = 'https://wa.me/966593063441';
