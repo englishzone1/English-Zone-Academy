@@ -29,13 +29,13 @@ export interface CurriculumBook {
 const efBook = (name: string, count: number): CurriculumBook => ({
   folder: `/curriculum/ef5-a1/books/888b3c80cf9c/${name}`,
   count,
-  pdf: `/curriculum/ef5-a1/books/888b3c80cf9c-${name}.pdf?v=3`
+  pdf: `/curriculum/ef5-a1/books/888b3c80cf9c-${name}.pdf?v=4`
 });
 // كتب A2: الصور داخل الموقع، وملف PDF بحجمه الأصلي من GitHub (أكبر من حد ملفات الموقع)
 const a2Book = (name: string, count: number): CurriculumBook => ({
   folder: `/curriculum/ef5-a2/books/f46e504bd5a6/${name}`,
   count,
-  pdf: `https://raw.githubusercontent.com/englishzone1/English-Zone-Academy/main/downloads/ef5-a2/f46e504bd5a6-${name}.pdf`
+  pdf: `https://raw.githubusercontent.com/englishzone1/English-Zone-Academy/main/downloads/ef5-a2/f46e504bd5a6-${name}.pdf?v=2`
 });
 export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; appendix?: CurriculumBook }> = {
   'ef5-a1': {
