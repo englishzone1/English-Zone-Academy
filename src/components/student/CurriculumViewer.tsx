@@ -112,7 +112,13 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
             <span>{player.label}</span>
             <button onClick={() => setPlayer(null)} title={tr('Close', 'إغلاق')}><X className="w-4 h-4" /></button>
           </div>
-          {player.kind === 'audio' && player.id.startsWith('local-') ? (
+          {player.kind === 'audio' && player.id.startsWith('drive-') ? (
+            audioFail ? (
+              <iframe key={player.id} src={drivePreview(player.id.slice(6))} className="w-full rounded-xl bg-black h-40" allow="autoplay" title={player.label} />
+            ) : (
+              <audio key={player.id} controls autoPlay preload="auto" src={`https://drive.usercontent.google.com/download?id=${player.id.slice(6)}&export=download&confirm=t`} onError={() => setAudioFail(true)} className="w-full" />
+            )
+          ) : player.kind === 'audio' && player.id.startsWith('local-') ? (
             audioFail ? (
               <p className="text-xs text-[#F3E5AB] text-center py-3">{tr('Could not play the recording. Please try again.', 'تعذّر تشغيل التسجيل، حاولي مرة أخرى.')}</p>
             ) : (
@@ -151,9 +157,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
           />
           )}
           {/* روابط Drive: للفتح أو التحميل */}
-          {player.id.startsWith('local-') ? (
+          {player.id.startsWith('local-') || player.id.startsWith('drive-') ? (
             <div className="flex flex-wrap gap-2 pt-1">
-              <a href={`/curriculum/${cur.id}/${player.num}.mp3`} download className="px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#0A192F] text-[11px] font-bold">
+              <a href={player.id.startsWith('drive-') ? `https://drive.usercontent.google.com/download?id=${player.id.slice(6)}&export=download&confirm=t` : `/curriculum/${cur.id}/${player.num}.mp3`} download className="px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#0A192F] text-[11px] font-bold">
                 ⬇ {tr('Download', 'تحميل الملف')}
               </a>
             </div>
