@@ -58,7 +58,19 @@ export interface CurriculumExtra extends CurriculumBook {
 const efExtra = (key: string, count: number, titleAr: string, titleEn: string, descAr: string, descEn: string): CurriculumExtra => ({
   ...efBook(key, count), key, titleAr, titleEn, descAr, descEn
 });
+const a2Extra = (key: string, count: number, titleAr: string, titleEn: string, descAr: string, descEn: string): CurriculumExtra => ({
+  folder: `/curriculum/ef5-a2/books/f46e504bd5a6/${key}`,
+  count,
+  pdf: `/curriculum/ef5-a2/books/f46e504bd5a6-${key}.pdf?v=1`,
+  key, titleAr, titleEn, descAr, descEn
+});
 export const CURRICULUM_EXTRAS: Record<string, CurriculumExtra[]> = {
+  'ef5-a2': [
+    a2Extra('wbkey', 10, 'إجابات كتاب التمارين', 'Workbook answer key', 'لتصحيح تمارينك بنفسك', 'Check your workbook answers'),
+    a2Extra('tbgram', 39, 'تمارين قواعد إضافية', 'Extra grammar practice', 'ورقة قواعد لكل درس مع الإجابات', 'A grammar worksheet for each lesson, with answers'),
+    a2Extra('tbvoc', 23, 'تمارين مفردات إضافية', 'Extra vocabulary practice', 'أوراق مفردات للدروس', 'Vocabulary worksheets for the lessons'),
+    a2Extra('tbcomm', 49, 'أنشطة المحادثة', 'Communicative activities', 'أنشطة كلام مع زميل أو في المجموعة', 'Speaking activities with a partner or group')
+  ],
   'ef5-a1': [
     efExtra('appendix', 61, 'ملحق الكتاب', 'Book appendix', 'القواعد والمفردات والتواصل والاستماع ونطق الأصوات', 'Grammar, vocabulary, communication, listening and sounds'),
     efExtra('workbook', 65, 'كتاب التمارين', 'Workbook', 'تمارين لكل درس من دروس الكتاب', 'Practice for every lesson of the book'),
