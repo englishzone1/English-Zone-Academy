@@ -66,6 +66,7 @@ const a2Extra = (key: string, count: number, titleAr: string, titleEn: string, d
 });
 export const CURRICULUM_EXTRAS: Record<string, CurriculumExtra[]> = {
   'ef5-a2': [
+    { ...a2Extra('workbook', 89, 'كتاب التمارين', 'Workbook', 'تمارين لكل درس من دروس الكتاب', 'Practice for every lesson of the book'), pdf: 'https://raw.githubusercontent.com/englishzone1/English-Zone-Academy/main/downloads/ef5-a2/f46e504bd5a6-workbook.pdf?v=1' },
     a2Extra('wbkey', 10, 'إجابات كتاب التمارين', 'Workbook answer key', 'لتصحيح تمارينك بنفسك', 'Check your workbook answers'),
     a2Extra('tbgram', 39, 'تمارين قواعد إضافية', 'Extra grammar practice', 'ورقة قواعد لكل درس مع الإجابات', 'A grammar worksheet for each lesson, with answers'),
     a2Extra('tbvoc', 23, 'تمارين مفردات إضافية', 'Extra vocabulary practice', 'أوراق مفردات للدروس', 'Vocabulary worksheets for the lessons'),
