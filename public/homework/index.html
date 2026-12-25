@@ -5467,7 +5467,598 @@ const EFT4={id:`EFT4`,lv:`e1`,cls:`u4`,title:`A2 File Test 4`,ar:`اختبار �
  ]},
  SPEAK([`Answer these questions about yourself: What time do you usually get up? What do you do when you arrive home after school / work? Do you do exercise? Why / Why not? How often do you eat fast food? Do you have a good social life? How often do you meet your friends?`,`Talk about Arturo: Arturo Dominguez, Spanish teacher. Gets up at 7 a.m. Eats fast food. Plays football twice a week. Free time: plays computer games, watches TV, goes out with friends. Goes to bed at 1 a.m.`,`Ask questions about Arturo's sister, Lola: What / do? What time / get up? Have a healthy diet? How often / do exercise? What / do in free time? When / go to bed?`])
 ]};
-const TESTS=[QT1,FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,QT6,FT6,PT1,QT7,FT7,QT8,FT8,QT9,FT9,QT10,FT10,QT11,FT11,QT12,FT12,PT2,END,EQT1,EFT1,EQT2,EFT2,EQT3,EFT3,EQT4,EFT4,EQT5,EQT6,EQT7,EQT8,EQT9,EQT10,EQT11,EQT12];
+const EFT5={id:`EFT5`,lv:`e2`,cls:`u5`,title:`A2 File Test 5`,ar:`اختبار الوحدة الخامسة – المستوى الثاني`,sub:`Grammar, vocabulary, pronunciation, reading, writing and listening`,parts:[
+ {name:`Grammar`, review:`Grammar: present continuous, present simple or continuous, can / can't`, ex:[
+  {t:`1. Make present continuous sentences and questions (positive and negative). Use contractions where possible.`, ins:`Example: I / not wear / a sweater today → I'm not wearing a sweater today.`, ea:`المضارع المستمر: am / is / are + الفعل مع ing. وفي السؤال نقدّم am / is / are على الفاعل.`, wide:1, items:[
+   TQ.f(`why / the baby / cry ? → ___?`,[`Why is the baby crying|Why's the baby crying`]),
+   TQ.f(`we / not wait / for a taxi → ___.`,[`We aren't waiting for a taxi|We're not waiting for a taxi|We are not waiting for a taxi`]),
+   TQ.f(`you / use / this computer ? → ___?`,[`Are you using this computer`]),
+   TQ.f(`Jude / get dressed ? → ___?`,[`Is Jude getting dressed`]),
+   TQ.f(`Britta / watch TV / in her bedroom → ___.`,[`Britta's watching TV in her bedroom|Britta is watching TV in her bedroom`]),
+   TQ.f(`it / rain / at the moment ? → ___?`,[`Is it raining at the moment`]),
+   TQ.f(`they / run / because it's late → ___.`,[`They're running because it's late|They are running because it's late|They're running because it is late`])]},
+  {t:`2. Complete the email. Use the present simple or present continuous form of the verbs in brackets.`, ins:`<div class="rtext"><p>Hi Ahmed<br>How's your new job? My university course is great, but it's Friday evening and I'm home for the weekend. I'm sitting on my bed and I (1) … my emails on my laptop. It (2) … outside. It usually (3) … here in winter. My family are downstairs. Dad (4) … dinner and I (5) … Mum (6) … my sister Molly with her homework. I can't write any more now – Dad (7) … me to help him in the kitchen.<br>See you soon. Connor</p></div>`, ea:`الآن / at the moment → المضارع المستمر. usually / عادة → المضارع البسيط. أفعال مثل think وwant لا تأتي غالبًا مع ing.`, wide:1, items:[
+   TQ.f(`I'm sitting on my bed and I ___ (check) my emails on my laptop.`,[`'m checking|am checking|m checking`]),
+   TQ.f(`It ___ (snow) outside.`,[`'s snowing|is snowing|s snowing`]),
+   TQ.f(`It usually ___ (snow) here in winter.`,[`snows`]),
+   TQ.f(`Dad ___ (make) dinner`,[`'s making|is making|s making`]),
+   TQ.f(`and I ___ (think)`,[`think`]),
+   TQ.f(`Mum ___ (help) my sister Molly with her homework.`,[`'s helping|is helping|s helping`]),
+   TQ.f(`I can't write any more now – Dad ___ (want) me to help him in the kitchen.`,[`wants`])]},
+  {t:`3. Choose the correct word or phrase.`, ins:`Example: Can they go to bed late?`, ea:`بعد can / can't يأتي الفعل بدون to وبدون s. والسؤال: Can you…؟ والإجابة: Yes, I can.`, items:[
+   TQ.c(`Marissa can't ___ German.`,[`speak`,`speaks`],0),
+   TQ.c(`Can you ___ the guitar?`,[`play`,`to play`],0),
+   TQ.c(`I'm sorry. You ___ park here.`,[`can`,`can't`],1),
+   TQ.c(`___ come to my house tomorrow?`,[`Do you can`,`Can you`],1),
+   TQ.c(`She ___ cook very well.`,[`no cannot`,`can't`],1),
+   TQ.c(`A: Can you play tennis? B: Yes, ___.`,[`I can`,`I can play`],0)]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: verb phrases, the weather`, ex:[
+  {t:`4. Complete the sentences with the correct word.`, ins:`Example: It's cold but Marcus is swimming in the sea.`, ea:`عبارات: go to the gym، call a taxi، take a photo، run a race، meet for a coffee، paint a picture.`, items:[
+   TQ.c(`Dante ___ to the gym on Tuesdays.`,[`does`,`goes`,`plays`],1),
+   TQ.c(`Can you ___ a taxi, please?`,[`call`,`take`,`hear`],0),
+   TQ.c(`I can't ___ his name.`,[`call`,`talk`,`remember`],2),
+   TQ.c(`I want to ___ a photo of your dog.`,[`draw`,`take`,`paint`],1),
+   TQ.c(`They are ___ a race.`,[`making`,`going`,`running`],2),
+   TQ.c(`Hannah can't ___ her purse.`,[`find`,`watch`,`look`],0),
+   TQ.c(`Let's ___ for a coffee before the lesson.`,[`wait`,`do`,`meet`],2),
+   TQ.c(`Can you ___ a picture of my house?`,[`paint`,`try`,`run`],0)]},
+  {t:`5. Complete the weather words.`, ins:`Example: It's hot in here. Can you open the window, please?`, ea:`كلمات الطقس: sunny مشمس، cloudy غائم، snow ثلج، foggy ضبابي، raining ممطر.`, items:[
+   TQ.f(`It's hot and s___ today. Let's go to the park.`,[`unny|sunny`]),
+   TQ.f(`You can't see the sun when it's c___.`,[`loudy|cloudy`]),
+   TQ.f(`It's very cold. I think it's starting to s___.`,[`now|snow`]),
+   TQ.f(`I can't see very well because it's f___.`,[`oggy|foggy`]),
+   TQ.f(`The sun's s___. It's a nice day.`,[`hining|shining`]),
+   TQ.f(`It's r___. Have you got an umbrella?`,[`aining|raining`])]},
+  {t:`6. Complete the phrases with the correct verb.`, ins:`Words: have, make, use, talk, play, see, send. Example: see a film at the cinema`, ea:`send a message، use an app، play music، make a noise، talk to a friend، have a party.`, items:[
+   TQ.c(`___ a message`,[`have`,`make`,`use`,`talk`,`play`,`send`],5),
+   TQ.c(`___ an app`,[`have`,`make`,`use`,`talk`,`play`,`send`],2),
+   TQ.c(`___ loud music`,[`have`,`make`,`use`,`talk`,`play`,`send`],4),
+   TQ.c(`___ a lot of noise`,[`have`,`make`,`use`,`talk`,`play`,`send`],1),
+   TQ.c(`___ to a friend`,[`have`,`make`,`use`,`talk`,`play`,`send`],3),
+   TQ.c(`___ a noisy party`,[`have`,`make`,`use`,`talk`,`play`,`send`],0)]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: the /ŋ/ sound and word stress`, ex:[
+  {t:`7. Does the word have the /ŋ/ sound (like wrong)? Choose True or False.`, ins:`Five words have the /ŋ/ sound. Example: wrong ✔`, ea:`الصوت /ŋ/ يخرج من الأنف كما في sing وwrong وthanks.`, items:[
+   TQ.tf(`language`,1),
+   TQ.tf(`English`,1),
+   TQ.tf(`spring`,1),
+   TQ.tf(`windy`,0),
+   TQ.tf(`change`,0),
+   TQ.tf(`manager`,0),
+   TQ.tf(`dangerous`,0),
+   TQ.tf(`thanks`,1),
+   TQ.tf(`autumn`,0),
+   TQ.tf(`studying`,1)]},
+  {t:`8. Which is the stressed syllable?`, ins:`Example: GAR-den`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`instrument`,[`IN-stru-ment`,`in-STRU-ment`,`in-stru-MENT`],0),
+   TQ.mc(`parliament`,[`PAR-lia-ment`,`par-LIA-ment`,`par-lia-MENT`],0),
+   TQ.mc(`cathedral`,[`CA-the-dral`,`ca-THE-dral`,`ca-the-DRAL`],1),
+   TQ.mc(`stadium`,[`STA-di-um`,`sta-DI-um`,`sta-di-UM`],0),
+   TQ.mc(`palace`,[`PA-lace`,`pa-LACE`],0)]}
+ ]},
+ {name:`Reading`, review:`Reading`, ex:[
+  {t:`1. Read the text and choose A, B, or C.`, ins:`<div class="rtext"><p>Hi Rosie<br>Thanks for your email. Here's more news from us in Montreal. It's snowing here and the view from the window is beautiful. Of course, it's very cold, but that's normal for winter in Canada. What's the weather like in London?</p><p>James is working in Toronto at the moment, but just for one week. He usually works in an office here in Montreal. His new job is great and he's really happy. I am still looking for work, but I'm happy, too. I take the dog for a walk, do some housework or go shopping and I send a lot of emails! I'm going to an Italian cookery class on Tuesdays and I can cook a lot of different pasta dishes now. I'm also free to help Jessica with all her school work.</p><p>Montreal East High School is really different from Jessica's school in London and she has a lot of homework every day. She's happy because she can walk to school here – it's near our house – and she sometimes comes home for lunch. She is on the basketball team and knows a lot of girls from playing sport.</p><p>Harrison is eighteen now. He's doing a business course at university and he's also studying French twice a week in the evenings. He can speak it quite well now and that's good because a lot of people speak French here and some of his university course is in French. He studies hard and I think he feels quite stressed sometimes. He still lives in our house, but he's thinking about moving into a flat with some friends in the summer.</p><p>I'd love to see you, so yes, let's plan your visit in May. My Canadian friends say that the weather is quite sunny and warm here in spring. We can do a walking tour of Old Montreal or go to the Botanical Garden. How long can you stay?<br>Write back soon! Charlotte</p></div>`, ea:`True: المعلومة مكتوبة في النص. False: النص يقول عكسها. Doesn't say: النص لا يذكرها.`, items:[
+   TQ.mc(`James isn't working in Montreal at the moment.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Charlotte doesn't have a job.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Charlotte doesn't like housework.`,[`True`,`False`,`Doesn't say`],2),
+   TQ.mc(`She helps Jessica with her school work.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Jessica goes to school by bus.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Jessica sometimes goes home for lunch.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Harrison is 19 years old.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Harrison is studying business in the evenings.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`He always feels stressed.`,[`True`,`False`,`Doesn't say`],1)]},
+  {t:`2. Read the text again and write Charlotte, Jessica, or Harrison.`, ins:`Example: Charlotte takes the dog for a walk.`, ea:`ارجعي إلى النص لتعرفي مَن يفعل ذلك.`, items:[
+   TQ.c(`___ has a lot of homework.`,[`Charlotte`,`Jessica`,`Harrison`],1),
+   TQ.c(`___ studies business.`,[`Charlotte`,`Jessica`,`Harrison`],2),
+   TQ.c(`___ plays basketball.`,[`Charlotte`,`Jessica`,`Harrison`],1),
+   TQ.c(`___ can cook Italian food.`,[`Charlotte`,`Jessica`,`Harrison`],0),
+   TQ.c(`___ goes to school.`,[`Charlotte`,`Jessica`,`Harrison`],1),
+   TQ.c(`___ is looking for a job.`,[`Charlotte`,`Jessica`,`Harrison`],0)]}
+ ]},
+ {name:`Writing`, review:`Writing`, ex:[
+  {t:`Read the notes and write about Manuela (75–100 words).`, ins:`Notes: 25 · Brazilian · lives in London – where? · studying – what? · works evening & weekend – where? · can speak three languages – which ones? · likes London – why? · doesn't like London weather – why not?<br>Start: Manuela's 25. She …`, ea:``, items:[
+   TQ.ta(`Your text`,`Manuela's 25. She's Brazilian, from Rio de Janeiro. She lives in London in a small flat near the city centre. She's studying English and business at a language school. She works in the evenings and at the weekend in an Italian restaurant. She can speak three languages: Portuguese, Spanish and English. She likes London because there are a lot of museums and parks and the people are friendly. She doesn't like the London weather because it's often cold and it rains a lot.`)]}
+ ]},
+ {name:`Listening`, review:`Listening`, ex:[
+  {t:`1. Luke is talking to his friend Fernanda on Skype. Choose the correct answer.`, ins:`Listen and choose.`, ea:`استمعي للطقس والمدن والشهور.`, mp3:AUD(`eft05-1`), mp3n:`Listening 1`, items:[
+   TQ.c(`It's ___ in London.`,[`snowing`,`hot`,`raining`],2),
+   TQ.c(`Fernanda lives in ___.`,[`Madrid`,`Buenos Aires`,`London`],1),
+   TQ.c(`Fernanda can ___ at work.`,[`drive`,`sleep well`,`speak different languages`],2),
+   TQ.c(`___ is a good time of year to visit Argentina.`,[`May`,`October`,`February`],1),
+   TQ.c(`Luke's course finishes in ___.`,[`May`,`July`,`October`],0)]},
+  {t:`2. Listen to five different conversations. Choose A or B.`, ins:`Listen and choose A or B.`, ea:`اقرئي السؤال والخيارين قبل الاستماع.`, mp3:AUD(`eft05-2`), mp3n:`Listening 2`, items:[
+   TQ.mc(`Why does Yuko say 'drive slowly'?`,[`It's foggy.`,`It's raining.`],0),
+   TQ.mc(`Who can play the piano?`,[`Maxim.`,`Harry and Maxim.`],1),
+   TQ.mc(`What is the neighbour's son doing?`,[`He's playing the guitar.`,`He's listening to loud music.`],1),
+   TQ.mc(`Why can't Aiden eat outside a café?`,[`It's raining.`,`It's cold.`],0),
+   TQ.mc(`What is Filip's favourite season?`,[`Spring`,`Autumn`],0)]}
+ ]},
+ SPEAK([`Answer these questions about yourself: Where do you live? What is the weather like in your region? What is your favourite time of year? Why? What famous buildings and places are there in your town? What can you do in your town when it's hot / cold / raining?`,`Talk about York: north of England. Famous place: the cathedral. Things to do: visit the cathedral, visit the National Railway Museum, walk round the city walls, go shopping, go on a bus tour of the city, see a film at the cinema.`,`Ask questions about Chester: Where / Chester? What famous places? What / can do when cold / sunny / raining?`])
+]};
+const EFT6={id:`EFT6`,lv:`e2`,cls:`u6`,title:`A2 File Test 6`,ar:`اختبار الوحدة السادسة – المستوى الثاني`,sub:`Grammar, vocabulary, pronunciation, reading, writing and listening`,parts:[
+ {name:`Grammar`, review:`Grammar: be or do?, like + verb + -ing, object pronouns`, ex:[
+  {t:`1. Choose the correct word or phrase.`, ins:`Example: The students don't like doing tests.`, ea:`be (is / are) مع الأماكن والصفات وfrom ومع ing، وdo / does مع الأفعال العادية مثل like.`, items:[
+   TQ.c(`Cora ___ at school today.`,[`doesn't`,`isn't`],1),
+   TQ.c(`I ___ working at the moment.`,[`don't`,`'m not`],1),
+   TQ.c(`___ this Amber's purse?`,[`Does`,`Is`],1),
+   TQ.c(`What ___ they looking at?`,[`do`,`are`],1),
+   TQ.c(`___ you like shopping?`,[`Do`,`Are`],0),
+   TQ.c(`Where ___ Irina from?`,[`does`,`is`],1)]},
+  {t:`2. Complete Ryan's email with the verbs in the box. Use the -ing form.`, ins:`Words: listen, cook, do, dance, study, be, sit`, ea:`بعد like / love / hate / don't mind يأتي الفعل مع ing: sit → sitting، dance → dancing.`, wide:1, items:[
+   TQ.f(`I don't like studying, but I like ___ a student.`,[`being`]),
+   TQ.f(`We love ___ in cafés, drinking coffee and talking.`,[`sitting`]),
+   TQ.f(`We also like ___ to good music,`,[`listening`]),
+   TQ.f(`but we both hate ___ – we can't dance very well.`,[`dancing`]),
+   TQ.f(`I don't mind ___ and my favourite food to cook is pasta.`,[`cooking`]),
+   TQ.f(`What do you like ___?`,[`doing`])]},
+  {t:`3. Complete the sentences with me / my, you / your, him / his, etc.`, ins:`Example: It isn't a good book. I don't like it.`, ea:`ضمائر المفعول: me, you, him, her, it, us, them. وصفات الملكية: my, your, his, her, its, our, their.`, items:[
+   TQ.f(`Are they Scottish? Can you ask ___?`,[`them`]),
+   TQ.f(`It isn't ___ car. She has a red car.`,[`her`]),
+   TQ.f(`That isn't ___ house. They don't live in this street.`,[`their`]),
+   TQ.f(`We're friends. You like me and I like ___.`,[`you`]),
+   TQ.f(`That's ___ phone! Give it to me.`,[`my`]),
+   TQ.f(`He likes Anita, but he doesn't love ___.`,[`her`]),
+   TQ.f(`We don't speak Czech. They can't understand ___.`,[`us`]),
+   TQ.f(`Can you help ___? I can't do my homework.`,[`me`])]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: ordinal numbers, months, seasons, words from the story, music`, ex:[
+  {t:`4. Complete the lists.`, ins:`Example: twenty-fourth, twenty-fifth, twenty-sixth`, ea:`الأعداد الترتيبية: first, second, third… والشهور والفصول بالترتيب.`, items:[
+   TQ.f(`second, ___, fourth, fifth`,[`third`]),
+   TQ.f(`___, March, April`,[`February`]),
+   TQ.f(`fiftieth, ___, fifty-second`,[`fifty-first|fifty first`]),
+   TQ.f(`April, May, ___`,[`June`]),
+   TQ.f(`spring, ___, autumn, winter`,[`summer`]),
+   TQ.f(`ninth, tenth, ___`,[`eleventh`]),
+   TQ.f(`October, November, ___`,[`December`]),
+   TQ.f(`___, September, October`,[`August`])]},
+  {t:`5. Complete the sentences with the correct word.`, ins:`Example: You can see through a glass bottle.`, ea:`desert صحراء، towards باتجاه، strange غريب، valuable ثمين، decide يقرر، inside إلى الداخل.`, items:[
+   TQ.c(`It's very hot in the Sahara ___.`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],5),
+   TQ.c(`He can see his house far away so he walks ___ it.`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],3),
+   TQ.c(`What's that ___ noise? I don't know what it is.`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],1),
+   TQ.c(`Silver and gold are ___.`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],4),
+   TQ.c(`We are thirsty so we ___ to drink some water.`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],0),
+   TQ.c(`It's raining so she opens the door and says 'Come ___.'`,[`decide`,`strange`,`inside`,`towards`,`valuable`,`desert`],2)]},
+  {t:`6. Complete the words.`, ins:`Example: Judith plays the piano. She's a pianist.`, ea:`الموسيقي: trumpet → trumpeter، accordion → accordionist، drums → drummer.`, items:[
+   TQ.f(`He's a t___. He plays the trumpet.`,[`rumpeter|trumpeter`]),
+   TQ.f(`Jessica sings in a c___.`,[`hoir|choir`]),
+   TQ.f(`My aunt likes jazz, but she doesn't like c___ music.`,[`lassical|classical`]),
+   TQ.f(`I sometimes go to pop c___.`,[`oncerts|concerts`]),
+   TQ.f(`My cousin plays the accordion. He's an a___.`,[`ccordionist|accordionist`]),
+   TQ.f(`She's a d___. She plays the drums.`,[`rummer|drummer`])]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: word stress and sounds`, ex:[
+  {t:`7. Which is the stressed syllable?`, ins:`Example: AW-ful`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`guitar`,[`GUI-tar`,`gui-TAR`],1),
+   TQ.mc(`fantastic`,[`FAN-tas-tic`,`fan-TAS-tic`,`fan-tas-TIC`],1),
+   TQ.mc(`musician`,[`MU-si-cian`,`mu-SI-cian`,`mu-si-CIAN`],1),
+   TQ.mc(`keyboard`,[`KEY-board`,`key-BOARD`],0),
+   TQ.mc(`terrible`,[`TERR-i-ble`,`terr-I-ble`,`terr-i-BLE`],0)]},
+  {t:`8. Choose the word which does not have the sound.`, ins:`Example: /θ/ think · thumb · twelfth · they → they`, ea:`انطقي الكلمات الأربع، واختاري الكلمة التي ليس فيها الصوت المكتوب.`, items:[
+   TQ.mc(`/ð/`,[`mother`,`this`,`sixth`,`the`],2),
+   TQ.mc(`/aɪ/`,[`violin`,`spring`,`Friday`,`sometimes`],1),
+   TQ.mc(`/j/`,[`beautiful`,`music`,`fruit`,`new`],2),
+   TQ.mc(`/iː/`,[`niece`,`see`,`police`,`ice`],3),
+   TQ.mc(`/ɪ/`,[`him`,`mind`,`internet`,`musician`],1)]}
+ ]},
+ {name:`Reading`, review:`Reading`, ex:[
+  {t:`1. Read the webpage text and choose A, B, or C.`, ins:`<div class="rtext"><p><b>The best festivals in Europe</b><br>Read our online guide to choose which European festival is right for you…</p><p><b>Sziget festival</b> — When? In August · Where? Budapest, Hungary · How long? 7 days · First festival? 1993</p><p>This summer why not go to Sziget festival in Hungary? Sziget means island and the festival takes place in the capital city on Old Buda Island. People come from all over Europe to this festival as well as from Hungary. There's even a special festival train called the Sziget Express which brings people from the Netherlands.</p><p>If you like big festivals, then Sziget is the one for you. Almost 500,000 people go to this festival every year. This year it is from Wednesday 8th to Wednesday 15th August so you can enjoy a week full of music, theatre, film and other fun.</p><p>What kinds of music performances can you see? Well, Sziget is famous for dance and hip hop music, but now you can also hear rock, reggae, jazz and pop. Some performers from recent years are singers such as Rihanna, and bands like Florence and the Machine and Kasabian.</p><p>Sziget has a lot of the same performers as the world-famous Glastonbury festival in England, but it has one thing that Glastonbury doesn't have – fantastic weather! The summer in Hungary is always quite hot – often over 30 degrees. A lot of the music is outside, but if you really don't like being in the sun, don't worry because some of the performances are inside.</p><p>We love this festival and go every year, but it isn't for everyone. If you're looking for something small, or you want different music such as classical or folk, read on to find out about other festivals.</p></div>`, ea:`True: المعلومة مكتوبة في النص. False: النص يقول عكسها. Doesn't say: النص لا يذكرها.`, items:[
+   TQ.mc(`Sziget festival takes place in the spring.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`The festival is more than 10 years old.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`The festival is a weekend long.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Tickets for the festival are expensive.`,[`True`,`False`,`Doesn't say`],2),
+   TQ.mc(`Only Hungarian people go to Sziget.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`At Sziget festival, you can see films as well as listen to music.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`You can hear hip hop, dance, rock, reggae and pop music there.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Glastonbury festival is in the north of England.`,[`True`,`False`,`Doesn't say`],2),
+   TQ.mc(`The weather at Sziget festival is hot.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`All the performances at Sziget festival are outside.`,[`True`,`False`,`Doesn't say`],1)]},
+  {t:`2. Read the text again and answer the questions.`, ins:`Example: Where does Sziget festival take place? → In Budapest, Hungary.`, ea:`ابحثي عن الأرقام والتواريخ في النص.`, wide:1, items:[
+   TQ.f(`How many people go to the festival? ___`,[`500,000|500000|almost 500,000|about 500,000|five hundred thousand|almost 500000`]),
+   TQ.f(`Which countries do they come from? ___`,[`all over Europe|from all over Europe|Europe|Hungary and the Netherlands|the Netherlands and Hungary|all over Europe and Hungary`]),
+   TQ.f(`When does the festival finish this year? ___`,[`Wednesday 15th August|on Wednesday 15th August|15th August|Wednesday 15 August|15 August|on 15th August`]),
+   TQ.f(`What temperature is it in Budapest in summer? ___`,[`30 degrees|over 30 degrees|often over 30 degrees|thirty degrees|more than 30 degrees`]),
+   TQ.f(`Can you hear classical music at Sziget festival? ___`,[`No, you can't|No|No, you cannot|No you can't`])]}
+ ]},
+ {name:`Writing`, review:`Writing`, ex:[
+  {t:`Read the notes and write about a festival (75–100 words).`, ins:`Notes: Name? WOMAD (World of Music, Arts, and Dance) · When? Once a year, in summer · Where? Malmesbury (150 kms west of London) · How many people go? Around 40,000 · What to see? Musicians, dancers, artists from around the world · Kinds of music? World music · What to do? Listen to music, watch dancers, try new food, buy clothes<br>Start: WOMAD is a music, arts, and dance festival. It takes place …`, ea:``, items:[
+   TQ.ta(`Your text`,`WOMAD is a music, arts, and dance festival. It takes place once a year, in summer, in Malmesbury, about 150 kilometres west of London. Around 40,000 people go to the festival every year. You can see musicians, dancers and artists from all around the world. The music is world music from many different countries. At the festival you can listen to music, watch dancers, try new food and buy clothes. I think it is a fantastic festival and I want to go there next summer.`)]}
+ ]},
+ {name:`Listening`, review:`Listening`, ex:[
+  {t:`1. Listen to the conversation. Choose the correct answer.`, ins:`Listen and choose.`, ea:`استمعي جيدًا للتواريخ.`, mp3:AUD(`eft06-1`), mp3n:`Listening 1`, items:[
+   TQ.c(`The date is ___.`,[`17th November`,`20th November`],0),
+   TQ.c(`___ wants to go shopping.`,[`Viktor`,`Juliette`],1),
+   TQ.c(`Viktor's trip to Canada is on ___.`,[`22nd November`,`29th November`],1),
+   TQ.c(`Viktor usually goes on holiday with his girlfriend in ___.`,[`winter`,`summer`],1),
+   TQ.c(`The present for Juliette's boyfriend is ___.`,[`some guitar lessons`,`some guitar lessons and a guitar`],1)]},
+  {t:`2. Listen to five conversations that Jane has with her teenage children. Choose the correct answer.`, ins:`Listen and choose A or B.`, ea:`انتبهي للفرق بين thirteenth وthirtieth.`, mp3:AUD(`eft06-2`), mp3n:`Listening 2`, items:[
+   TQ.mc(`What music does Jane sometimes enjoy?`,[`hip hop`,`reggae`],1),
+   TQ.mc(`What does Emma want to do for her mum's birthday?`,[`help her mum with housework`,`buy her mum a book`],1),
+   TQ.mc(`How many musical instruments can Jane play?`,[`two instruments`,`one instrument`],1),
+   TQ.mc(`What day is Adam's French test on?`,[`13th September`,`30th September`],0),
+   TQ.mc(`Which is Jane's favourite month to visit Berlin?`,[`August`,`January`],0)]}
+ ]},
+ SPEAK([`Answer these questions about yourself: What kinds of music do you listen to? Who are your favourite singers / bands? Where do you usually listen to music? Do you listen to music when you're travelling? How often do you go to concerts? Do you play a musical instrument? What?`,`Talk about Amanda: favourite music: rock. Favourite band / singer: Coldplay, Ed Sheeran. Listens to music in the car and at home. Hates singing with other people because she can't sing very well. Doesn't like jazz. Goes to music festivals sometimes.`,`Ask questions about Anatoly: What / music / like? Who / favourite / composers? Where / listen / music? Like / play / piano? What / music / not like? How often / go / concerts?`])
+]};
+const EFT7={id:`EFT7`,lv:`e2`,cls:`u7`,title:`A2 File Test 7`,ar:`اختبار الوحدة السابعة – المستوى الثاني`,sub:`Grammar, vocabulary, pronunciation, reading, writing and listening`,parts:[
+ {name:`Grammar`, review:`Grammar: past simple of be, past simple regular and irregular verbs`, ex:[
+  {t:`1. Choose the correct word or phrase.`, ins:`Example: We were on holiday last week.`, ea:`was مع I / he / she / it، وwere مع you / we / they. وفي السؤال: Were you…؟`, items:[
+   TQ.c(`They ___ at work this morning.`,[`were`,`was`],0),
+   TQ.c(`When ___ Aneta born?`,[`was`,`were`],0),
+   TQ.c(`Where ___ last night?`,[`were you`,`you were`],0),
+   TQ.c(`___ Rosie and Mo at school yesterday?`,[`Was`,`Were`],1),
+   TQ.c(`The factories ___ open today.`,[`wasn't`,`weren't`],1),
+   TQ.c(`Yesterday ___ Sunday.`,[`was`,`were`],0)]},
+  {t:`2. Complete the sentences. Use the past simple form of the verb in brackets.`, ins:`Example: Harriet didn't like (not like) the food in the restaurant.`, ea:`الماضي المنتظم بإضافة ed (chat → chatted، study → studied). النفي didn't + الفعل، والسؤال Did + الفاعل + الفعل.`, wide:1, items:[
+   TQ.f(`I ___ (not visit) the church.`,[`didn't visit|did not visit`]),
+   TQ.f(`Pia and Sophie ___ (chat) for hours.`,[`chatted`]),
+   TQ.f(`What time ___ Tyler ___ (arrive)?`,[`did`,`arrive`]),
+   TQ.f(`My cousins ___ (live) in France. Now they live in Singapore.`,[`lived`]),
+   TQ.f(`When ___ the film ___ (finish)?`,[`did`,`finish`]),
+   TQ.f(`We ___ (study) for the French test yesterday.`,[`studied`]),
+   TQ.f(`___ you ___ (watch) the match?`,[`Did`,`watch`]),
+   TQ.f(`The art gallery was open late. It ___ (not close) until 11 p.m.`,[`didn't close|did not close`])]},
+  {t:`3. Complete the conversation. Put one word in each gap.`, ins:`Example: Amy: Did you and Sarah go out last night? Lida: Yes, we did. We went to a restaurant.`, ea:`أفعال شاذة: wear → wore، have → had، eat → ate، drink → drank، go → went. وبعد didn't الفعل بدون تصريف.`, wide:1, items:[
+   TQ.f(`Amy: Did you drive there? Lida: No, we ___. We went by bus.`,[`didn't`]),
+   TQ.f(`Amy: What did you wear? Lida: I ___ my new jacket.`,[`wore`]),
+   TQ.f(`Amy: What did you have to eat? Lida: We ___ Japanese food.`,[`had|ate`]),
+   TQ.f(`Amy: What did you drink? Lida: We ___ mineral water.`,[`drank`]),
+   TQ.f(`Amy: Did you go home after that? Lida: No. We ___ to the cinema because Sarah likes films.`,[`went`]),
+   TQ.f(`Amy: What time did you get home? Lida: We didn't ___ home until midnight.`,[`get`])]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: people (-er, -ist, -ian), past time expressions, go, have, get`, ex:[
+  {t:`4. Complete the sentences with the correct word.`, ins:`Example: Which artist painted Sunflowers?`, ea:`politics → politician، invent → inventor، dance → dancer، direct → director، compose → composer.`, items:[
+   TQ.f(`Alexa studied politics because she wanted to be a p___.`,[`olitician|politician`]),
+   TQ.f(`Thomas Edison was a famous i___.`,[`nventor|inventor`]),
+   TQ.f(`My favourite s___ is Adele. I love her music.`,[`inger|singer`]),
+   TQ.f(`Javier is a great d___. He can dance the tango.`,[`ancer|dancer`]),
+   TQ.f(`Which d___ directed The Lord of the Rings films?`,[`irector|director`]),
+   TQ.f(`He composes music. He's a c___.`,[`omposer|composer`])]},
+  {t:`5. Put the events in order from the most recent (1) to the oldest (7). d is number 1.`, ins:`d. Rosa was here a few minutes ago. → 1`, ea:`الأقرب للآن أولًا: a few minutes ago، yesterday morning، last night، the day before yesterday، last spring، two years ago، in 1989.`, items:[
+   TQ.c(`a. Ariana phoned me the day before yesterday. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],2),
+   TQ.c(`b. We went on holiday to Brazil last spring. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],3),
+   TQ.c(`c. We got up late yesterday morning. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],0),
+   TQ.c(`e. Henry found his wallet last night. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],1),
+   TQ.c(`f. I was born in 1989. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],5),
+   TQ.c(`g. Jen and Colin got married two years ago. → ___`,[`2`,`3`,`4`,`5`,`6`,`7`],4)]},
+  {t:`6. Complete the phrases with go, have, or get.`, ins:`Example: have a good time`, ea:`get a letter / get up / get a train، have a coffee / have a swim، go back / go out / go for a walk.`, items:[
+   TQ.c(`___ a letter`,[`go`,`have`,`get`],2),
+   TQ.c(`___ a coffee with friends`,[`go`,`have`,`get`],1),
+   TQ.c(`___ back to work`,[`go`,`have`,`get`],0),
+   TQ.c(`___ out on Friday night`,[`go`,`have`,`get`],0),
+   TQ.c(`___ up early`,[`go`,`have`,`get`],2),
+   TQ.c(`___ a swim`,[`go`,`have`,`get`],1),
+   TQ.c(`___ for a walk`,[`go`,`have`,`get`],0),
+   TQ.c(`___ a train`,[`go`,`have`,`get`],2)]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: -ed endings and word stress`, ex:[
+  {t:`7. Match the words with the same -ed sound.`, ins:`Words: started, lived, watched, cooked, listened, waited. Example: talked → cooked`, ea:`نطق ed: /t/ مثل talked وwatched، /ɪd/ بعد t وd مثل needed وwaited، /d/ مثل called وlived.`, items:[
+   TQ.f(`talked → ___`,[`watched|cooked`]),
+   TQ.f(`needed → ___`,[`waited|started`]),
+   TQ.f(`needed → ___`,[`started|waited`]),
+   TQ.f(`called → ___`,[`listened|lived`]),
+   TQ.f(`called → ___`,[`lived|listened`])]},
+  {t:`8. Which is the stressed syllable?`, ins:`Example: di-REC-tor`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`scientist`,[`SCI-en-tist`,`sci-EN-tist`,`sci-en-TIST`],0),
+   TQ.mc(`inventor`,[`IN-ven-tor`,`in-VEN-tor`,`in-ven-TOR`],1),
+   TQ.mc(`actor`,[`AC-tor`,`ac-TOR`],0),
+   TQ.mc(`composer`,[`COM-po-ser`,`com-PO-ser`,`com-po-SER`],1),
+   TQ.mc(`journalist`,[`JOUR-na-list`,`jour-NA-list`,`jour-na-LIST`],0)]}
+ ]},
+ {name:`Reading`, review:`Reading`, ex:[
+  {t:`1. Read the text and choose A, B, or C.`, ins:`<div class="rtext"><p>This is a funny story and it's true. My name's Shanice. I work in a big London hospital as a nurse and I often work on New Year's Eve so usually I don't do anything special. Last year, however, my friend Becky decided to have a New Year's Eve party so I asked the hospital administrators to give me the night off. They said they needed me, but I could finish work at 11 p.m.</p><p>So, on 31st December 2017 I took my party clothes to work with me so I could get dressed for the party later. When 11 p.m. came, I found an empty room and put on my party dress. Then I booked a taxi from the hospital to my friend's house. I was really hungry so I bought a sandwich from the small shop in the reception area and had some of it while I waited for the taxi. Of course, it's a busy night because a lot of people go out to restaurants or parties and I wasn't surprised when my taxi was late. I was a bit worried by 11.20 so I phoned them again.</p><p>The taxi arrived at 11.30 and I said where I wanted to go, got into the car and put my headphones on. I closed my eyes and enjoyed my favourite music. After about 15 minutes I looked out of the window and I didn't see any streets or houses that I knew. I asked the driver where we were and he said "Very near Agar Road". But Becky lived on Agar Grove. We were in completely the wrong part of London! I told the driver about the mistake and he was very sorry. He quickly changed direction, but there wasn't time so last year I celebrated New Year in the back of a taxi with a bit of a sandwich and a bottle of water!</p></div>Example: The party was on New Year's Eve.`, ea:`اقرئي القصة بالترتيب، وابحثي عن كل معلومة.`, items:[
+   TQ.mc(`Shanice works as ___.`,[`a hospital administrator`,`a nurse`,`a doctor`],1),
+   TQ.mc(`On New Year's Eve, Shanice ___.`,[`does something special`,`usually goes out`,`often works`],2),
+   TQ.mc(`Shanice bought a sandwich ___.`,[`from the hospital shop`,`from a receptionist`,`in the hospital café`],0),
+   TQ.mc(`Shanice phoned the taxi company again at ___.`,[`11`,`11.20`,`11.30`],1),
+   TQ.mc(`In the taxi, Shanice ___.`,[`drank some water`,`closed her eyes`,`said her address to the driver`],1),
+   TQ.mc(`Becky lived on ___.`,[`Agar Road`,`Agar Street`,`Agar Grove`],2),
+   TQ.mc(`Shanice celebrated New Year with ___.`,[`a bottle of water`,`her family`,`Becky`],0)]},
+  {t:`2. Read the text again. Are the sentences True or False?`, ins:`Example: Shanice works in a hospital. → True`, ea:`True إذا كانت المعلومة في النص، وFalse إذا كانت خطأ.`, items:[
+   TQ.tf(`Shanice lives in Manchester.`,0),
+   TQ.tf(`Becky is Shanice's sister.`,0),
+   TQ.tf(`Shanice finished work at 11 p.m. on New Year's Eve.`,1),
+   TQ.tf(`She took her dress for the party to work with her.`,1),
+   TQ.tf(`Shanice was thirsty after work.`,0),
+   TQ.tf(`She phoned the taxi company twice.`,1),
+   TQ.tf(`The taxi driver went to the wrong street.`,1),
+   TQ.tf(`Shanice arrived at Becky's house at midnight.`,0)]}
+ ]},
+ {name:`Writing`, review:`Writing`, ex:[
+  {t:`Describe a day or an evening out that you enjoyed. Answer the questions with complete sentences.`, ins:`Write full sentences in the past simple.`, ea:``, wide:1, items:[
+   TQ.fr(`How long ago was it?`,`sent`,`It was two weeks ago.`),
+   TQ.fr(`Where did you go?`,`sent`,`I went to a restaurant by the sea.`),
+   TQ.fr(`Why did you go there?`,`sent`,`We went there because it was my sister's birthday.`),
+   TQ.fr(`Who did you go with?`,`sent`,`I went with my family.`),
+   TQ.fr(`What did you wear?`,`sent`,`I wore a long blue dress.`),
+   TQ.fr(`What did you do?`,`sent`,`We had dinner and walked on the beach.`),
+   TQ.fr(`What did you drink?`,`sent`,`I drank orange juice.`),
+   TQ.fr(`What did you have to eat?`,`sent`,`I had fish and rice.`),
+   TQ.fr(`What time did you get back home?`,`sent`,`We got back home at eleven o'clock.`),
+   TQ.fr(`Did you have a good time?`,`sent`,`Yes, I did. It was fantastic.`)]}
+ ]},
+ {name:`Listening`, review:`Listening`, ex:[
+  {t:`1. Listen to two people in a bookshop. Choose A, B, or C.`, ins:`Listen and choose A, B, or C.`, ea:`اقرئي الأسئلة قبل الاستماع.`, mp3:AUD(`eft07-1`), mp3n:`Listening 1`, items:[
+   TQ.mc(`Wendy first visited the bookshop ___.`,[`when she was 13`,`30 years ago`,`when she was 30`],1),
+   TQ.mc(`When she was a child, sometimes Wendy read a book and didn't ___.`,[`have a shower`,`have breakfast`,`go to school`],1),
+   TQ.mc(`Wendy and André are talking about writers ___.`,[`they didn't like`,`their families liked`,`they liked when they were young`],2),
+   TQ.mc(`André read books by ___.`,[`only French writers`,`only English and American writers`,`French, English and American writers`],2),
+   TQ.mc(`Wendy thought the author of The Little Prince was ___.`,[`an artist`,`a pilot`,`English`],0)]},
+  {t:`2. Listen to five people talking. Match each speaker with a sentence.`, ins:`Listen and choose.`, ea:`استمعي لكل متكلم واختاري ما حدث له.`, mp3:AUD(`eft07-2`), mp3n:`Listening 2`, items:[
+   TQ.mc(`Speaker 1`,[`looked very different when he was a teenager.`,`had an expensive taxi journey.`,`ate dinner near the beach.`,`bought something she didn't really want.`,`saw his girlfriend for the first time at a concert.`],2),
+   TQ.mc(`Speaker 2`,[`looked very different when he was a teenager.`,`had an expensive taxi journey.`,`ate dinner near the beach.`,`bought something she didn't really want.`,`saw his girlfriend for the first time at a concert.`],4),
+   TQ.mc(`Speaker 3`,[`looked very different when he was a teenager.`,`had an expensive taxi journey.`,`ate dinner near the beach.`,`bought something she didn't really want.`,`saw his girlfriend for the first time at a concert.`],0),
+   TQ.mc(`Speaker 4`,[`looked very different when he was a teenager.`,`had an expensive taxi journey.`,`ate dinner near the beach.`,`bought something she didn't really want.`,`saw his girlfriend for the first time at a concert.`],1),
+   TQ.mc(`Speaker 5`,[`looked very different when he was a teenager.`,`had an expensive taxi journey.`,`ate dinner near the beach.`,`bought something she didn't really want.`,`saw his girlfriend for the first time at a concert.`],3)]}
+ ]},
+ SPEAK([`Answer these questions about last Sunday: What time did you get up? What did you do in the morning? Where did you have lunch? What did you do in the afternoon? Did you have a good time?`,`Talk about Bob Marley: born in Nine Mile, Jamaica, in 1945. Famous singer. Had 7 top 10 songs and made more than 15 albums. Died in 1981.`,`Ask questions about a famous person: Who? When / born? Where / born? What / do? Why / famous? When / die?`])
+]};
+const EFT8={id:`EFT8`,lv:`e2`,cls:`u8`,title:`A2 File Test 8`,ar:`اختبار الوحدة الثامنة – المستوى الثاني`,sub:`Grammar, vocabulary, pronunciation, reading, writing and listening`,parts:[
+ {name:`Grammar`, review:`Grammar: past simple, there is / there are, there was / there were`, ex:[
+  {t:`1. Complete the sentences with the correct word or phrase.`, ins:`Example: A: Did you enjoy the party? B: Yes, we did.`, ea:`انتبهي للكلمات الدالة على الماضي: yesterday، last night، last year.`, items:[
+   TQ.c(`Yesterday ___ Tuesday. Today is Wednesday.`,[`is`,`did`,`was`],2),
+   TQ.c(`Stella ___ go out last night.`,[`didn't`,`can`,`couldn't`,`can't`],2),
+   TQ.c(`I ___ my phone last week.`,[`lose`,`lost`,`losed`],1),
+   TQ.c(`What time ___ Greg leave?`,[`was`,`is`,`did`],2),
+   TQ.c(`We ___ to Madrid last year.`,[`were`,`went`,`go`],1),
+   TQ.c(`We ___ a terrible film on TV last Friday.`,[`saw`,`see`,`'re seeing`],0),
+   TQ.c(`___ the football match at the weekend?`,[`Did you watch`,`Watched you`,`You watched`],0),
+   TQ.c(`Andy ___ a magazine on the train.`,[`read`,`red`,`readed`],0)]},
+  {t:`2. Write positive (+) and negative (–) sentences and questions (?) with there is / there are. Add some, any, a where necessary.`, ins:`Example: dishwasher in the kitchen (?) → Is there a dishwasher in the kitchen?`, ea:`مع المفرد: There's a… / There isn't a… / Is there a…؟ ومع الجمع: There are some… / There aren't any… / Are there any…؟`, wide:1, items:[
+   TQ.f(`TV in the bedroom (–) → ___.`,[`There isn't a TV in the bedroom|There is not a TV in the bedroom|There's no TV in the bedroom`]),
+   TQ.f(`swimming pool in the garden (+) → ___.`,[`There's a swimming pool in the garden|There is a swimming pool in the garden`]),
+   TQ.f(`ghosts in the house (–) → ___.`,[`There aren't any ghosts in the house|There are not any ghosts in the house|There are no ghosts in the house`]),
+   TQ.f(`school in the village (?) → ___?`,[`Is there a school in the village`]),
+   TQ.f(`fireplace in the living room (?) → ___?`,[`Is there a fireplace in the living room`]),
+   TQ.f(`shops near our new house (+) → ___.`,[`There are some shops near our new house`])]},
+  {t:`3. Choose the correct word.`, ins:`Example: There were a lot of people at the party.`, ea:`there was مع المفرد وغير المعدود (food)، وthere were مع الجمع.`, items:[
+   TQ.c(`Was there ___ photo on the desk?`,[`any`,`a`],1),
+   TQ.c(`There ___ a good programme on TV last night.`,[`was`,`were`],0),
+   TQ.c(`Were there ___ people on the beach?`,[`any`,`a`],0),
+   TQ.c(`There ___ any food in the kitchen.`,[`wasn't`,`weren't`],0),
+   TQ.c(`___ there a good restaurant near the hotel?`,[`Were`,`Was`],1),
+   TQ.c(`A: Was there a ghost in your room? B: No, there ___.`,[`wasn't`,`weren't`],0)]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: prepositions of place and movement, the house, irregular verbs`, ex:[
+  {t:`4. Choose the correct word or phrase.`, ins:`Example: He flew from London to Rio de Janeiro.`, ea:`in front of أمام، above فوق، into إلى داخل، opposite مقابل، under تحت، down نزولًا، out of خارجًا من.`, items:[
+   TQ.c(`Don't stand ___ the TV. I'm trying to watch this film.`,[`behind`,`in front of`],1),
+   TQ.c(`There's a mirror ___ the fireplace.`,[`above`,`under`],0),
+   TQ.c(`I opened the door and walked ___ the room.`,[`into`,`on`],0),
+   TQ.c(`Their flat is ___ the café.`,[`in front`,`opposite`],1),
+   TQ.c(`Joanna put her phone ___ her bag.`,[`out of`,`into`],1),
+   TQ.c(`There's a cupboard ___ the cooker.`,[`between`,`under`],1),
+   TQ.c(`Don't run ___ the stairs!`,[`into`,`down`],1),
+   TQ.c(`Three women came ___ the door.`,[`up`,`out of`],1)]},
+  {t:`5. Choose the odd word out.`, ins:`Example: plant · lamp · mirror · kitchen → kitchen`, ea:`اختاري الكلمة التي لا تنتمي لمجموعة الكلمات الأخرى.`, items:[
+   TQ.mc(`study · hall · balcony · bedroom`,[`study`,`hall`,`balcony`,`bedroom`],2),
+   TQ.mc(`washing machine · microwave · armchair · fridge`,[`washing machine`,`microwave`,`armchair`,`fridge`],2),
+   TQ.mc(`living room · dining room · shelf · garage`,[`living room`,`dining room`,`shelf`,`garage`],2),
+   TQ.mc(`sofa · wall · floor · ceiling`,[`sofa`,`wall`,`floor`,`ceiling`],0),
+   TQ.mc(`bedroom · garden · living room · kitchen`,[`bedroom`,`garden`,`living room`,`kitchen`],1),
+   TQ.mc(`study · ceiling · kitchen · bathroom`,[`study`,`ceiling`,`kitchen`,`bathroom`],1)]},
+  {t:`6. Write the past simple form of the verbs.`, ins:`Example: have → had`, ea:`هذه أفعال شاذة، احفظيها: fall → fell، buy → bought، think → thought.`, items:[
+   TQ.f(`fall → ___`,[`fell`]),
+   TQ.f(`take → ___`,[`took`]),
+   TQ.f(`say → ___`,[`said`]),
+   TQ.f(`buy → ___`,[`bought`]),
+   TQ.f(`read → ___`,[`read`]),
+   TQ.f(`wear → ___`,[`wore`]),
+   TQ.f(`find → ___`,[`found`]),
+   TQ.f(`eat → ___`,[`ate`]),
+   TQ.f(`think → ___`,[`thought`]),
+   TQ.f(`get → ___`,[`got`]),
+   TQ.f(`speak → ___`,[`spoke`]),
+   TQ.f(`write → ___`,[`wrote`])]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: sounds and word stress`, ex:[
+  {t:`7. Choose the word with a different sound.`, ins:`Example: closed · loved · arrived · wanted → wanted`, ea:`انطقي الكلمات بصوت عالٍ، واختاري الكلمة التي صوتها مختلف.`, items:[
+   TQ.mc(`stairs · there · near · wear`,[`stairs`,`there`,`near`,`wear`],2),
+   TQ.mc(`bought · could · thought · taught`,[`bought`,`could`,`thought`,`taught`],1),
+   TQ.mc(`gave · saw · make · became`,[`gave`,`saw`,`make`,`became`],1),
+   TQ.mc(`left · said · died · read`,[`left`,`said`,`died`,`read`],2),
+   TQ.mc(`got · was · lost · had`,[`got`,`was`,`lost`,`had`],3)]},
+  {t:`8. Which is the stressed syllable?`, ins:`Example: WARD-robe`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`bathroom`,[`BATH-room`,`bath-ROOM`],0),
+   TQ.mc(`garage`,[`GA-rage`,`ga-RAGE`],0),
+   TQ.mc(`under`,[`UN-der`,`un-DER`],0),
+   TQ.mc(`behind`,[`BE-hind`,`be-HIND`],1),
+   TQ.mc(`opposite`,[`O-ppo-site`,`o-PPO-site`,`o-ppo-SITE`],0)]}
+ ]},
+ {name:`Reading`, review:`Reading`, ex:[
+  {t:`1. Read the adverts and choose A, B, or C.`, ins:`<div class="rtext"><p><b>FLATS AND HOUSES TO RENT</b></p><p><b>202b Blossom Tower</b> is a modern flat for a family. There are five bedrooms, two bathrooms and a balcony. It also has a living room and a very big kitchen with a new fridge, cooker and dishwasher. This flat is on the second floor of Blossom Tower which is opposite the park. The area is quite quiet and it's just a short walk to schools, shops and a hairdresser.</p><p><b>Riverview</b> is a beautiful old house with parking space for two cars. There are two bedrooms, a bathroom and a small study upstairs. Downstairs, there's a living room, a dining room and a lovely old kitchen. The house is over 150 years old and there are fireplaces in all the rooms but there is also a new central heating system. There aren't any neighbours but the house is just outside a small village and from the kitchen window there is a fantastic view of the river. It is a 20-minute drive to the town of Belmont or you can get a bus from the bus stop in front of the house.</p><p><b>25 The Crofts</b> is a town house with three floors, built in the 1980s. It is in a popular area of Belmont, near the river. People often choose The Crofts because the houses are very large and comfortable. Also, the house is a 5-minute walk from the train station and there are trains to London every hour. There are two bedrooms and a bathroom on the first floor and there are two more bedrooms on the top floor with another small bathroom. The house has 3 rooms downstairs: a living room, a kitchen and a dining room. Behind the house, there is a long garden and there is also a garage to park your car in.</p></div>`, ea:`True: المعلومة مكتوبة في النص. False: النص يقول عكسها. Doesn't say: النص لا يذكرها.`, items:[
+   TQ.mc(`You can walk to school from 202b Blossom Tower.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`The flat is on the third floor.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Riverview has three bedrooms.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Riverview doesn't have central heating.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`From Riverview, there are a lot of buses to Belmont.`,[`True`,`False`,`Doesn't say`],2),
+   TQ.mc(`There are some nice neighbours next to Riverview.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`It is easy to get to London from 25 The Crofts.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`25 The Crofts is near the park.`,[`True`,`False`,`Doesn't say`],2)]},
+  {t:`2. Read the adverts again. Choose 202b Blossom Tower, Riverview, or 25 The Crofts.`, ins:`Example: It isn't in a town. → Riverview`, ea:`ارجعي إلى الإعلانات الثلاثة.`, items:[
+   TQ.c(`You can park in the garage. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],2),
+   TQ.c(`It has a new cooker and dishwasher. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],0),
+   TQ.c(`There is one bathroom. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],1),
+   TQ.c(`You can hear trains. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],2),
+   TQ.c(`It has new central heating. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],1),
+   TQ.c(`It's easy to get the bus. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],1),
+   TQ.c(`It's a good place for a family to live. ___`,[`202b Blossom Tower`,`Riverview`,`25 The Crofts`],0)]}
+ ]},
+ {name:`Writing`, review:`Writing`, ex:[
+  {t:`Describe your house / flat (75–100 words).`, ins:`Answer these questions: Do you live in a city / town / village? Do you have a house or a flat? Who lives with you? How many rooms are there in your house / flat? What are they? Is there a big garden? Are the neighbours nice / friendly / noisy? What is there near your house?<br>Start: I live in a …`, ea:``, items:[
+   TQ.ta(`Your text`,`I live in a big city. I have a flat on the fourth floor. My husband and my two children live with me. There are five rooms in my flat: a living room, a kitchen, two bedrooms and a bathroom. There isn't a garden, but there is a small balcony with some plants. The neighbours are nice and friendly, but sometimes they are noisy at night. Near my house there is a park, a supermarket, a school and a mosque. I love my flat because it is comfortable and quiet.`)]}
+ ]},
+ {name:`Listening`, review:`Listening`, ex:[
+  {t:`1. Listen to part of a TV programme about haunted houses. Choose A, B, or C.`, ins:`Listen and choose A, B, or C.`, ea:`اقرئي الخيارات قبل الاستماع.`, mp3:AUD(`eft08-1`), mp3n:`Listening 1`, items:[
+   TQ.mc(`Wolfsegg Castle ___.`,[`is very noisy`,`has a lot of ghosts`,`is in Germany`],2),
+   TQ.mc(`The bedroom has ___.`,[`a small wardrobe`,`some paintings`,`a modern bed`],1),
+   TQ.mc(`The mirror is ___ the fireplace.`,[`above`,`opposite`,`next to`],0),
+   TQ.mc(`Shelbourne hotel is ___.`,[`very old`,`small`,`outside Dublin`],0),
+   TQ.mc(`Finn went to room ___.`,[`11`,`265`,`19`],2)]},
+  {t:`2. Listen to five people talking about where they live. Choose the correct answer.`, ins:`Listen and choose.`, ea:`انتبهي للفرق بين fourteen وforty.`, mp3:AUD(`eft08-2`), mp3n:`Listening 2`, items:[
+   TQ.c(`The flat has ___.`,[`four bedrooms`,`a study`],1),
+   TQ.c(`Hayley was ___ to move house.`,[`sad`,`happy`],0),
+   TQ.c(`The flat has a ___.`,[`balcony`,`garden`],0),
+   TQ.c(`The cleaners don't like the house because it ___.`,[`doesn't have central heating`,`is big`],0),
+   TQ.c(`Their friend, Priya, lives at number ___.`,[`14`,`40`],1)]}
+ ]},
+ SPEAK([`Answer these questions about your home: Do you live in a flat? Is your house / flat in a nice part of town? Why do you like living there? Which is your favourite room? What colour is your kitchen? Do you want to live in a different place? Why?`,`Talk about this famous house: 1600 Pennsylvania Avenue. Where: the centre of Washington. Home of the President of the USA. About 210 years old. 132 rooms. You can visit the garden.`,`Ask questions about a famous house: What / address? Where? Who / live there? How old? How many / rooms? Can / visit / garden?`])
+]};
+const EPT1={id:`EPT1`,lv:`e2`,cls:`exam`,title:`A2 Progress Test: Units 1–6`,ar:`الاختبار المرحلي للوحدات من الأولى إلى السادسة – المستوى الثاني`,sub:`Grammar, vocabulary, pronunciation, reading, writing and listening`,wmax:10,parts:[
+ {name:`Grammar`, review:`Grammar: Units 1–6`, ex:[
+  {t:`1. Complete the sentences with the correct form of the verb in brackets.`, ins:`Example: He lives (live) in London.`, ea:`المضارع البسيط للعادات (usually, often)، والمستمر لما يحدث الآن (now, at the moment). وبعد can الفعل بدون to.`, wide:1, items:[
+   TQ.f(`What kind of films ___ you ___ (like)?`,[`do`,`like`]),
+   TQ.f(`___ (be) they Italian or Spanish?`,[`Are`]),
+   TQ.f(`She ___ (not speak) German. She speaks Polish.`,[`doesn't speak|does not speak`]),
+   TQ.f(`Where ___ you ___ (go) now?`,[`are`,`going`]),
+   TQ.f(`He usually ___ (finish) work at 6.30.`,[`finishes`]),
+   TQ.f(`How old ___ (be) your children?`,[`are`]),
+   TQ.f(`I ___ (not like) playing football.`,[`don't like|do not like`]),
+   TQ.f(`My neighbours ___ (have) a noisy party at the moment.`,[`are having|'re having`]),
+   TQ.f(`I can't ___ (play) a musical instrument.`,[`play`]),
+   TQ.f(`The baby ___ (not be) tired. He's hungry.`,[`isn't|is not|'s not`]),
+   TQ.f(`A: What ___ your father ___ (do)? B: He's a taxi driver.`,[`does`,`do`]),
+   TQ.f(`It often ___ (rain) here.`,[`rains`]),
+   TQ.f(`Please ___ (open) the window.`,[`open`]),
+   TQ.f(`Whose glasses ___ (be) they?`,[`are`]),
+   TQ.f(`I hardly ever ___ (go) to the hairdresser.`,[`go`])]},
+  {t:`2. Complete the sentences with one word.`, ins:`Example: What is her name?`, ea:`فكّري في الكلمة الناقصة: فعل مساعد، أو حرف جر، أو ضمير.`, items:[
+   TQ.f(`What time ___ you have lunch?`,[`do`]),
+   TQ.f(`This is my sister. ___ name's Carla.`,[`Her`]),
+   TQ.f(`A: I want to sell my car. B: Can I buy ___?`,[`it`]),
+   TQ.f(`It's raining. Take ___ umbrella.`,[`an|your|my`]),
+   TQ.f(`I ___ mind doing housework.`,[`don't`]),
+   TQ.f(`How ___ hours do you sleep?`,[`many`]),
+   TQ.f(`A: Where's your passport? B: It's ___ my bag.`,[`in`]),
+   TQ.f(`She ___ my sister. She's my cousin.`,[`isn't`]),
+   TQ.f(`I eat Japanese food once ___ week.`,[`a`]),
+   TQ.f(`It's very hot in Spain ___ July.`,[`in`]),
+   TQ.f(`We usually listen ___ music in the car.`,[`to`]),
+   TQ.f(`How ___ do you go to a concert?`,[`often`]),
+   TQ.f(`I know him but I ___ remember his name.`,[`don't|can't`]),
+   TQ.f(`My brother cooks lunch ___ Sundays.`,[`on`]),
+   TQ.f(`A: What's Jacob doing now? B: I think he's ___ TV.`,[`watching`])]},
+  {t:`3. Choose the correct word or phrase.`, ins:`Example: We hardly ever go on holiday in spring.`, ea:`انتبهي لترتيب الكلمات ولـ every day (بسيط) وnow (مستمر).`, items:[
+   TQ.c(`___ play the accordion?`,[`Does he can`,`Can he`],1),
+   TQ.c(`They ___ football with their friends.`,[`sometimes play`,`play sometimes`],0),
+   TQ.c(`She ___ the guitar every day.`,[`is practising`,`practises`],1),
+   TQ.c(`Give these headphones to ___.`,[`her`,`she`],0),
+   TQ.c(`Is this your ___ house?`,[`parent's`,`parents'`],1),
+   TQ.c(`Raquel isn't ___ work today.`,[`at`,`on`],0),
+   TQ.c(`No, it's OK. They ___ worried.`,[`don't`,`aren't`],1),
+   TQ.c(`Our teacher is ___.`,[`quite young`,`young quite`],0),
+   TQ.c(`Her children ___ very happy.`,[`is`,`are`],1),
+   TQ.c(`Daniel and Alex ___ out now.`,[`are going`,`go`],0)]}
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: Units 1–6`, ex:[
+  {t:`4. Choose the odd word out.`, ins:`Example: April · summer · June · October → summer`, ea:`اختاري الكلمة التي لا تنتمي للمجموعة.`, items:[
+   TQ.mc(``,[`French`,`Germany`,`Mexican`,`Polish`],1),
+   TQ.mc(``,[`bored`,`stressed`,`sad`,`relaxed`],3),
+   TQ.mc(``,[`nephew`,`sister`,`brother`,`uncle`],1),
+   TQ.mc(``,[`spring`,`August`,`autumn`,`summer`],1),
+   TQ.mc(``,[`terrible`,`nice`,`fantastic`,`great`],0),
+   TQ.mc(``,[`morning`,`breakfast`,`evening`,`afternoon`],1),
+   TQ.mc(``,[`brother`,`doctor`,`lawyer`,`builder`],0),
+   TQ.mc(``,[`yellow`,`gold`,`ring`,`orange`],2),
+   TQ.mc(``,[`musician`,`actor`,`singer`,`guitar`],3),
+   TQ.mc(``,[`Wednesday`,`March`,`Thursday`,`Saturday`],1)]},
+  {t:`5. Write the opposite.`, ins:`Example: finish → start`, ea:`اكتبي الكلمة المعاكسة.`, items:[
+   TQ.f(`happy → ___`,[`sad`]),
+   TQ.f(`good → ___`,[`bad`]),
+   TQ.f(`stressed → ___`,[`relaxed`]),
+   TQ.f(`expensive → ___`,[`cheap`]),
+   TQ.f(`never → ___`,[`always`]),
+   TQ.f(`go to bed → ___`,[`get up`]),
+   TQ.f(`new → ___`,[`old`]),
+   TQ.f(`black → ___`,[`white`]),
+   TQ.f(`noisy → ___`,[`quiet`]),
+   TQ.f(`hot → ___`,[`cold`])]},
+  {t:`6. Complete the words in the sentences.`, ins:`Example: Let's go out to eat.`, ea:`أكملي الكلمة بعد الحرف الأول.`, items:[
+   TQ.f(`Do you like t___ photos?`,[`aking|taking`]),
+   TQ.f(`This is the classroom where I learn English. I'm a s___.`,[`tudent|student`]),
+   TQ.f(`What k___ of food do you like?`,[`ind|kind`]),
+   TQ.f(`We usually h___ lunch at 1.30.`,[`ave|have`]),
+   TQ.f(`I have a shower and g___ dressed.`,[`et|get`]),
+   TQ.f(`We sometimes m___ friends for dinner.`,[`eet|meet`]),
+   TQ.f(`I d___ exercise every day.`,[`o|do`]),
+   TQ.f(`How m___ children does Fernanda have?`,[`any|many`]),
+   TQ.f(`My grandfather can play three different musical i___.`,[`nstruments|instruments`]),
+   TQ.f(`What languages do you s___?`,[`peak|speak`])]},
+  {t:`7. Complete the sentences with the correct word.`, ins:`Example: My grandfather sings in a choir.`, ea:`اقرئي الجملة كلها واختاري الكلمة المناسبة.`, items:[
+   TQ.c(`They always ___ the gym on Tuesdays after work.`,[`do`,`go to`,`play`],1),
+   TQ.c(`Matt works in an office. He's a(n) ___.`,[`administrator`,`actor`,`receptionist`],0),
+   TQ.c(`It's warm and ___ today. Let's go to the park!`,[`foggy`,`snowing`,`sunny`],2),
+   TQ.c(`I'm very ___. I need a drink.`,[`thirsty`,`hungry`,`happy`],0),
+   TQ.c(`Please ___ your phone in the classroom.`,[`get up`,`turn off`,`close`],1),
+   TQ.c(`The restaurant ___ at 10 p.m.`,[`finishes`,`stops`,`closes`],2),
+   TQ.c(`I usually go out for dinner ___ the weekend.`,[`by`,`at`,`to`],1),
+   TQ.c(`These girls are ___ a lot of noise!`,[`doing`,`getting`,`making`],2),
+   TQ.c(`What does your wife ___?`,[`do`,`work`,`job`],0),
+   TQ.c(`___ you like something to eat?`,[`Can`,`Would`,`Have`],1)]}
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: Units 1–6`, ex:[
+  {t:`8. Which is the stressed syllable?`, ins:`Example: com-PU-ter`, ea:`المقطع القوي مكتوب بالأحرف الكبيرة. قولي الكلمة بصوت عالٍ واختاري النطق الصحيح.`, items:[
+   TQ.mc(`guitar`,[`GUI-tar`,`gui-TAR`],1),
+   TQ.mc(`beautiful`,[`BEAU-ti-ful`,`beau-TI-ful`,`beau-ti-FUL`],0),
+   TQ.mc(`Spanish`,[`SPA-nish`,`Spa-NISH`],0),
+   TQ.mc(`breakfast`,[`BREAK-fast`,`break-FAST`],0),
+   TQ.mc(`surprised`,[`SUR-prised`,`sur-PRISED`],1),
+   TQ.mc(`music`,[`MU-sic`,`mu-SIC`],0),
+   TQ.mc(`evening`,[`EVE-ning`,`eve-NING`],0),
+   TQ.mc(`December`,[`DE-cem-ber`,`De-CEM-ber`,`De-cem-BER`],1),
+   TQ.mc(`holiday`,[`HO-li-day`,`ho-LI-day`,`ho-li-DAY`],0),
+   TQ.mc(`exercise`,[`EX-er-cise`,`ex-ER-cise`,`ex-er-CISE`],0)]},
+  {t:`9. Match the words with the same sounds.`, ins:`The letters in bold have the same sound. Example: <b>th</b>at → <b>th</b>ere`, ea:`انطقي الحرف الغامق في الكلمة، واختاري الكلمة التي فيها نفس الصوت.`, items:[
+   TQ.mcS(`tw[o]`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],0),
+   TQ.mcS(`cl[a]ssroom`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],8),
+   TQ.mcS(`[G]erman`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],5),
+   TQ.mcS(`tha[n]ks`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],9),
+   TQ.mcS(`m[o]ther`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],3),
+   TQ.mcS(`n[i]ce`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],6),
+   TQ.mcS(`h[i]m`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],1),
+   TQ.mcS(`w[or]k`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],7),
+   TQ.mcS(`[g]ood`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],2),
+   TQ.mcS(`d[o]n't`,[`d[o]`,`f[i]sh`,`Hun[g]ary`,`c[ou]sin`,`g[o]`,`[J]apan`,`h[igh]`,`h[er]`,`[a]nswer`,`you[ng]`],4)]}
+ ]},
+ {name:`Reading`, review:`Reading`, ex:[
+  {t:`1. Read the text and choose A, B, or C.`, ins:`<div class="rtext"><p><b>Two sisters</b><br>My name's Kinga. I'm nineteen and I'm from Warsaw in Poland, but I'm not living there right now. I'm living and studying in New York City. I'm a student at The Juilliard School in Manhattan, where you can study drama, dance and music. I play the violin and I'm really happy I can study music at this famous school because the teachers are amazing. My course is for 6 months and I go to school from Monday to Friday. My classes usually start at 9 a.m. I don't live in the centre of New York City because it's expensive, so I get up early and travel to school by bus. I arrive at 8.30 so I can get a coffee in the school café before my lessons start.</p><p>I'm learning a lot of American words and my mum says I have an American accent now. I love fast food, and I eat hot dogs and French fries two or three times a week.</p><p>I have a sister, called Ola, who is twenty-two and she is also a very good musician. She plays the piano and she's a fantastic singer. She's living away from home at the moment, too. She's a receptionist in a big hotel in London called the Piccadilly Plaza. Our dad is Polish and our mum is English so we speak two languages. Ola can also speak French and German, and she talks to visitors from many different countries in her job. She normally works at the weekend and is often tired because she works late. Our mum's brother lives in London so Ola's staying with him and our cousins, Rachel and Jack. Rachel loves cooking delicious food and she usually makes dinner for my sister.</p></div>Example: Kinga and Ola are sisters. → True`, ea:`True: المعلومة مكتوبة في النص. False: النص يقول عكسها. Doesn't say: النص لا يذكرها.`, items:[
+   TQ.mc(`Kinga and Ola are 22 years old.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Kinga's a music student.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`She gets a taxi to The Juilliard School.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`She goes to the school café in the morning.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Kinga's lessons start at 8.30.`,[`True`,`False`,`Doesn't say`],1),
+   TQ.mc(`Kinga likes American food.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Kinga and Ola's mum is from England.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Ola speaks four languages.`,[`True`,`False`,`Doesn't say`],0),
+   TQ.mc(`Ola likes her job in Piccadilly Plaza hotel.`,[`True`,`False`,`Doesn't say`],2),
+   TQ.mc(`Rachel and Jack are Ola's friends.`,[`True`,`False`,`Doesn't say`],1)]},
+  {t:`2. Read the text again and answer the questions.`, ins:`Answer with a short phrase or sentence.`, ea:`ابحثي عن الإجابة في النص.`, wide:1, items:[
+   TQ.f(`Where does Kinga study? ___`,[`The Juilliard School|at The Juilliard School|The Juilliard School in New York City|in New York|New York City|at The Juilliard School in New York|in New York City|Juilliard`]),
+   TQ.f(`Why does she like her school? ___`,[`Because the teachers are amazing|the teachers are amazing|because the teachers are amazing`]),
+   TQ.f(`How long is Kinga's course? ___`,[`6 months|six months|It is 6 months|for 6 months|for six months`]),
+   TQ.f(`What does Ola do? ___`,[`She's a receptionist|She is a receptionist|receptionist|a receptionist|She's a receptionist in a hotel|She is a receptionist in a hotel|a receptionist in a hotel`]),
+   TQ.f(`Who cooks dinner for Ola? ___`,[`Rachel|her cousin Rachel|Her cousin Rachel|Rachel, her cousin|her cousin`])]}
+ ]},
+ {name:`Writing`, review:`Writing`, ex:[
+  {t:`Answer the three questions. Write 25–35 words for each question.`, ins:`1. What do you do in your free time?<br>2. What is your favourite day of the week? Why?<br>3. Write about the jobs your friends and family do.`, ea:``, items:[
+   TQ.ta(`Your answers`,`In my free time I usually read books and watch films. I sometimes go to the park with my children and at the weekend I often meet my friends for coffee. My favourite day of the week is Friday because I don't work. I get up late and in the evening we visit my parents. My father is a teacher in a big school. My mother is a nurse and she works in a hospital. My brother is an engineer.`)]}
+ ]},
+ {name:`Listening`, review:`Listening`, ex:[
+  {t:`1. Listen to Mateo's first day in a new job. Choose A, B, or C.`, ins:`Listen and choose A, B, or C.`, ea:`استمعي جيدًا للأسماء والأرقام.`, mp3:AUD(`ept1-1`), mp3n:`Listening 1`, items:[
+   TQ.mc(`The office manager's name is ___.`,[`Tonya`,`Sonja`,`Sandra`],1),
+   TQ.mc(`Her phone number is ___.`,[`7767`,`6677`,`7667`],0),
+   TQ.mc(`For lunch Adam has ___.`,[`tea`,`hot food`,`sandwiches`],2),
+   TQ.mc(`If Mateo has a problem with his computer he can talk to ___.`,[`Alison`,`Adam`,`Sonja`],0),
+   TQ.mc(`Mr Andersen is ___.`,[`an administrator`,`the company director`,`an accountant`],1)]},
+  {t:`2. Listen to five conversations. Where are the people?`, ins:`Listen and choose the place.`, ea:`استمعي للكلمات التي تدل على المكان.`, mp3:AUD(`ept1-2`), mp3n:`Listening 2`, items:[
+   TQ.mc(`Conversation 1`,[`at a friend's house`,`a hotel`,`a classroom`,`a car`,`a café`],2),
+   TQ.mc(`Conversation 2`,[`at a friend's house`,`a hotel`,`a classroom`,`a car`,`a café`],0),
+   TQ.mc(`Conversation 3`,[`at a friend's house`,`a hotel`,`a classroom`,`a car`,`a café`],4),
+   TQ.mc(`Conversation 4`,[`at a friend's house`,`a hotel`,`a classroom`,`a car`,`a café`],1),
+   TQ.mc(`Conversation 5`,[`at a friend's house`,`a hotel`,`a classroom`,`a car`,`a café`],3)]}
+ ]},
+ SPEAK([`Answer these questions about yourself: What's your name and how do you spell it? What do you normally do on Saturday mornings? How often do you go shopping? What time do you usually get up on weekdays? What's your favourite kind of music? What do you like doing in the summer? How often do you meet a friend for coffee? Can you play a musical instrument or sing? Do you have a big family? Where do you work?`,`Talk about this advert: Language teachers wanted. Success School of English, 13 Gold Street. Languages: French, English, Spanish, German. Classes: four days a week, 10.00 a.m.–1.00 p.m. in the summer. Small classes – students from Europe and Asia. Call 01632 960387 or email info@success.uk.`,`Ask questions about a restaurant: What / name / restaurant? Where / restaurant? What time / it / open / in the morning? How much / lunch? What / do there / Sunday afternoons? What / phone number?`])
+]};
+const TESTS=[QT1,FT1,QT2,FT2,QT3,FT3,QT4,FT4,QT5,FT5,QT6,FT6,PT1,QT7,FT7,QT8,FT8,QT9,FT9,QT10,FT10,QT11,FT11,QT12,FT12,PT2,END,EQT1,EFT1,EQT2,EFT2,EQT3,EFT3,EQT4,EFT4,EQT5,EFT5,EQT6,EFT6,EPT1,EQT7,EFT7,EQT8,EFT8,EQT9,EQT10,EQT11,EQT12];
 
 $("cL3").onclick = ()=>show("lvl3");
 $("backL3").onclick = ()=>show("hwLevels");
