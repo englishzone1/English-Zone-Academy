@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { copyText } from '../../utils/copyText';
+import { makeZip } from '../../utils/zipStore';
 import { RegPageStrip } from './WorkshopRegPage';
 import { CourseRoster, COURSE_TESTS } from './CourseRoster';
 import { workshopReviewsService, firstName, PublicWorkshopReview } from '../../services/workshopReviewsService';
@@ -68,6 +69,73 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
     a.href = URL.createObjectURL(blob);
     a.download = 'workshop-registrations.csv';
     a.click();
+  };
+
+  // الشهادة كما تراها المتدربة: نرسمها هنا من قالب الورشة والاسم والرقم
+  const [certBusy, setCertBusy] = useState('');
+  const localDay = (iso: string) => {
+    const d = iso ? new Date(iso) : new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const certBlob = async (r: WorkshopReg): Promise<Blob | null> => {
+    const w = list.find((x) => x.id === r.workshopId);
+    if (!w || !w.template) return null;
+    const c = document.createElement('canvas');
+    await renderCertificate(c, w.template, (w.layout as CertLayout) || DEFAULT_LAYOUT, {
+      name: r.name,
+      issuedAt: localDay(r.createdAt),
+      serial: r.serial,
+      percent: (r as any).percent
+    });
+    return await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.92));
+  };
+  const certFileName = (r: WorkshopReg) => `${String(r.name || 'certificate').replace(/[\\/:*?"<>|]+/g, ' ').trim()} - ${r.serial}.jpg`;
+  const saveBlob = (b: Blob, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  const viewCert = async (r: WorkshopReg, download: boolean) => {
+    setCertBusy(r.serial);
+    try {
+      const b = await certBlob(r);
+      if (!b) return onNotice(tr('This workshop has no certificate design.', 'هذه الورشة ليس لها تصميم شهادة.'));
+      if (download) saveBlob(b, certFileName(r));
+      else window.open(URL.createObjectURL(b), '_blank');
+    } catch (e: any) {
+      onNotice(`${tr('Could not make the certificate:', 'تعذّر تجهيز الشهادة:')} ${e?.message || ''}`);
+    } finally {
+      setCertBusy('');
+    }
+  };
+  const downloadAllCerts = async () => {
+    if (!shown.length) return;
+    setCertBusy('all');
+    try {
+      const files: { name: string; data: Uint8Array }[] = [];
+      const used = new Set<string>();
+      for (let i = 0; i < shown.length; i++) {
+        setCertBusy(`all:${i + 1}/${shown.length}`);
+        const b = await certBlob(shown[i]);
+        if (!b) continue;
+        let n = certFileName(shown[i]);
+        while (used.has(n)) n = n.replace(/\.jpg$/, '-2.jpg');
+        used.add(n);
+        files.push({ name: n, data: new Uint8Array(await b.arrayBuffer()) });
+      }
+      if (!files.length) return onNotice(tr('No certificate designs found.', 'لا توجد تصاميم شهادات لهذه الورش.'));
+      const w = list.find((x) => x.id === filter);
+      saveBlob(makeZip(files), `${w ? w.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() : 'certificates'} - ${files.length}.zip`);
+      onNotice(tr(`${files.length} certificates downloaded.`, `تم تحميل ${files.length} شهادة في ملف واحد.`));
+    } catch (e: any) {
+      onNotice(`${tr('Could not make the file:', 'تعذّر تجهيز الملف:')} ${e?.message || ''}`);
+    } finally {
+      setCertBusy('');
+    }
   };
 
   const stats = (id: string) => {
@@ -219,6 +287,10 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
               <Download className="w-3.5 h-3.5" />
               Excel
             </button>
+            <button onClick={downloadAllCerts} disabled={!!certBusy || !shown.length} className="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0A192F] text-xs font-bold flex items-center gap-1 disabled:opacity-60">
+              {certBusy.startsWith('all') ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Files className="w-3.5 h-3.5" />}
+              {certBusy.startsWith('all:') ? certBusy.slice(4) : tr('Download all certificates', 'تحميل كل الشهادات')}
+            </button>
           </div>
         </div>
         {shown.length === 0 ? (
@@ -266,9 +338,18 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
                   }
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <a href={verifyUrl(r.serial)} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-[#AA820A] underline" dir="ltr">
-                    {r.serial}
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a href={verifyUrl(r.serial)} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-[#AA820A] underline" dir="ltr">
+                      {r.serial}
+                    </a>
+                    <button onClick={() => viewCert(r, false)} disabled={!!certBusy} className="px-2 py-1 rounded-lg border border-[#D4AF37] text-[11px] font-bold flex items-center gap-1 disabled:opacity-60">
+                      {certBusy === r.serial ? <Loader2 className="w-3 h-3 animate-spin" /> : <Eye className="w-3 h-3" />}
+                      {tr('Certificate', 'الشهادة')}
+                    </button>
+                    <button onClick={() => viewCert(r, true)} disabled={!!certBusy} className="px-2 py-1 rounded-lg border border-gray-300 text-[11px] font-bold flex items-center gap-1 disabled:opacity-60" title={tr('Download', 'تحميل')}>
+                      <Download className="w-3 h-3" />
+                    </button>
+                  </div>
                   <button
                     onClick={async () => {
                       if (!window.confirm(tr('Delete this registration and cancel its certificate?', 'حذف هذا التسجيل وإلغاء شهادته (لن تظهر صالحة عند التحقق)؟'))) return;
