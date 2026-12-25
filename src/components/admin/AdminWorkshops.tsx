@@ -35,6 +35,7 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<Workshop> | null>(null);
   const [filter, setFilter] = useState('');
+  const [tab, setTab] = useState<'' | 'w' | 'c' | 'r'>('');
 
   const load = async () => {
     setLoading(true);
@@ -160,25 +161,58 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
     );
   }
 
+  const tiles = [
+    { k: 'w' as const, icon: '🎓', t: tr('Workshops', 'الورش'), d: tr('Workshops, registration links and pre-registrations', 'الورش وروابط التسجيل والمسجّلات قبل الورشة') },
+    { k: 'c' as const, icon: '📜', t: tr('Certificates', 'الشهادات'), d: tr('Certificate designs, issued certificates and downloads', 'تصاميم الشهادات والشهادات الصادرة وتحميلها') },
+    { k: 'r' as const, icon: '⭐', t: tr('Reviews', 'التقييمات'), d: tr('Ratings, feedback and publishing reviews', 'تقييمات المتدربات وآراؤهن ونشرها') }
+  ];
+  if (!tab)
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {tiles.map((x) => (
+          <button key={x.k} onClick={() => setTab(x.k)} className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm hover:border-[#D4AF37] text-center space-y-2">
+            <div className="text-4xl">{x.icon}</div>
+            <div className="font-bold text-lg text-[#0A192F]">{x.t}</div>
+            <div className="text-xs text-gray-500">{x.d}</div>
+          </button>
+        ))}
+      </div>
+    );
+  const cur = tiles.find((x) => x.k === tab)!;
+
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <button onClick={() => setTab('')} className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold">
+          {isAr ? '→ رجوع' : '← Back'}
+        </button>
+        <h2 className="font-bold text-lg text-[#0A192F]">
+          {cur.icon} {cur.t}
+        </h2>
+      </div>
+      {tab === 'w' && <EventsTools isAr={isAr} onNotice={onNotice} />}
+      {tab !== 'r' && (
       <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif-luxury font-bold text-xl text-[#0A192F]">{tr('Free workshops & certificates', 'الورش المجانية والشهادات')}</h2>
+            <h2 className="font-serif-luxury font-bold text-xl text-[#0A192F]">{tab === 'w' ? tr('Workshops', 'الورش') : tr('Certificate designs', 'تصاميم الشهادات')}</h2>
             <p className="text-xs text-gray-500">
               {tr('Share the workshop link; attendees register, rate it and get a certificate with a serial number and QR code instantly.', 'شاركي رابط الورشة: تسجّل المتدربة وتقيّم الورشة وتحصل فورًا على شهادة برقم تسلسلي ورمز QR للتحقق.')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {tab === 'w' && (
             <button onClick={() => setEditing({ title: '', active: true, layout: DEFAULT_LAYOUT, type: 'workshop' })} className="px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5">
               <Plus className="w-4 h-4 text-[#D4AF37]" />
               {tr('New workshop', 'ورشة جديدة')}
             </button>
+            )}
+            {tab === 'c' && (
             <button onClick={() => setEditing({ title: '', active: true, layout: DEFAULT_LAYOUT, type: 'certificate' })} className="px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#0A192F] text-xs font-bold flex items-center gap-1.5">
               <Plus className="w-4 h-4" />
               {tr('New certificate', 'شهادة جديدة')}
             </button>
+            )}
           </div>
         </div>
 
@@ -191,7 +225,7 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
             {[
               { key: 'w', label: tr('Workshops & registration links', 'الورش وروابط التسجيل'), items: list.filter((w) => w.type === 'workshop') },
               { key: 'c', label: tr('Certificates', 'الشهادات'), items: list.filter((w) => w.type !== 'workshop') }
-            ].map((sec) => (
+            ].filter((sec) => sec.key === tab).map((sec) => (
             <div key={sec.key} className="space-y-3">
               <h3 className="text-sm font-bold text-[#0A192F] border-b border-gray-100 pb-1">{sec.label} ({sec.items.length})</h3>
               {sec.items.length === 0 && <div className="p-4 text-center text-[11px] text-gray-400 bg-[#FAF8F5] rounded-2xl">{tr('Nothing here yet.', 'لا يوجد شيء بعد.')}</div>}
@@ -270,10 +304,12 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
           </div>
         )}
       </div>
+      )}
 
+      {tab !== 'w' && (
       <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-bold text-[#0A192F]">{tr('Registrations & feedback', 'المسجّلات والتقييمات')} ({shown.length})</h3>
+          <h3 className="font-bold text-[#0A192F]">{tab === 'c' ? tr('Issued certificates', 'الشهادات الصادرة') : tr('Ratings & feedback', 'التقييمات والآراء')} ({shown.length})</h3>
           <div className="flex gap-2">
             <select value={filter} onChange={(e) => setFilter(e.target.value)} className="px-3 py-2 rounded-xl border border-gray-300 text-xs">
               <option value="">{tr('All workshops', 'كل الورش')}</option>
@@ -287,10 +323,12 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
               <Download className="w-3.5 h-3.5" />
               Excel
             </button>
+            {tab === 'c' && (
             <button onClick={downloadAllCerts} disabled={!!certBusy || !shown.length} className="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0A192F] text-xs font-bold flex items-center gap-1 disabled:opacity-60">
               {certBusy.startsWith('all') ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Files className="w-3.5 h-3.5" />}
               {certBusy.startsWith('all:') ? certBusy.slice(4) : tr('Download all certificates', 'تحميل كل الشهادات')}
             </button>
+            )}
           </div>
         </div>
         {shown.length === 0 ? (
@@ -313,6 +351,7 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
                   {r.phone ? ` • ${r.phone}` : ''}
                   {r.country ? ` • ${r.country}` : ''}
                 </div>
+                {tab === 'r' && (<>
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-0.5">
                     {[1, 2, 3, 4, 5].map((n) => (
@@ -337,6 +376,8 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
                     })
                   }
                 />
+                </>)}
+                {tab === 'c' && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <a href={verifyUrl(r.serial)} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] text-[#AA820A] underline" dir="ltr">
@@ -361,11 +402,13 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
+                )}
               </div>
             ))}
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
@@ -417,7 +460,6 @@ export const AdminWorkshops: React.FC<{ isAr: boolean; onNotice: (m: string) => 
     );
   return (
     <div className="space-y-6">
-      <EventsTools isAr={isAr} onNotice={onNotice} />
       <AdminWorkshopsInner isAr={isAr} onNotice={onNotice} />
     </div>
   );
