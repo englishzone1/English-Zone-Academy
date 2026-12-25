@@ -16,6 +16,7 @@ import {
   compressPoster,
   DEFAULT_LAYOUT,
   DEFAULT_PERCENT_SPOT,
+  NAME_MAX_W,
   Workshop,
   WorkshopReg,
   CertLayout,
@@ -719,6 +720,7 @@ const WorkshopEditor: React.FC<{
             {Slider({ label: tr('Horizontal ←→', 'أفقيًا ←→'), value: s.x, min: 0, max: 100, step: 0.5, onChange: (v) => setSpot(k, { x: v }) })}
             {Slider({ label: tr('Vertical ↑↓', 'عموديًا ↑↓'), value: s.y, min: 0, max: 100, step: 0.5, onChange: (v) => setSpot(k, { y: v }) })}
             {Slider({ label: tr('Size', 'الحجم'), value: s.size, min: 0.6, max: 10, step: 0.1, onChange: (v) => setSpot(k, { size: v }) })}
+            {k === 'name' && Slider({ label: tr('Max name width % (long names shrink)', 'أقصى عرض للاسم ٪ (الاسم الطويل يصغر)'), value: s.maxW ?? NAME_MAX_W, min: 20, max: 95, step: 1, onChange: (v) => setSpot(k, { maxW: v }) })}
             <div className="flex gap-2 items-center">
               <input type="color" value={s.color} onChange={(e) => setSpot(k, { color: e.target.value })} className="w-10 h-8 rounded border" />
               <select value={s.font} onChange={(e) => setSpot(k, { font: e.target.value as any })} className="flex-1 px-2 py-1.5 rounded-lg border border-gray-300 text-xs">

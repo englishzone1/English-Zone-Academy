@@ -17,6 +17,7 @@ export interface TextSpot {
   color: string;
   font: 'Tajawal' | 'Cinzel' | 'Plus Jakarta Sans';
   show: boolean;
+  maxW?: number; // أقصى عرض للنص ٪ من العرض (الاسم الطويل يصغر ليبقى داخله)
 }
 
 export interface CertLayout {
@@ -562,6 +563,9 @@ const loadImage = (src: string) =>
 const fontStack = (f: string) => (f === 'Cinzel' ? `'Cinzel', serif` : f === 'Plus Jakarta Sans' ? `'Plus Jakarta Sans', Arial, sans-serif` : `'Tajawal', Tahoma, Arial, sans-serif`);
 
 // يرسم الشهادة: القالب + الاسم + التاريخ + الرقم التسلسلي + QR يقود لصفحة التحقق
+// أقصى عرض افتراضي للاسم حتى لا يدخل على زخارف القالب أو شعاره
+export const NAME_MAX_W = 52;
+
 export const renderCertificate = async (
   canvas: HTMLCanvasElement,
   template: string,
@@ -584,12 +588,12 @@ export const renderCertificate = async (
     /* الخط الاحتياطي */
   }
 
-  const text = (spot: TextSpot, value: string, weight = 700) => {
+  const text = (spot: TextSpot, value: string, weight = 700, defMax = 80) => {
     if (!spot.show || !value) return;
     let px = Math.max(8, (spot.size / 100) * W);
     ctx.font = `${weight} ${px}px ${fontStack(spot.font)}`;
     // تصغير الاسم الطويل حتى لا يخرج عن الشهادة
-    const maxW = W * 0.8;
+    const maxW = (W * Math.max(10, Math.min(100, spot.maxW ?? defMax))) / 100;
     while (ctx.measureText(value).width > maxW && px > 10) {
       px -= 2;
       ctx.font = `${weight} ${px}px ${fontStack(spot.font)}`;
@@ -601,7 +605,7 @@ export const renderCertificate = async (
     ctx.fillText(value, (spot.x / 100) * W, (spot.y / 100) * H);
   };
 
-  text(layout.name, data.name);
+  text(layout.name, data.name, 700, NAME_MAX_W);
   text(layout.date, formatCertDate(data.issuedAt, data.dateLang || 'en'), 600);
   text(layout.serial, data.serial, 600);
   if (layout.percent && data.percent !== undefined && data.percent !== null) text(layout.percent, `${data.percent}%`, 600);
