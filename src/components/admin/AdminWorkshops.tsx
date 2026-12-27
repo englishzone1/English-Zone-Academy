@@ -16,6 +16,8 @@ import {
   compressPoster,
   DEFAULT_LAYOUT,
   DEFAULT_PERCENT_SPOT,
+  SOURCE_OPTIONS,
+  sourceLabel,
   Workshop,
   WorkshopReg,
   CertLayout,
@@ -62,9 +64,9 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
   const shown = useMemo(() => regs.filter((r) => !filter || r.workshopId === filter), [regs, filter]);
 
   const exportCsv = () => {
-    const head = ['Serial', 'Workshop', 'Name', 'Email', 'WhatsApp', 'Country', 'Rating', 'Benefit/10', 'Feedback', 'Date', 'Percent'];
+    const head = ['Serial', 'Workshop', 'Name', 'Email', 'WhatsApp', 'Country', 'Rating', 'Benefit/10', 'Feedback', 'Date', 'Percent', 'Heard from'];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = shown.map((r) => [r.serial, r.workshopTitle, r.name, r.email, r.phone, r.country, r.rating, r.benefit, r.feedback, r.createdAt?.slice(0, 10), (r as any).percent ?? ''].map(esc).join(','));
+    const rows = shown.map((r) => [r.serial, r.workshopTitle, r.name, r.email, r.phone, r.country, r.rating, r.benefit, r.feedback, r.createdAt?.slice(0, 10), (r as any).percent ?? '', sourceLabel(r.source, true)].map(esc).join(','));
     const blob = new Blob(['﻿' + [head.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -331,6 +333,34 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
             )}
           </div>
         </div>
+        {tab === 'r' && shown.some((r) => r.source) && (() => {
+          const cnt: Record<string, number> = {};
+          shown.forEach((r) => {
+            if (!r.source) return;
+            const k = r.source.split(':')[0];
+            cnt[k] = (cnt[k] || 0) + 1;
+          });
+          const total = Object.values(cnt).reduce((a, b) => a + b, 0);
+          const rows = SOURCE_OPTIONS.filter((o) => cnt[o.k]).sort((a, b) => cnt[b.k] - cnt[a.k]);
+          return (
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#eadfbf] space-y-2">
+              <div className="font-bold text-xs text-[#0A192F]">
+                {tr('How did they hear about us?', 'كيف عرفوا عن ورشتنا؟')} <span className="text-gray-500 font-normal">({total})</span>
+              </div>
+              {rows.map((o) => (
+                <div key={o.k} className="flex items-center gap-2 text-xs">
+                  <span className="w-36 shrink-0">{isAr ? o.ar : o.en}</span>
+                  <div className="flex-1 h-3 rounded-full bg-gray-200 overflow-hidden">
+                    <div className="h-full bg-[#D4AF37]" style={{ width: `${(cnt[o.k] / total) * 100}%` }} />
+                  </div>
+                  <span className="w-16 text-left font-bold" dir="ltr">
+                    {cnt[o.k]} · {Math.round((cnt[o.k] / total) * 100)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
         {shown.length === 0 ? (
           <div className="p-6 text-center text-xs text-gray-500 bg-[#FAF8F5] rounded-2xl">{tr('No registrations yet.', 'لا توجد تسجيلات بعد.')}</div>
         ) : (
@@ -362,6 +392,11 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
                     {tr('Benefit', 'الاستفادة')}: <b>{r.benefit}/10</b>
                   </span>
                 </div>
+                {r.source && (
+                  <div className="text-gray-600">
+                    {tr('Heard about us from', 'عرف عنّا من')}: <b className="text-[#0A192F]">{sourceLabel(r.source, isAr)}</b>
+                  </div>
+                )}
                 {r.feedback && <p className="text-gray-700 whitespace-pre-line bg-[#FAF8F5] rounded-lg p-2">{r.feedback}</p>}
                 <ReviewPublisher
                   r={r}
