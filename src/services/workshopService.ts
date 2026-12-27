@@ -58,8 +58,33 @@ export interface WorkshopReg {
   rating: number;
   benefit: number;
   feedback: string;
+  source?: string; // كيف عرف عن الورشة
   createdAt: string;
 }
+
+// خيارات «كيف عرفت عن ورشتنا؟» (المفتاح يُحفظ، والنص للعرض)
+export const SOURCE_OPTIONS: { k: string; en: string; ar: string }[] = [
+  { k: 'tiktok', en: 'TikTok', ar: 'تيك توك' },
+  { k: 'instagram', en: 'Instagram', ar: 'إنستغرام' },
+  { k: 'youtube', en: 'YouTube', ar: 'يوتيوب' },
+  { k: 'snapchat', en: 'Snapchat', ar: 'سناب شات' },
+  { k: 'x', en: 'X (Twitter)', ar: 'إكس (تويتر)' },
+  { k: 'facebook', en: 'Facebook', ar: 'فيسبوك' },
+  { k: 'telegram', en: 'Telegram', ar: 'تيليجرام' },
+  { k: 'whatsapp', en: 'WhatsApp (group or message)', ar: 'واتساب (قروب أو رسالة)' },
+  { k: 'friend', en: 'A friend or relative recommended it', ar: 'صديق أو قريب رشّحها لي' },
+  { k: 'ad', en: 'Sponsored ad', ar: 'إعلان ممول' },
+  { k: 'google', en: 'Google search', ar: 'بحث في جوجل' },
+  { k: 'other', en: 'Other', ar: 'غير ذلك' }
+];
+export const sourceLabel = (v: string | undefined, isAr: boolean) => {
+  if (!v) return '';
+  const [k, ...rest] = v.split(':');
+  const o = SOURCE_OPTIONS.find((x) => x.k === k);
+  if (!o) return v;
+  const extra = rest.join(':').trim();
+  return (isAr ? o.ar : o.en) + (extra ? ` — ${extra}` : '');
+};
 
 export interface CertificateRecord {
   serial: string;
@@ -456,7 +481,7 @@ export const workshopService = {
   },
 
   // تسجيل عام (بلا حساب): يحفظ التقييم ويصدر الشهادة
-  async register(w: Workshop, p: { name: string; email: string; phone?: string; country?: string; rating: number; benefit: number; feedback: string }): Promise<CertificateRecord> {
+  async register(w: Workshop, p: { name: string; email: string; phone?: string; country?: string; rating: number; benefit: number; feedback: string; source?: string }): Promise<CertificateRecord> {
     const serial = newSerial();
     const issuedAt = todayIso();
     const reg: WorkshopReg = {
@@ -472,7 +497,14 @@ export const workshopService = {
       feedback: p.feedback.trim().slice(0, 2000),
       createdAt: new Date().toISOString()
     };
-    await setDoc(doc(db, 'workshop_regs', serial), reg);
+    const src = (p.source || '').trim().slice(0, 120);
+    try {
+      await setDoc(doc(db, 'workshop_regs', serial), src ? { ...reg, source: src } : reg);
+    } catch (err: any) {
+      // إن لم تُحدَّث قواعد Firebase بعد لحقل source: نحفظ التسجيل بدونه حتى لا يتعطل
+      if (!src || err?.code !== 'permission-denied') throw err;
+      await setDoc(doc(db, 'workshop_regs', serial), reg);
+    }
     const cert: CertificateRecord = { serial, workshopId: w.id, workshopTitle: w.title, name: reg.name, issuedAt };
     await setDoc(doc(db, 'certificates', serial), cert);
     // شهادة مؤجلة: نحفظ رقمها بالبريد حتى تستلمها من أي جهاز بعد كود التفعيل

@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Award, Download, Printer, Star, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { useWsLang, WsLangToggle } from '../components/common/WsLangToggle';
 import { WsBackdrop, wsVars } from '../components/common/WorkshopTheme';
-import { workshopService, renderCertificate, Workshop, CertificateRecord, verifyUrl, certRosterService, RosterEntry } from '../services/workshopService';
+import { workshopService, renderCertificate, Workshop, CertificateRecord, verifyUrl, certRosterService, RosterEntry, SOURCE_OPTIONS } from '../services/workshopService';
 
 interface Props {
   workshopId: string;
@@ -23,7 +23,8 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
   const [ws, setWs] = useState<Workshop | null>(null);
   const [loading, setLoading] = useState(true);
   const [cert, setCert] = useState<CertificateRecord | null>(null);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', country: '', rating: 5, benefit: 10, feedback: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', country: '', rating: 5, benefit: 10, feedback: '', source: '' });
+  const [srcOther, setSrcOther] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   // انتهت الحصة المجانية اليومية لقاعدة البيانات: رسالة «ضغط كبير» وعدّاد تنازلي
@@ -193,10 +194,12 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
     if (form.name.trim().length < 3) return setError(tr('Please write your full name as it should appear on the certificate.', '{اكتب|اكتبي} {اسمك|اسمكِ} الثلاثي كما {تريده|تريدينه} في الشهادة.'));
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(tr('Please write a valid email.', '{اكتب|اكتبي} بريدًا إلكترونيًا صحيحًا.'));
     if (form.feedback.trim().split(/\s+/).filter(Boolean).length < 4) return setError(tr('Please write at least one full sentence (4 words or more) about what you learned.', '{اكتب|اكتبي} جملة كاملة على الأقل (4 كلمات أو أكثر) عمّا {استفدته|استفدتِه} من الورشة.'));
+    if (!form.source) return setError(tr('Please tell us how you heard about our workshop.', '{اختر|اختاري} كيف {عرفت|عرفتِ} عن ورشتنا.'));
+    if (form.source === 'other' && srcOther.trim().length < 2) return setError(tr('Please write where you heard about us.', '{اكتب|اكتبي} من أين {عرفت|عرفتِ} عنّا.'));
     setSending(true);
     setError('');
     try {
-      const c = await workshopService.register(ws, form);
+      const c = await workshopService.register(ws, { ...form, source: form.source === 'other' ? `other:${srcOther.trim()}` : form.source });
       try {
         localStorage.setItem(savedKey(ws.id), JSON.stringify(ws.hold && !codeMode ? { ...c, held: true } : c));
       } catch {
@@ -558,6 +561,24 @@ export const WorkshopPage: React.FC<Props> = ({ workshopId, navigate }) => {
             <div>
               <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Country (optional)', 'الدولة (اختياري)')}</label>
               <input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[var(--ink)] mb-1.5">{tr('How did you hear about our workshop? *', 'كيف {عرفت|عرفتِ} عن ورشتنا؟ *')}</label>
+              <div className="flex flex-wrap gap-2">
+                {SOURCE_OPTIONS.map((o) => (
+                  <button
+                    type="button"
+                    key={o.k}
+                    onClick={() => setForm({ ...form, source: o.k })}
+                    className={`px-3 py-2 rounded-xl border text-xs font-bold transition ${form.source === o.k ? 'bg-[#D4AF37] border-[#D4AF37] text-[#0A192F]' : 'bg-white border-gray-300 text-[#1f2433]'}`}
+                  >
+                    {isAr ? o.ar : o.en}
+                  </button>
+                ))}
+              </div>
+              {form.source === 'other' && (
+                <input value={srcOther} onChange={(e) => setSrcOther(e.target.value)} maxLength={100} placeholder={tr('Where did you hear about us?', 'من أين {عرفت|عرفتِ} عنّا؟')} className="mt-2 w-full px-4 py-3 rounded-xl border border-gray-300 text-sm text-[#1f2433] bg-white" />
+              )}
             </div>
             <div>
               <label className="block text-xs font-bold text-[var(--ink)] mb-1">{tr('Your rating of the workshop', '{تقييمك|تقييمكِ} للورشة')}</label>

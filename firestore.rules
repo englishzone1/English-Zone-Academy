@@ -432,7 +432,7 @@ service cloud.firestore {
     // التسجيل والتقييم: أي زائرة تنشئه مرة واحدة لورشة مفتوحة، والإدارة فقط تقرأ وتحذف
     match /workshop_regs/{serial} {
       allow create: if serial.matches('^EZ-[0-9]{4}-[A-Z0-9]{6}$') &&
-        request.resource.data.keys().hasOnly(['serial', 'workshopId', 'workshopTitle', 'name', 'email', 'phone', 'country', 'rating', 'benefit', 'feedback', 'createdAt', 'percent', 'phoneKey']) &&
+        request.resource.data.keys().hasOnly(['serial', 'workshopId', 'workshopTitle', 'name', 'email', 'phone', 'country', 'rating', 'benefit', 'feedback', 'createdAt', 'percent', 'phoneKey', 'source']) &&
         request.resource.data.serial == serial &&
         // شهادة الكورس: الاسم والنسبة كما في قائمة الإدارة تمامًا
         (!('percent' in request.resource.data) || (
@@ -446,7 +446,8 @@ service cloud.firestore {
         request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 150 &&
         request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 &&
         request.resource.data.benefit is int && request.resource.data.benefit >= 1 && request.resource.data.benefit <= 10 &&
-        request.resource.data.feedback is string && request.resource.data.feedback.size() <= 2000;
+        request.resource.data.feedback is string && request.resource.data.feedback.size() <= 2000 &&
+        (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 120));
       allow get, list, delete: if isAdmin();
       // الإدارة تعدّل الاسم فقط
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']) &&
