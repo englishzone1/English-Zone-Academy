@@ -26,18 +26,30 @@ with sync_playwright() as p:
         t.goto(f'{U}1/foundation/?lesson={l}&v=1'); t.wait_for_timeout(3200 if l==1 else 900); chk(f'menu{l}')
         if l==1: t.screenshot(path=f'{O}/n1.png'); print('retries used',fail)
         assert F().evaluate("document.querySelector('#hm').hidden")
-        for i in range(8):
+        NS=9 if l in(7,8) else 8
+        for i in range(NS):
             F().evaluate(f'X.go(X.lesson,{l},{i})'); t.wait_for_timeout(150); chk(f'L{l}s{i}')
+            if (l,i) in((7,3),(8,4)):
+                t.screenshot(path=f'{O}/m{l}.png'); F().click('.c' if l==7 else '.tn button'); t.wait_for_timeout(300); F().evaluate('scrollTo(0,600)'); t.wait_for_timeout(150); t.screenshot(path=f'{O}/m{l}c.png'); F().click('#sg'); t.wait_for_timeout(300); chk(f'game{l}'); t.screenshot(path=f'{O}/m{l}b.png')
+                for q in range(9 if l==7 else 5):
+                    for z in range(3):
+                        e=F().query_selector(f'[data-{"s" if l==7 else "o"}="{z}"]')
+                        if e and F().query_selector('#sg') is None:
+                            try: e.click(timeout=400)
+                            except Exception: pass
+                            t.wait_for_timeout(60)
+                    t.wait_for_timeout(1600)
+                print('game',l,'finished',bool(F().query_selector('#sg'))); F().evaluate(f'X.go(X.lesson,{l},{i})')
             if (l,i)==(1,1): t.click; t.wait_for_timeout(200); t.screenshot(path=f'{O}/n2.png')
         F().click('#nx'); t.wait_for_timeout(150); assert F().query_selector('[data-a=lesson]')
         for g in('g1','g2','g3'): F().evaluate(f'X.go(X.{g},{l})'); t.wait_for_timeout(150); chk(g+str(l))
     # الواجبات: طالب غير تأسيس ثم طالب تأسيس
     t.goto(U+'0/homework/?v=1'); t.wait_for_timeout(1200); print('card hidden for others:',F().evaluate("document.querySelector('#cFZ').classList.contains('hidden')"))
     t.goto(U+'1/homework/?v=1'); t.wait_for_timeout(1200); t.screenshot(path=f'{O}/n3.png'); F().click('#cFZ'); t.wait_for_timeout(1200); t.screenshot(path=f'{O}/n4.png'); chk('hwhome')
-    for (n,test) in [(2,False),(4,True)]:
+    for (n,test) in [(2,False),(7,False),(8,False),(4,True),(8,True)]:
         F().click(f'[data-{"t" if test else "l"}="{n}"]'); t.wait_for_timeout(400); chk(f'q{n}'); 
         if n==2: t.screenshot(path=f'{O}/n5.png')
-        Q=F().evaluate(f"X.build({'X.L.slice(0,4),904,[5,3,3,4,3,2]' if test else '[X.L[1]],154,[4,3,3,4,3,3]'})")
+        Q=F().evaluate(f"X.build({('X.L.slice(0,4),904,[5,3,3,4,3,2]' if n==4 else 'X.L,908,[7,5,5,6,4,3]') if test else f'[X.L[{n-1}]],{n*77},[4,3,3,4,3,3]'})")
         for i,q in enumerate(Q):
             e=F().locator(f'.q[data-i="{i}"]')
             if q['k']=='spl': e.locator('input').fill(q['a'])
