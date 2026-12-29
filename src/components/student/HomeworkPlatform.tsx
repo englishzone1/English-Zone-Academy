@@ -15,6 +15,8 @@ interface Props {
   preview?: boolean;
   // صفحة كاملة: الواجبات تملأ الشاشة كلها في تبويب مستقل
   full?: boolean;
+  // كتاب التأسيس يستخدم الربط نفسه (النتائج والتقدّم) بصفحة مختلفة
+  book?: 'foundation';
   onBack?: () => void;
 }
 
@@ -23,10 +25,10 @@ const kindLabel = (k: string, isAr: boolean) =>
 
 // منصة الواجبات والاختبارات التفاعلية داخل لوحة الطالب.
 // الموقع المضمّن يرسل النتائج والتقدّم، فتُحفظ هنا باسم الطالب وتظهر للإدارة والمعلم.
-export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, onBack }) => {
+export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, book, onBack }) => {
   // موقع الواجبات صار جزءًا من المنصة نفسها، ولا يُفتح إلا من هنا
   // رقم نسخة يتغيّر مع كل نشر حتى لا يعرض المتصفح نسخة قديمة محفوظة من الاختبارات
-  const homeworkUrl = `/homework/?v=${HW_VER}`;
+  const homeworkUrl = `/${book || 'homework'}/?v=${HW_VER}`;
   const [tall, setTall] = useState(false);
   const [results, setResults] = useState<HomeworkResult[]>([]);
   const [savedNote, setSavedNote] = useState('');
@@ -297,7 +299,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
         <iframe
           ref={frameRef}
           src={homeworkUrl}
-          title={isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
+          title={book ? (isAr ? 'الإنجليزية من الصفر' : 'English from Zero') : isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
           className="w-full flex-1 block border-0"
           allow="autoplay; fullscreen; clipboard-write; microphone"
           allowFullScreen

@@ -1,0 +1,107 @@
+import os,sys,re,random,json; os.chdir('/home/claude/b2'); sys.path[:0]=['/home/claude/fz','/home/claude/b2']
+from data import AR,GR as G1,MAP
+from lessons import *
+from playwright.sync_api import sync_playwright
+NAME='الأستاذة أمل'; OUT='/home/claude/fz/out'; os.makedirs(OUT,exist_ok=True)
+I=lambda n,mm,st='':f'<img src="ic/{n}.png" style="width:{mm}mm;height:{mm}mm;object-fit:contain;{st}">'
+en=lambda t,s,x='':f'<span class="en" dir="ltr" style="font-size:{s}pt;{x}">{t}</span>'
+v=lambda w:''.join(f'<b class="v">{c}</b>' if c in 'aeiou' else c for c in w)
+ap=lambda t:t.replace("'","’")
+P=[]; TAG=[]; cur=['الشهر الأول',0]
+def page(b,t,s='',chip='',pr=None):
+    n=len(P)+1; p=f'<div class="pr">{I(pr[0],14)}<div><b>{pr[1]}</b><p>{pr[2]}</p></div></div>' if pr else ''
+    P.append(f'<section class="pg"><header><div><h1>{t}</h1>{f"<p>{s}</p>" if s else ""}</div>{f"<em>{chip}</em>" if chip else ""}</header><main>{b}</main>{p}<footer><span>English Zone Academy</span><b>{n}</b><span>الإنجليزية من الصفر · {cur[0]}</span></footer></section>'); TAG.append(cur[1])
+P.append(f'''<section class="pg cover"><img class="bg" src="cover.jpg"><div class="fr"></div><div class="ct"><p class="k">English from Zero</p><h1>الإنجليزية<br>من الصفر</h1><div class="or"><i></i><b></b><i></i></div><p class="s">كتاب التأسيس للكبار · الشهر الأول</p><p class="lv" dir="rtl">المستوى Pre-A1 · مبني على الإطار الأوروبي CEFR</p><p class="au">تأليف وإعداد: <b>{NAME}</b></p></div><img class="lg" src="logo.png"></section>'''); TAG.append(0)
+src=open('bk.py').read()
+LK=[("قناة يوتيوب","https://youtube.com/@englishzoneacademy1"),("تيك توك","https://www.tiktok.com/@english.zone91"),("مجموعة واتساب","https://chat.whatsapp.com/DuJXYF4oyVv9G3SzBi6hrF"),("دروس زوون الخاصة","https://english-zone-academy.englishzoneabc123.workers.dev/#/durus")]
+# صفحتا الترحيب والخريطة كما اعتُمدتا في الدرس الأول
+a=src.index("page(f'''<div class=\"lead\">"); b=src.index("page(f'''<div class=\"cd go\">"); exec(src[a:b])
+TR=src[src.index('def tr(l):'):src.index('def let(r)')]; exec(TR)
+def let(r,k):
+    l,s,t,a,b=r; z={1:82,2:60}[len(l)]
+    hl=lambda w:re.sub(l,f'<b class=hl>{l}</b>',w,count=1)
+    row=tr(l) if len(l)==1 else tr(l).replace('x="19"','x="26"').replace('x="34"','x="48"').replace('x="49"','x="70"').replace('x="64"','x="92"').replace('x="79"','x="114"')
+    return f'''<div class="lt" style="max-height:{74 if k==3 else 108}mm"><div class="lb">{en(v(l),z,"font-weight:700;line-height:1")}<b>{s}</b></div><div class="li"><p>{t}</p><div class="ps">{"".join(f'<div>{I(i,20 if k==3 else 27)}<div>{en(hl(w),18,"font-weight:700")}<small>{q}</small></div></div>' for w,i,q in (a,b))}</div><div dir="ltr">{row*(1 if k==3 else 2)}</div></div></div>'''
+def order(o):
+    out=[]
+    for k,(ic,t) in enumerate(o):
+        w=t.rstrip('.?!').split(); r=random.Random(t); x=w[:]
+        while x==w: r.shuffle(x)
+        out.append((ic,x,t))
+    return out
+def exo(o): return ''.join(f'<div class="od" dir="ltr">{I(i,14)}<div>{"".join(f"<u>{en(ap(x),14.5)}</u>" for x in w)}<b style="font:700 16pt Andika">{t[-1]}</b><hr></div></div>' for i,w,t in o)
+def exr(o,sd): 
+    h=''
+    for q,a,b in o:
+        c=[a,b]; random.Random(q+sd).shuffle(c); h+=f'<div dir="ltr"><p>{en(ap(q),12.5,"font-weight:700")}</p>'+''.join(f'<u>{en(ap(x),12.5)}</u>' for x in c)+'</div>'
+    return h
+def miss(l):
+    keys=[r[0] for r in l['letters']]; pool=[(r[0],r[1]) for r in l['read']+l['words']]; out=[];used=set()
+    for w,i in pool:
+        for k in keys or ['a','i','u','e']:
+            if k in gr(w) and k not in used and len(w)<8:
+                g=gr(w); g[g.index(k)]='_'*len(k); out.append((w,i,' '.join(g),k)); used.add(k); break
+        if len(out)==6: break
+    for w,i in pool:
+        if len(out)==6: break
+        if w in [o[0] for o in out] or len(w)>6: continue
+        g=gr(w); g[-1]='_'*len(g[-1]); out.append((w,i,' '.join(g),'')); 
+    return out
+def exm(m): return f'<div class="g3 sm">'+''.join(f'<div class="cd c">{I(i,16)}{en(q,19,"font-weight:700")}</div>' for w,i,q,k in m)+'</div>'
+def match(it):
+    r=[t for _,t in it]; r=r[2:]+r[:2]; return '<div class="mt">'+''.join(f'<div>{I(it[k][0],14)}<i></i><i></i><span>{en(ap(r[k]),16,"font-weight:700")}</span></div>' for k in range(4))+'</div>'
+AMB={'week','today','family','brother','sister','mom','dad','country','number','address'}
+def mitems(l): return [(g[3],g[0]) for g in GR] if l['n']==1 else [(r[1],r[0]) for r in l['words'] if r[0] not in AMB][-4:]
+av={'a':'man_office_worker','l':'woman_office_worker'}; ANS=[]
+ORD='الأول الثاني الثالث الرابع الخامس السادس السابع الثامن'.split()
+for l in L:
+    n=l['n']; cur[:]=[f'الدرس {n}',n]; q=L[n-2] if n>1 else None
+    warm=('<h2>نبدأ بمفاجأة: كلمات إنجليزية أصلها عربي</h2><div class="g3">'+''.join(f'<div class="cd c">{I(i,25)}{en(w,20,"font-weight:700")}<small>أصلها: <b class="v">{a}</b></small></div>' for w,i,a in AR)+f'</div><div class="cd dk">{I("light_bulb",16)}<p>ست كلمات مفهومة قبل أن يبدأ الدرس. لا أحد يبدأ من الصفر تماماً.</p></div>') if n==1 else ('<h2>نتذكّر من الدرس السابق: ما اسم كل صورة؟</h2><div class="g3">'+''.join(f'<div class="cd c">{I(r[1],25)}<div style="width:34mm;border-bottom:.4mm solid #C9983A;height:10mm"></div></div>' for r in [r for r in q['words'] if r[0] not in AMB][:6])+f'</div><div class="cd dk">{I("light_bulb",16)}<p>نقول كل كلمة بصوت مسموع، ثم نضعها في جملة قصيرة، ثم نكتبها.</p></div>')
+    page(f'<div class="cd go"><h2>بنهاية هذا الدرس أستطيع أن:</h2><ul>{"".join(f"<li>{re.sub(r"([a-z]+(?: [a-z]+)*)",lambda m:f"<bdi dir=ltr><b>{m[0]}</b></bdi>",c)}</li>" for c in l["can"])}</ul></div>{warm}',f'الدرس {ORD[n-1]}: <bdi dir="ltr">{l["en"]}</bdi>',l['ar'],'5 دقائق')
+    lt=l['letters']; k=len(lt)
+    if k:
+        a=3 if k>4 else 2
+        for i,grp in enumerate([lt[:a],lt[a:]]): page(''.join(let(r,len(grp)) for r in grp),'الأصوات: '+f'<bdi dir="ltr">{" ".join(r[0] for r in grp)}</bdi>',['نسمع الصوت، نردّده 3 مرات، ثم نكتب الحرف','نقرأ بصوت الحرف، لا باسمه'][i],['10 دقائق','5 دقائق'][i])
+    else:
+        al=[(r[0],r[3]) for z in L[:7] for r in z['letters']]; page('<p class="ld">نشير إلى كل مربع، ونقول الصوت ثم الكلمة. كل صوت يحتاج إلى تدريب نضع حوله دائرة.</p><div class="g5 sg6" style="gap:3mm;grid-template-columns:repeat(6,1fr)">'+''.join(f'<div class="cd c" style="padding:1mm">{en(v(x),27,"font-weight:700;line-height:1.2")}{I(w[1],13)}{en(w[0],12)}</div>' for x,w in al)+'</div>','خريطة أصوات الشهر الأول',f'{len(al)} صوتاً في سبعة دروس','15 دقيقة')
+    page(f'''<p class="ld">الإصبع تحت كل صوت، والصوت بعد الصوت، ثم الكلمة كاملة.</p>{"".join(f'<div class="bl" dir="ltr">{"".join(f"<u>{en(v(c),25 if len(gr(w))<5 else 20,"font-weight:700")}</u>" for c in gr(w))}<i>→</i><s>{en(v(w),28 if len(w)<5 else 23,"font-weight:700")}</s>{I(i,17)}<em dir="rtl">{a}</em></div>' for w,i,a in l["read"])}<h2>تحدّي القراءة</h2><div class="ch" dir="ltr">{"".join(f'<div>{en(ap(x),25,"font-weight:700")}<span dir="rtl">{a}</span></div>' for x,a in l["reads"])}</div>''','نقرأ وحدنا','كلمات وجمل من الأصوات التي نعرفها','5 دقائق',("trophy","قراءة حقيقية","ست كلمات وثلاث جمل من دون مساعدة."))
+    page('<div class="ss">'+''.join(f'<div class="se">{I(i,22)}<div class="w1">{en(w,17 if len(w)<9 else 15,"font-weight:700")}<small>{a}</small></div><div class="s1"><p dir="ltr">{re.sub(r"\b"+w+r"\b",lambda m:f"<b class=v>{m[0]}</b>",ap(x),count=1,flags=re.I) if w not in ("brother",) else ap(x).replace("brothers","<b class=v>brothers</b>")}</p><small>{pr}</small><span>{ar}</span></div></div>' for w,i,a,x,pr,ar in l['words'])+'</div>','8 كلمات في 8 جمل','نسمع الجملة، ثم نقولها وننظر بعيداً عن الكتاب','10 دقائق')
+    big=len(l['dlg'])>7
+    page(f'''<div class="bx">{I("handshake",15)}<p>{l["scene"]}</p></div><div class="dl" style="{"gap:1.2mm" if big else ""}">{"".join(f'<div class="m {s}">{I(av[s],14 if big else 19)}<div style="{"padding:1mm 6mm" if big else ""}"><p dir="ltr">{ap(t)}</p><small>{p}</small><span>{a}</span></div></div>' for s,t,p,a in l["dlg"])}</div><div class="g3 st"><div class="cd c"><b>1</b><p>نسمع الحوار كاملاً</p></div><div class="cd c"><b>2</b><p>نردّد جملة بعد جملة</p></div><div class="cd c"><b>3</b><p>نتبادل الأدوار مع المعلمة</p></div></div>''','حوار: '+l['ar'],f'<bdi dir="ltr">{l["en"]}</bdi>','8 دقائق')
+    if n==1: tb='<div class="g4">'+''.join(f'<div class="cd c">{I(i,20)}{en(t,14,"font-weight:700")}<small class="tr">{p}</small><b>{a}</b><small>{w}</small></div>' for i,t,p,a,w in G1)+'</div>'
+    else: tb='<div class="g2" style="gap:2mm 4mm">'+''.join(f'<div class="cd" style="padding:1.4mm 4mm;display:flex;justify-content:space-between;align-items:center;line-height:1.35">{en(ap(r[0]),14,"font-weight:700")}<span style="text-align:left"><small class="tr">{r[1]}</small>{"<br>" if r[1] else ""}{r[2]}</span></div>' for r in l['table'])+'</div>'
+    me=''.join(f"<p><b class='{c}'>{'Teacher' if c=='t' else 'You'}</b> {ap(t).replace('____',chr(60)+'i style=width:'+('27' if len(t)>50 else '34' if t.count('____')>1 or len(t)>24 else '58')+'mm></i>')}</p>" for c,t in l['turn'])
+    page(f'''<h2>{l["tt"]}</h2>{tb}<h2>الآن دورك</h2><div class="me" dir="ltr">{me}</div><div class="g2">{"".join(f'<div class="cd"><h3 dir="rtl">{a}</h3><p style="font-family:Andika,T;font-size:12.5pt"><bdi>{ap(b)}</bdi></p></div>' for a,b in l["notes"])}</div>''','الآن دورك','نتحدث أولاً، ثم نكتب','7 دقائق')
+    od=order(l['order']); ms=miss(l); mi=mitems(l)
+    page(f'<h2><b class="n">1</b> نصل كل صورة بما يناسبها</h2>{match(mi)}<h2><b class="n">2</b> الصوت الناقص</h2>{exm(ms)}<h2><b class="n">3</b> نرتّب الكلمات لتصبح جملة</h2>{exo(od)}<h2><b class="n">4</b> ما الرد المناسب؟</h2><div class="rp">{exr(l["reply"],"")}</div>','تمارين','نحلّها معاً في نهاية الحصة','10 دقائق')
+    ANS.append((n,l,ms,od))
+    pw=[(r[0],r[1]) for r in l['words']]+[(r[0],r[1]) for r in l['read'] if r[0] not in [x[0] for x in l['words']]]; pw=(pw+[(r[3][0],r[3][1]) for r in lt])[:15]; pw=list(dict(pw).items())
+    page(f'''<h2><b class="n">1</b> تدريب اللفظ: 5 دقائق كل يوم</h2><p class="ld">كل كلمة 3 مرات بصوت مسموع، ودائرة لكل مرة.</p><div class="pn">{"".join(f'<div>{I(i,9)}{en(w,13 if len(w)<9 else 11.5,"font-weight:700")}<b><i></i><i></i><i></i></b></div>' for w,i in pw)}</div><h2><b class="n">2</b> كل كلمة في جملة من حياتي</h2><p class="ld">بدايات تساعد: {" · ".join(en(x,12.5) for x in ST[n])}</p>{"".join(f'<div class="hw" dir="ltr">{I(r[1],9.5)}{en(r[0],13.5,"font-weight:700;width:27mm")}<hr></div>' for r in l["words"][2:6])}<h2><b class="n">3</b> الواجب التفاعلي على الموقع</h2><p class="ld">تصحيح فوري، وتسجيل صوتي تسمعه المعلمة. من لوحة الطالب: كتاب التأسيس، ثم الدرس {n}.</p><h2>ماذا أستطيع الآن؟</h2><table class="sa"><tr><th></th><th>أستطيع</th><th>أحتاج إلى تدريب</th></tr>{"".join(f"<tr><td>{a}</td><td><i></i></td><td><i></i></td></tr>" for a in l["can"])}</table>''','الواجب وتقييم الذات','بين الحصتين: ربع ساعة في اليوم','',("glowing_star",f"الدرس {ORD[n-1]} اكتمل","كل درس يُضيف أصواتاً وكلمات وحواراً جديداً."))
+    if n in(4,8):
+        cur[0]='اختبار 1' if n==4 else 'اختبار الشهر الأول'; R=random.Random(n); rg=L[:4] if n==4 else L
+        w=[(r[1],r[0]) for z in rg for r in z['words'] if r[0] not in AMB|{'apple','app','phone'}]; R.shuffle(w)
+        mm=[m for z in rg for m in miss(z)]; R.shuffle(mm); oo=[x for z in rg for x in order(z['order'])]; R.shuffle(oo); rr=[x for z in rg for x in z['reply']]; R.shuffle(rr)
+        us=[];seen=set()
+        for x in w:
+            if x[0] not in seen: us.append(x); seen.add(x[0])
+        ms=[];seen=set()
+        for x in mm:
+            if x[0] not in seen: ms.append(x); seen.add(x[0])
+        page(f'<p class="ld">الوقت 20 دقيقة. النسخة التفاعلية مع الاستماع والتصحيح الفوري على الموقع.</p><h2><b class="n">1</b> نصل كل صورة بالكلمة <small>(4 درجات)</small></h2>{match(us[:4])}<h2><b class="n">2</b> الصوت الناقص <small>(6 درجات)</small></h2>{exm(ms[:6])}<h2><b class="n">3</b> نرتّب الكلمات <small>(6 درجات)</small></h2>{exo(oo[:2])}<h2><b class="n">4</b> الرد المناسب <small>(4 درجات)</small></h2><div class="rp">{exr(rr[:4],"t")}</div>',cur[0],'مراجعة '+('الدروس 1 إلى 4' if n==4 else 'الدروس 1 إلى 8'),'20 درجة')
+        ANS.append((cur[0],dict(reply=rr[:4]),ms[:6],oo[:2]))
+cur[:]=['الإجابات',99]
+def ans(a): n,l,ms,od=a; return f'<div class="cd"><h3>{f"الدرس {n}" if isinstance(n,int) else n}</h3><p dir="ltr"><b>2.</b> {" · ".join(m[0] for m in ms)}<br><b>3.</b> {"<br>".join(ap(o[2]) for o in od)}<br><b>4.</b> {"<br>".join(ap(r[1]) for r in l["reply"])}</p></div>'
+for i in(0,6): page(f'<div class="g2 an" style="--z:11pt">{"".join(ans(a) for a in ANS[i:i+(6 if i==0 else 4)])}</div>','الإجابات','نحاول أولاً، ثم نراجع')
+page(f'''<div class="cd an"><h3>حوارات «الآن دورك»: أمثلة</h3>{"".join(f"<p dir='ltr' style='font-size:12pt'><b>{l['n']}.</b> {ap(l['ex'])}</p>" for l in L)}</div><h2>الشهر الثاني</h2><div class="cd dk">{I("rocket",20)}<div><h3>الدروس 9 إلى 16</h3><p>الحياة اليومية، البيت والمدينة، التسوق، المواصلات، ثم الماضي والمستقبل.</p></div></div><h2>للتواصل</h2><div class="qr">{"".join(f'<a href="{u}"><img src="q{i}.png"><b>{n}</b><small>اضغط هنا</small></a>' for i,(n,u) in enumerate(LK))}</div>''','أمثلة، والخطوة القادمة','الشهر الأول اكتمل')
+exec(open('/home/claude/fz/css.py').read()); css+='.an p{font-size:12pt;line-height:1.5}main>.lt{flex:1}.lt[style*="108"] .li p{font-size:15pt}.rp p{width:62mm}.mt>div{height:15mm}.bl em{width:30mm}.g5.sg6 b.v{font:inherit;color:#B5611C;margin:0}'
+open('book.html','w').write(f'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>الإنجليزية من الصفر: الشهر الأول</title><style>{css}</style><body>{"".join(P)}</body></html>')
+for i in sorted(set(re.findall(r'src="(ic/[^"]+)"',''.join(P)))):
+    if not os.path.exists(i): print('NO',i)
+json.dump(TAG,open(OUT+'/tag.json','w'))
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); q=b.new_page(device_scale_factor=2.2,viewport={'width':900,'height':1200}); q.goto(f'file://{os.getcwd()}/book.html'); q.evaluate('document.fonts.ready'); q.wait_for_timeout(500); q.query_selector('.cover').screenshot(path='cv.jpg',type='jpeg',quality=92)
+    q.evaluate('''async()=>{const c=document.querySelector(".cover");c.innerHTML='<img class="bg" src="cv.jpg?'+Date.now()+'">';await c.firstChild.decode()}''')
+    print('OVER',q.evaluate('[...document.querySelectorAll("main")].map(m=>[m.parentNode.querySelector("footer b").textContent,m.scrollHeight-m.clientHeight,m.scrollWidth-m.clientWidth]).filter(x=>x[1]>1||x[2]>1)'))
+    print('NARROW',q.evaluate('[...document.querySelectorAll(".cd,.se,.m>div,.bl,.pn>div,.rp>div,.od>div,.w1,.li")].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.closest(".pg").querySelector("footer b").textContent+":"+e.className+":"+e.textContent.slice(0,40))'))
+    q.pdf(path=OUT+'/book.pdf',prefer_css_page_size=True,print_background=True); b.close()
+print(len(P),'pages',os.path.getsize(OUT+'/book.pdf')//1000,'KB')

@@ -1214,6 +1214,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         {/* HOMEWORK SITE (preview) */}
         {activeTab === 'homework' && firebaseUser && (
           <div className="-mx-3 sm:mx-0">
+            <button
+              onClick={() => navigate('foundation')}
+              className="mb-3 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold"
+            >
+              {tr('Open the foundation book: English from Zero', 'فتح كتاب التأسيس: الإنجليزية من الصفر')}
+            </button>
             <HomeworkPlatform isAr={isAr} uid={firebaseUser.uid} name={adminName} preview />
           </div>
         )}

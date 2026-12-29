@@ -154,6 +154,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ navigate }) 
         {tab === 'results' && <AdminHomeworkResults onNotice={notify} teacherMode />}
         {tab === 'curriculum' && (
           <div className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-sm min-w-0 overflow-hidden">
+            <a
+              href="#/foundation"
+              className="inline-block mb-4 px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold"
+            >
+              {isAr ? 'فتح كتاب التأسيس: الإنجليزية من الصفر' : 'Open the foundation book: English from Zero'}
+            </a>
             <CurriculumStaffView isAr={isAr} role="teacher" />
           </div>
         )}
