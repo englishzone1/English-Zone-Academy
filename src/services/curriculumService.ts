@@ -1,10 +1,14 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 
+// كتاب التأسيس «الإنجليزية من الصفر» من إعداد الأكاديمية (دروسه التفاعلية في /foundation)
+export const FOUNDATION_ID = 'fz-a0';
+
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
   { id: 'ef5-a1', titleAr: 'منهج أكسفورد — المستوى A1 (Beginner)', titleEn: 'Oxford — Level A1 (Beginner)' },
   { id: 'ef5-a2', titleAr: 'منهج أكسفورد — المستوى A2 (Elementary)', titleEn: 'Oxford — Level A2 (Elementary)' },
+  { id: FOUNDATION_ID, titleAr: 'كتاب التأسيس — الإنجليزية من الصفر (Pre-A1)', titleEn: 'Foundation — English from Zero (Pre-A1)' },
   { id: 'g4-t1', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 ];
 
@@ -44,6 +48,9 @@ export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; append
   },
   'ef5-a2': {
     stages: [a2Book('stage1', 102), a2Book('stage2', 90), a2Book('stage3', 85)]
+  },
+  [FOUNDATION_ID]: {
+    stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 79, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=3' }]
   }
 };
 
@@ -84,6 +91,10 @@ export const CURRICULUM_EXTRAS: Record<string, CurriculumExtra[]> = {
 
 // مراحل كل منهج لاختيار مرحلة الطالبة في إدارة الطلاب
 export const CURRICULUM_STAGES: Record<string, { ar: string; en: string }[]> = {
+  [FOUNDATION_ID]: [
+    { ar: 'المرحلة الأولى (الدروس 1–8)', en: 'Stage 1 (Lessons 1–8)' },
+    { ar: 'المرحلة الثانية (الدروس 9–16)', en: 'Stage 2 (Lessons 9–16)' }
+  ],
   'ef5-a2': [
     { ar: 'المرحلة الأولى (الوحدات 1–4)', en: 'Stage 1 (Units 1–4)' },
     { ar: 'المرحلة الثانية (الوحدات 5–8)', en: 'Stage 2 (Units 5–8)' },
@@ -110,6 +121,9 @@ export interface CurriculumLesson {
   title: string;
   tracks: [string, string][];
   videos: CurriculumVideo[];
+  // كتاب التأسيس: رقم الدرس التفاعلي وملف صفحاته
+  interactive?: number;
+  pdf?: string;
 }
 
 export interface CurriculumDoc {

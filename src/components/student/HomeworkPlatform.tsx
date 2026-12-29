@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, BookOpenCheck, CheckCircle2, ExternalLink } from 'lucide-react';
 import { studentHubService, HomeworkResult } from '../../services/studentHubService';
 import { doc, getDoc } from 'firebase/firestore';
+import { FOUNDATION_ID } from '../../services/curriculumService';
 import { db } from '../../services/firebase';
 const HW_VER = Date.now().toString(36);
 
@@ -15,8 +16,8 @@ interface Props {
   preview?: boolean;
   // صفحة كاملة: الواجبات تملأ الشاشة كلها في تبويب مستقل
   full?: boolean;
-  // كتاب التأسيس يستخدم الربط نفسه (النتائج والتقدّم) بصفحة مختلفة
-  book?: 'foundation';
+  // درس من كتاب التأسيس: الربط نفسه (التقدّم باسم الطالب) بصفحة الدرس
+  lesson?: number;
   onBack?: () => void;
 }
 
@@ -25,10 +26,10 @@ const kindLabel = (k: string, isAr: boolean) =>
 
 // منصة الواجبات والاختبارات التفاعلية داخل لوحة الطالب.
 // الموقع المضمّن يرسل النتائج والتقدّم، فتُحفظ هنا باسم الطالب وتظهر للإدارة والمعلم.
-export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, book, onBack }) => {
+export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, lesson, onBack }) => {
   // موقع الواجبات صار جزءًا من المنصة نفسها، ولا يُفتح إلا من هنا
   // رقم نسخة يتغيّر مع كل نشر حتى لا يعرض المتصفح نسخة قديمة محفوظة من الاختبارات
-  const homeworkUrl = `/${book || 'homework'}/?v=${HW_VER}`;
+  const homeworkUrl = lesson ? `/foundation/?lesson=${lesson}&v=${HW_VER}` : `/homework/?v=${HW_VER}`;
   const [tall, setTall] = useState(false);
   const [results, setResults] = useState<HomeworkResult[]>([]);
   const [savedNote, setSavedNote] = useState('');
@@ -196,7 +197,16 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     } catch (err) {
       console.error('Error loading homework progress:', err);
     }
-    win.postMessage({ source: 'ez-platform', type: 'student', name }, '*');
+    // واجبات كتاب التأسيس تظهر لمن حُدّد له هذا المنهج، وللإدارة والمعلمين
+    let foundation = preview;
+    if (!preview) {
+      try {
+        foundation = ((await getDoc(doc(db, 'users', uid))).data() as any)?.curriculumId === FOUNDATION_ID;
+      } catch {
+        foundation = false;
+      }
+    }
+    win.postMessage({ source: 'ez-platform', type: 'student', name, foundation }, '*');
     sendDone(win);
     sendReviews(win);
   };
@@ -292,14 +302,14 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
           </span>
           {onBack && (
             <button onClick={onBack} className="px-2 py-1 rounded-lg border border-[#F3E5AB]/40 whitespace-nowrap">
-              {isAr ? 'العودة إلى لوحتي' : 'Back to my dashboard'}
+              {lesson ? (isAr ? 'العودة إلى المنهج' : 'Back to the curriculum') : isAr ? 'العودة إلى لوحتي' : 'Back to my dashboard'}
             </button>
           )}
         </div>
         <iframe
           ref={frameRef}
           src={homeworkUrl}
-          title={book ? (isAr ? 'الإنجليزية من الصفر' : 'English from Zero') : isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
+          title={lesson ? (isAr ? 'كتاب التأسيس' : 'Foundation book') : isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
           className="w-full flex-1 block border-0"
           allow="autoplay; fullscreen; clipboard-write; microphone"
           allowFullScreen

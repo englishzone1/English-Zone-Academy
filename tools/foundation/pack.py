@@ -3,16 +3,20 @@ import numpy as np,soundfile as sf
 from PIL import Image
 from data import AR; from lessons import *
 D='/home/claude/english-zone-academy/public/foundation'; B='/home/claude/b2'
-for x in ('a','i','f','dl'): os.makedirs(f'{D}/{x}',exist_ok=True)
+for x in ('a','f','dl'): os.makedirs(f'{D}/{x}',exist_ok=True)
 aud='audio' in sys.argv
 json_L=[{k:l[k] for k in('n','ar','en','can','letters','read','reads','words','scene','dlg','tt','table','turn','ex','notes','order','reply')} for l in L]
 V=time.strftime('%m%d%H%M')
-open(D+'/data.js','w').write('const FZ='+json.dumps(dict(L=json_L,AR=AR),ensure_ascii=False,separators=(',',':'))+';')
+open(D+'/data.js','w').write('window.FZ='+json.dumps(dict(L=json_L,AR=AR),ensure_ascii=False,separators=(',',':'))+';')
 h=open('/home/claude/fz/app/index.html').read().replace('@@V',V); open(D+'/index.html','w').write(h)
 ic=icons()|{r[1] for r in AR}|set('headphone trophy glowing_star clapping_hands hundred_points man_office_worker woman_office_worker open_book ear puzzle_piece direct_hit memo'.split())
-for n in ic: Image.open(f'{B}/ic/{n}.png').convert('RGBA').resize((240,240),3).save(f'{D}/i/{n}.webp',quality=86)
-def jp(a,o,w,q=80): m=Image.open(f'{B}/{a}'); m=m.resize((w,int(m.height*w/m.width)),3); (m if o.endswith('webp') else m.convert('RGB')).save(f'{D}/i/{o}',quality=q)
-jp('cover.png','cover.jpg',1000); jp('band.jpg','band.jpg',1000,75); jp('logo.png','logo.webp',220)
+import base64,io
+IM={}
+def put(k,m,fmt,**a): b=io.BytesIO(); m.save(b,fmt,**a); IM[k]=f'data:image/{fmt.lower()};base64,'+base64.b64encode(b.getvalue()).decode()
+for n in sorted(ic): put(n,Image.open(f'{B}/ic/{n}.png').convert('RGBA').resize((200,200),3),'WEBP',quality=80)
+def jp(a,k,w,fmt,q): m=Image.open(f'{B}/{a}'); m=m.resize((w,int(m.height*w/m.width)),3); put(k,m if fmt=='WEBP' else m.convert('RGB'),fmt,quality=q)
+jp('cover.png','cover',900,'JPEG',72); jp('band.jpg','band',900,'JPEG',70); jp('logo.png','logo',200,'WEBP',85)
+open(D+'/img.js','w').write('window.IMG='+json.dumps(IM,separators=(',',':'))+';'); print('img.js',os.path.getsize(D+'/img.js')//1000,'KB')
 U1='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'; U2='unicode-range:U+0000-02FF,U+2000-20CF'; css=''
 for fam,p,w in (('M','el-messiri',700),('T','tajawal',500),('T','tajawal',700),('E','andika',400),('E','andika',700),('PF','playfair-display',500)):
     for sub,u in (('arabic',U1),('latin',U2)):
@@ -30,6 +34,13 @@ if 'pdf' in sys.argv:
             if i==0 or t==n: w.add_page(r.pages[i])
         w.add_metadata({'/Title':f'English from Zero - Lesson {n}','/Author':'English Zone Academy'}); w.compress_identical_objects(remove_orphans=True); w.write(f'{D}/dl/Lesson_{n}.pdf')
     shutil.copy('/home/claude/fz/out/book.pdf',f'{D}/dl/English_from_Zero_Month_1.pdf')
+if 'pdf' in sys.argv:
+    G='/home/claude/english-zone-academy/public/curriculum/fz-a0/books/c41e7b90d2/stage1'; os.makedirs(G,exist_ok=True)
+    subprocess.run(['pdftoppm','-r','110','-jpeg','-jpegopt','quality=80',f'{D}/dl/English_from_Zero_Month_1.pdf','/tmp/bkp'],check=True)
+    import glob
+    for i,f in enumerate(sorted(glob.glob('/tmp/bkp-*.jpg')),1): shutil.move(f,f'{G}/{i:03}.jpg')
+    print(i,'page images')
+    for n in range(1,9): shutil.copy(f'{D}/dl/Lesson_{n}.mp3',f'/home/claude/english-zone-academy/public/curriculum/fz-a0/Lesson {n}.mp3')
 if aud:
     SR=24000; O=pickle.load(open('/home/claude/fz/o.pkl','rb')); PH=pickle.load(open('/home/claude/fz/ph.pkl','rb')); PP=pickle.load(open(B+'/au/p.pkl','rb')); Z=lambda s:np.zeros(int(s*SR),np.float32)
     FX=pickle.load(open('/home/claude/fz/fx.pkl','rb')) if os.path.exists('/home/claude/fz/fx.pkl') else {}
@@ -66,4 +77,4 @@ if aud:
         x=np.concatenate(a); mp(f'{D}/dl/Lesson_{l["n"]}.mp3',x,'64k'); print(l['n'],round(len(x)/SR/60,1),'min')
     with zipfile.ZipFile(D+'/dl/English_from_Zero_Month_1_Audio.zip','w') as z:
         for n in range(1,9): z.write(f'{D}/dl/Lesson_{n}.mp3',f'Lesson_{n}.mp3')
-print(subprocess.check_output(['du','-sh',D,D+'/a',D+'/dl',D+'/i']).decode()); print(subprocess.check_output(['ls','-la',D+'/dl']).decode())
+print(subprocess.check_output(['du','-sh',D,D+'/a',D+'/dl']).decode()); print(subprocess.check_output(['ls','-la',D+'/dl']).decode())

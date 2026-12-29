@@ -288,6 +288,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="hello" id="hello"></p>
     <button class="lesson" id="cA1">A1 Beginners<span>Homework, reviews, unit tests and the final exam</span></button>
     <button class="lesson" id="cA2">A2 Elementary<b class="ar">المستوى الثاني</b><span>Unit tests, quick tests, progress tests and the final exam</span></button>
+    <button class="lesson hidden" id="cFZ">Foundation<b class="ar">كتاب التأسيس – الإنجليزية من الصفر</b><span>Homework for every lesson and the tests</span></button>
   </section>
   <section id="levelsE" class="hidden">
     <button class="back" id="backLvE">⬅ Back</button>
@@ -2118,6 +2119,7 @@ window.addEventListener(`message`,ev=>{
   }
   if(m.type===`reviews`&&m.data&&typeof m.data===`object`){ EZREV=m.data; }
   if(m.type===`done`&&Array.isArray(m.ids)){ EZDONE=new Set(m.ids.map(String)); try{ markCards(); }catch(e){} }
+  if(m.type===`student`) $(`cFZ`).classList.toggle(`hidden`,!m.foundation);
   if(m.type===`student`&&m.name){
     student={name:String(m.name).slice(0,60)};
     $(`hello`).textContent=`Welcome, ${student.name} 🌟`;
@@ -2304,6 +2306,7 @@ $("back").onclick = ()=>{
   show(BACKTO);
 };
 $("cA1").onclick = ()=>show("levels");
+$("cFZ").onclick = ()=>{ location.href=`/foundation/?hw=1&v=`+Date.now().toString(36); };
 $("cL1").onclick = ()=>show("lvl1");
 $("cL2").onclick = ()=>show("lvl2");
 $("backL2").onclick = ()=>show("hwLevels");
