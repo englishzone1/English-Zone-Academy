@@ -184,7 +184,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 8,
-          "pdf": "/foundation/dl/Lesson_8.pdf?v=3"
+          "pdf": "/foundation/dl/Lesson_8.pdf?v=4"
         }
       ]
     },
