@@ -12,7 +12,7 @@ import {
   GradeRecord,
   TimetableRecord
 } from '../../services/studentDataService';
-import { Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpen, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye } from 'lucide-react';
+import { Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye } from 'lucide-react';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { groupThread } from '../../services/chatService';
 import { doc, getDoc } from 'firebase/firestore';
@@ -29,7 +29,7 @@ import { studentHubService as libSvc } from '../../services/studentHubService';
 import { StudentMonthlyReport } from '../../components/student/StudentMonthlyReport';
 import { StudentProgressChart } from '../../components/student/StudentProgressChart';
 import { InteractiveCourse } from '../../components/student/InteractiveCourse';
-import { INTERACTIVE_COURSES } from '../../services/curriculumService';
+import { INTERACTIVE_COURSES, FOUNDATION_ID } from '../../services/curriculumService';
 import { CurriculumViewer } from '../../components/student/CurriculumViewer';
 import { StudentCourseMaterials, StudentLibrary, StudentMessages, StudentFeedback } from '../../components/student/StudentHubPanels';
 import { CommunityFeed } from '../../components/community/CommunityFeed';
@@ -148,7 +148,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   const myGroupId: string = String((user as any)?.groupId || '');
   // طالب منهج مدرسي (مثل منهج الصف الرابع): لا يرى واجبات واختبارات أكسفورد
   const myCurId: string = String((user as any)?.curriculumId || '');
-  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-');
+  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-') && myCurId !== FOUNDATION_ID;
 
   useEffect(() => {
     if (!firebaseUser || !isActive || !myGroupId) return;
@@ -472,17 +472,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
               >
                 <BookOpenCheck className="w-4 h-4 text-[#AA820A]" />
                 <span>{isAr ? 'الواجبات والاختبارات' : 'Homework & tests'}</span>
-              </button>
-              )}
-              {/* كتاب التأسيس «الإنجليزية من الصفر» */}
-              {!isSchoolCourse && (
-              <button
-                data-pv-ok
-                onClick={() => navigate('foundation')}
-                className="px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border shadow-sm transition-all bg-white text-[#0A192F] border-[#D4AF37]/60 hover:bg-[#FAF8F5]"
-              >
-                <BookOpen className="w-4 h-4 text-[#AA820A]" />
-                <span>{isAr ? 'كتاب التأسيس' : 'Foundation book'}</span>
               </button>
               )}
               {/* المكتبة، والمنهج والمراحل، ومجموعتي: وصول سريع */}

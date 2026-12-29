@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
-import { curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
+import { FoundationLesson } from './FoundationLesson';
+import { FOUNDATION_ID, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
@@ -26,6 +27,8 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   // الصوت يُشغَّل مباشرة في الموقع؛ إن تعذّر نعود لمشغّل Drive
   const [audioFail, setAudioFail] = useState(false);
   const [reading, setReading] = useState<'stage' | 'appendix' | null>(null);
+  const [lesson, setLesson] = useState<number | null>(null);
+  const isFz = curriculumId === FOUNDATION_ID;
   const [extra, setExtra] = useState<CurriculumExtra | null>(null);
   const setPlayer = (p: typeof player) => {
     setAudioFail(false);
@@ -37,6 +40,12 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
     if (curriculumId === 'ef5-a2') {
       import('../../data/curricula/efA2Seed')
         .then((m) => setCur(JSON.parse(JSON.stringify(m.EF_A2_SEED)) as CurriculumDoc))
+        .catch(() => setErr('error'));
+      return;
+    }
+    if (curriculumId === FOUNDATION_ID) {
+      import('../../data/curricula/foundationSeed')
+        .then((m) => setCur(m.FOUNDATION_SEED as unknown as CurriculumDoc))
         .catch(() => setErr('error'));
       return;
     }
@@ -101,7 +110,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
           >
             {i + 1 > myStage && <Lock className="w-3.5 h-3.5 inline-block mb-0.5 me-1 opacity-80" />}
             {isAr ? s.titleAr : s.titleEn}
-            <span className="block text-[10px] opacity-75 font-semibold">{tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
+            <span className="block text-[10px] opacity-75 font-semibold">{isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
           </button>
         ))}
       </div>
@@ -253,19 +262,39 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
             onClick={() => setUnit(unit === n ? null : n)}
             className={`px-3 py-3 rounded-xl text-sm font-bold border transition-all ${unit === n ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-gray-200 hover:border-[#D4AF37]'}`}
           >
-            {tr('Unit', 'الوحدة')} {n}
+            {isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}
           </button>
         ))}
       </div>
 
+      {lesson !== null && <FoundationLesson lesson={lesson} isAr={isAr} onClose={() => setLesson(null)} />}
+
       {u && (
         <div className="space-y-4">
+          {(u.lessons || []).length === 0 && (
+            <p className="p-4 rounded-2xl bg-[#FAF8F5] border border-gray-200 text-sm text-gray-500 text-center">{tr('This lesson will be added soon.', 'هذا الدرس يُضاف قريبًا.')}</p>
+          )}
           {(u.lessons || []).map((l) => (
             <div key={l.key} className="p-4 rounded-2xl bg-[#FAF8F5] border border-gray-200 space-y-3">
               <h4 className="font-bold text-[#0A192F] flex flex-wrap items-baseline gap-2">
                 <span className="px-2.5 py-0.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] text-xs">{isAr ? l.codeAr : l.code}</span>
                 <span className="text-sm" dir="ltr">{l.title}</span>
               </h4>
+              {!!l.interactive && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => { setPlayer(null); setLesson(l.interactive!); }}
+                    className="px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold"
+                  >
+                    ▶ {tr('Open the interactive lesson and games', 'فتح الدرس التفاعلي والألعاب')}
+                  </button>
+                  {l.pdf && (
+                    <a href={l.pdf} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 rounded-xl bg-white border border-[#D4AF37] text-[#0A192F] text-xs font-bold">
+                      ⬇ {tr('Lesson pages (PDF)', 'صفحات الدرس PDF')}
+                    </a>
+                  )}
+                </div>
+              )}
               {l.tracks.length > 0 && (
                 <div>
                   <p className="text-[11px] font-bold text-gray-500 mb-1.5 flex items-center gap-1">
