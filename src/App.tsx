@@ -327,16 +327,20 @@ function MainApp() {
   }
 
   // صفحة الواجبات الكاملة: تملأ الشاشة بلا شريط علوي ولا تذييل، وتحفظ النتائج باسم الطالب
-  if (currentRoute === 'homework') {
+  // كتاب التأسيس «الإنجليزية من الصفر»: الشروط نفسها ونظام النتائج نفسه
+  if (currentRoute === 'homework' || currentRoute === 'foundation') {
+    const isBook = currentRoute === 'foundation';
     if (isLoading) return <LoadingScreen />;
-    if (!isAuthenticated || !firebaseUser || !user) return <LoginPage navigate={navigate} targetRedirect="homework" />;
+    if (!isAuthenticated || !firebaseUser || !user) return <LoginPage navigate={navigate} targetRedirect={currentRoute} />;
     const u: any = user;
     const staff = isSuperAdmin || isAdmin || isTeacher;
     if (!staff && String(u.subscriptionStatus || '').toLowerCase() !== 'active') {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center bg-[#FAF8F5]">
           <p className="text-sm font-bold text-[#0A192F]">
-            {language === 'ar' ? 'الواجبات تفتح بعد تفعيل اشتراكك من الأكاديمية.' : 'Homework opens after the academy activates your subscription.'}
+            {language === 'ar'
+              ? `${isBook ? 'كتاب التأسيس يفتح' : 'الواجبات تفتح'} بعد تفعيل اشتراكك من الأكاديمية.`
+              : `${isBook ? 'The foundation book' : 'Homework'} opens after the academy activates your subscription.`}
           </p>
           <button onClick={() => navigate('portal')} className="px-4 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
             {language === 'ar' ? 'العودة إلى لوحتي' : 'Back to my dashboard'}
@@ -347,6 +351,7 @@ function MainApp() {
     return (
       <HomeworkPlatform
         full
+        book={isBook ? 'foundation' : undefined}
         preview={staff}
         isAr={language === 'ar'}
         uid={firebaseUser.uid}

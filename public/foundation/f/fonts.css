@@ -1,0 +1,9 @@
+@font-face{font-family:'M';font-weight:700;font-display:swap;src:url(el-messiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'M';font-weight:700;font-display:swap;src:url(el-messiri-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
+@font-face{font-family:'T';font-weight:500;font-display:swap;src:url(tajawal-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'T';font-weight:500;font-display:swap;src:url(tajawal-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
+@font-face{font-family:'T';font-weight:700;font-display:swap;src:url(tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'T';font-weight:700;font-display:swap;src:url(tajawal-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
+@font-face{font-family:'E';font-weight:400;font-display:swap;src:url(andika-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
+@font-face{font-family:'E';font-weight:700;font-display:swap;src:url(andika-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
+@font-face{font-family:'PF';font-weight:500;font-display:swap;src:url(playfair-display-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-02FF,U+2000-20CF}
