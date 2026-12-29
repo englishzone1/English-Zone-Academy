@@ -125,3 +125,10 @@ def audio_keys():
     return list(dict.fromkeys(_ak()+[x for r in TF+TS_ for x in r]+[r[0] for r in TW_]+[r[0] for r in SY]))
 _ic=icons
 def icons(): return _ic()|{r[1] for r in SY}
+# الأحرف الكبيرة وأسماؤها (الدرس 6)
+AZ=list(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ","أَي بي سي دي إي إف جي أَيتش آي جَي كَي إل إم إن أو پي كيو آر إس تي يو ڤي دَبِل·يو إكس واي زي".replace('·','‑').split()))
+CF=[("E","I","إي","آي"),("A","E","أَي","إي"),("G","J","جي","جَي"),("B","P","بي","پي")]
+CQ=[("my name is sami.","My name is Sami."),("i am from egypt.","I am from Egypt."),("today is monday.","Today is Monday.")]
+L[5]['can']=L[5]['can'][:2]+["أعرف أسماء الأحرف وأتهجّى اسمي"]+L[5]['can'][2:]
+_ak2=audio_keys
+def audio_keys(): return list(dict.fromkeys(_ak2()+['L_'+a for a,_ in AZ]+["How do you spell your name?","My name is Sami."]))

@@ -51,7 +51,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 1,
-          "pdf": "/foundation/dl/Lesson_1.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_1.pdf?v=6"
         }
       ]
     },
@@ -70,7 +70,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 2,
-          "pdf": "/foundation/dl/Lesson_2.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_2.pdf?v=6"
         }
       ]
     },
@@ -89,7 +89,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 3,
-          "pdf": "/foundation/dl/Lesson_3.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_3.pdf?v=6"
         }
       ]
     },
@@ -108,7 +108,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 4,
-          "pdf": "/foundation/dl/Lesson_4.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_4.pdf?v=6"
         }
       ]
     },
@@ -127,7 +127,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 5,
-          "pdf": "/foundation/dl/Lesson_5.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_5.pdf?v=6"
         }
       ]
     },
@@ -136,7 +136,7 @@ export const FOUNDATION_SEED = {
         {
           "key": "L6",
           "code": "Lesson 6",
-          "codeAr": "في المقهى",
+          "codeAr": "في المقهى · الأحرف من A إلى Z",
           "title": "At the café",
           "tracks": [
             [
@@ -146,7 +146,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 6,
-          "pdf": "/foundation/dl/Lesson_6.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_6.pdf?v=6"
         }
       ]
     },
@@ -165,7 +165,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 7,
-          "pdf": "/foundation/dl/Lesson_7.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_7.pdf?v=6"
         }
       ]
     },
@@ -184,7 +184,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 8,
-          "pdf": "/foundation/dl/Lesson_8.pdf?v=5"
+          "pdf": "/foundation/dl/Lesson_8.pdf?v=6"
         }
       ]
     },
