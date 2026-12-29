@@ -10,7 +10,7 @@ class S(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         p=s.path
         if p.startswith('/h?'): q=p[3:]; fz='true' if q[0]=='1' else 'false'; return s.out(H.replace('@@',q[1:]).replace('@F',fz).encode())
-        if p.startswith('/foundation/?'): return s.out(open(R+'/foundation/index.html').read().replace('}\nstart();','window.X={go,lesson,quiz,g1,g2,g3,menu,home,gr,build,L};}\nstart();').encode())
+        if p.startswith('/foundation/?'): return s.out(open(R+'/foundation/index.html').read().replace('}\nstart();','window.X={go,steps,lesson,quiz,g1,g2,g3,menu,home,gr,build,L};}\nstart();').encode())
         if 'img.js' in p and fail['n']<2: fail['n']+=1; return s.out(b'<!doctype html><p>old page</p>') 
         super().do_GET()
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8124),S); threading.Thread(target=sv.serve_forever,daemon=True).start()
@@ -26,12 +26,13 @@ with sync_playwright() as p:
         t.goto(f'{U}1/foundation/?lesson={l}&v=1'); t.wait_for_timeout(3200 if l==1 else 900); chk(f'menu{l}')
         if l==1: t.screenshot(path=f'{O}/n1.png'); print('retries used',fail)
         assert F().evaluate("document.querySelector('#hm').hidden")
-        NS=9 if l in(6,7,8) else 8
+        NS=F().evaluate(f'X.steps(X.L[{l-1}]).length'); IX={'abc':-1}; NM=F().evaluate(f'X.steps(X.L[{l-1}]).map(f=>f.name)')
         for i in range(NS):
             F().evaluate(f'X.go(X.lesson,{l},{i})'); t.wait_for_timeout(150); chk(f'L{l}s{i}')
-            if (l,i)==(6,3):
+            if NM[i]=='abc':
                 F().fill('#nmx','nora'); F().click('#spl'); t.wait_for_timeout(300); t.screenshot(path=f'{O}/m6.png'); F().evaluate('scrollTo(0,900)'); t.wait_for_timeout(300); t.screenshot(path=f'{O}/m6c.png'); F().click('#sg'); t.wait_for_timeout(300); t.screenshot(path=f'{O}/m6b.png'); chk('abc')
-            if (l,i) in((7,3),(8,4)):
+            if NM[i]=='plus' and l in(4,7) or NM[i]=='silent': t.screenshot(path=f'{O}/p{l}.png')
+            if NM[i] in('syll','tens'):
                 t.screenshot(path=f'{O}/m{l}.png'); F().click('.c' if l==7 else '.tn button'); t.wait_for_timeout(300); F().evaluate('scrollTo(0,600)'); t.wait_for_timeout(150); t.screenshot(path=f'{O}/m{l}c.png'); F().click('#sg'); t.wait_for_timeout(300); chk(f'game{l}'); t.screenshot(path=f'{O}/m{l}b.png')
                 for q in range(9 if l==7 else 5):
                     for z in range(3):
@@ -58,7 +59,7 @@ with sync_playwright() as p:
             elif q['k']=='ord':
                 for w in q['a'][:-1].split(' '): F().evaluate("([i,w])=>[...document.querySelectorAll(`.q[data-i=\"${i}\"] .tiles .tl:not(:disabled)`)].find(b=>b.textContent===w).click()",[i,w])
             else: e.locator('[data-o]').nth([o[0] for o in q['o']].index(q['a'])).click()
-        (n==6 and (F().evaluate("document.querySelector('.q[data-i=\"20\"]').scrollIntoView()"),t.wait_for_timeout(200),t.screenshot(path=f'{O}/m6q.png'))); F().fill('#fr','I like coffee.'); F().click('#rc'); t.wait_for_timeout(1800); F().click('#rc'); t.wait_for_timeout(300); F().click('#sb'); t.wait_for_timeout(800); chk('res'); F().click('#bh'); t.wait_for_timeout(300)
+        (n==6 and (F().evaluate("document.querySelector('.q[data-i=\"19\"]').scrollIntoView()"),t.wait_for_timeout(200),t.screenshot(path=f'{O}/m6q.png'))); F().fill('#fr','I like coffee.'); F().click('#rc'); t.wait_for_timeout(1800); F().click('#rc'); t.wait_for_timeout(300); F().click('#sb'); t.wait_for_timeout(800); chk('res'); F().click('#bh'); t.wait_for_timeout(300)
     t.screenshot(path=f'{O}/n6.png'); print(t.evaluate("R.filter(x=>x.type==='result').map(x=>[x.id,x.kind,x.title,x.score,x.total,x.extra.audio.length])"))
     F().click('#hm'); t.wait_for_timeout(1200); print('back to homework:',bool(F().query_selector('#cA1')))
     print('ERR',er[:8],len(er)); b.close()

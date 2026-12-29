@@ -5,9 +5,9 @@ from data import AR; from lessons import *
 D='/home/claude/english-zone-academy/public/foundation'; B='/home/claude/b2'
 for x in ('a','f','dl'): os.makedirs(f'{D}/{x}',exist_ok=True)
 aud='audio' in sys.argv
-json_L=[{k:l[k] for k in('n','ar','en','can','letters','read','reads','words','scene','dlg','tt','table','turn','ex','notes','order','reply')} for l in L]
+json_L=[{k:l[k] for k in('n','ar','en','can','letters','read','reads','words','scene','dlg','tt','table','turn','ex','notes','order','reply','plus','pr')} for l in L]
 V=time.strftime('%m%d%H%M')
-open(D+'/data.js','w').write('window.FZ='+json.dumps(dict(L=json_L,AR=AR,SY=SY,TF=TF,TS=TS_,TW=TW_,TQ=TQ,AZ=AZ,CQ=CQ),ensure_ascii=False,separators=(',',':'))+';')
+open(D+'/data.js','w').write('window.FZ='+json.dumps(dict(L=json_L,AR=AR,SY=SY,TF=TF,TS=TS_,TW=TW_,TQ=TQ,AZ=AZ,CQ=CQ,SI=SI,PH=PH2),ensure_ascii=False,separators=(',',':'))+';')
 h=open('/home/claude/fz/app/index.html').read().replace('@@V',V); open(D+'/index.html','w').write(h)
 ic=icons()|{r[1] for r in AR}|set('headphone trophy glowing_star clapping_hands hundred_points man_office_worker woman_office_worker open_book ear puzzle_piece direct_hit memo'.split())
 import base64,io
@@ -55,6 +55,7 @@ if aud:
         mp(f'{D}/a/{slug(k)}.mp3',pad(S[k]))
     S['spell_sami']=np.concatenate([y for c in 'SAMI' for y in(S['L_'+c],Z(.25))]); mp(f'{D}/a/spell_sami.mp3',pad(S['spell_sami']))
     P={k:x for k,x in PH.items()}
+    for g_,t_ in PH2.items(): P[g_]=S['L_'+t_] if len(t_)==1 else P[t_]
     for k,x in P.items(): mp(f'{D}/a/p_{k}.mp3',pad(x))
     DL={}
     for l in L:
@@ -69,6 +70,9 @@ if aud:
         a=[Z(.3)]
         for r in l['letters']:
             a+=[ding,Z(.5)]+[P[r[0]],Z(1.3)]*3+[S[r[3][0]],Z(1.5),S[r[4][0]],Z(1.5)]
+        for r in l['plus']: a+=[ding,Z(.5)]+[P[r[0]],Z(1.1)]*2+[S[r[3][0]],Z(1.4),S[r[4][0]],Z(1.4)]
+        for w in l['pr']: a+=[S[w],Z(1.5)]
+        if l['n']==8: a+=[ding,Z(.6)]+[y for r in SI for y in(S[r[1]],Z(1.6))]
         for r in l['read']: a+=[ding,Z(.4)]+[y for c in gr(r[0]) for y in(P[c],Z(.45))]+[Z(.3),S[r[0]],Z(1.6)]
         for r in l['reads']: a+=[ding,Z(.4),S[r[0]],Z(2.2),S[r[0]],Z(2)]
         for r in l['words']: a+=[ding,Z(.4),S[r[0]],Z(1.2),S[r[3]],Z(2.8),S[r[3]],Z(2.4)]

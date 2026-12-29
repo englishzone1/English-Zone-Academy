@@ -6,8 +6,8 @@ export const FOUNDATION_SEED = {
   "stages": [
     {
       "key": "s1",
-      "titleAr": "المرحلة الأولى",
-      "titleEn": "Stage 1",
+      "titleAr": "الكتاب كامل",
+      "titleEn": "Full book",
       "units": [
         1,
         2,
@@ -17,21 +17,6 @@ export const FOUNDATION_SEED = {
         6,
         7,
         8
-      ]
-    },
-    {
-      "key": "s2",
-      "titleAr": "المرحلة الثانية",
-      "titleEn": "Stage 2",
-      "units": [
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16
       ]
     }
   ],
@@ -51,7 +36,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 1,
-          "pdf": "/foundation/dl/Lesson_1.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_1.pdf?v=7"
         }
       ]
     },
@@ -70,7 +55,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 2,
-          "pdf": "/foundation/dl/Lesson_2.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_2.pdf?v=7"
         }
       ]
     },
@@ -89,7 +74,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 3,
-          "pdf": "/foundation/dl/Lesson_3.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_3.pdf?v=7"
         }
       ]
     },
@@ -108,7 +93,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 4,
-          "pdf": "/foundation/dl/Lesson_4.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_4.pdf?v=7"
         }
       ]
     },
@@ -127,7 +112,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 5,
-          "pdf": "/foundation/dl/Lesson_5.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_5.pdf?v=7"
         }
       ]
     },
@@ -146,7 +131,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 6,
-          "pdf": "/foundation/dl/Lesson_6.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_6.pdf?v=7"
         }
       ]
     },
@@ -165,7 +150,7 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 7,
-          "pdf": "/foundation/dl/Lesson_7.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_7.pdf?v=7"
         }
       ]
     },
@@ -184,33 +169,9 @@ export const FOUNDATION_SEED = {
           ],
           "videos": [],
           "interactive": 8,
-          "pdf": "/foundation/dl/Lesson_8.pdf?v=6"
+          "pdf": "/foundation/dl/Lesson_8.pdf?v=7"
         }
       ]
-    },
-    "9": {
-      "lessons": []
-    },
-    "10": {
-      "lessons": []
-    },
-    "11": {
-      "lessons": []
-    },
-    "12": {
-      "lessons": []
-    },
-    "13": {
-      "lessons": []
-    },
-    "14": {
-      "lessons": []
-    },
-    "15": {
-      "lessons": []
-    },
-    "16": {
-      "lessons": []
     }
   }
 };

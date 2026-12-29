@@ -132,3 +132,20 @@ CQ=[("my name is sami.","My name is Sami."),("i am from egypt.","I am from Egypt
 L[5]['can']=L[5]['can'][:2]+["أعرف أسماء الأحرف وأتهجّى اسمي"]+L[5]['can'][2:]
 _ak2=audio_keys
 def audio_keys(): return list(dict.fromkeys(_ak2()+['L_'+a for a,_ in AZ]+["How do you spell your name?","My name is Sami."]))
+# أصوات من أكثر من حرف: موزّعة على الدروس 2 إلى 7، والحروف الصامتة في الدرس 8
+PL={
+2:dict(s=[("ea","إي طويلة","حرفان لصوت واحد طويل، مثل الياء في «فيل».",("tea","teacup_without_handle","شاي"),("read","open_book","يقرأ")),("ar","آر","آ طويلة، ثم r خفيفة.",("car","automobile","سيارة"),("star","star","نجمة"))],r=["eat","seat","heat","car","park","art"]),
+3:dict(s=[("ai","إَي","اسم الحرف A. يأتي في وسط الكلمة.",("rain","cloud_with_rain","مطر"),("train","locomotive","قطار")),("ay","إَي","الصوت نفسه، لكنه يأتي في آخر الكلمة.",("day","sun","يوم"),("say","speaking_head","يقول")),("oa","أَوْ","اسم الحرف O، والشفتان مستديرتان.",("goat","goat","ماعز"),("road","motorway","طريق"))],r=["rain","day","may","goat","coat","soap"]),
+4:dict(s=[("a_e","إَي","حرف e في آخر الكلمة صامت، لكنه يجعل a يُنطق باسمه.",("cake","shortcake","كعكة"),("game","video_game","لعبة")),("i_e","آي","القاعدة نفسها: i يُنطق باسمه، و e صامت.",("bike","bicycle","دراجة"),("time","alarm_clock","وقت")),("or","أور","أو مفتوحة، ثم r خفيفة.",("fork","fork_and_knife","شوكة"),("corn","ear_of_corn","ذرة"))],r=["name","lake","nine","like","for","sport"]),
+5:dict(s=[("o_e","أَوْ","حرف e صامت، و o يُنطق باسمه.",("nose","nose","أنف"),("rose","rose","وردة")),("u_e","يُو","حرف e صامت، و u يُنطق باسمه.",("cube","ice","مكعّب"),("cute","rabbit","لطيف")),("ou","آوْ","يبدأ بالفتحة وينتهي بالواو.",("cloud","cloud","سحابة"),("mouse","mouse","فأر")),("ow","آوْ","الصوت نفسه، وغالباً في آخر الكلمة. وفي snow يُنطق أَوْ.",("cow","cow","بقرة"),("owl","owl","بومة"))],r=["home","joke","use","house","now","town"]),
+6:dict(s=[("oi","أُويْ","يأتي في وسط الكلمة.",("coin","coin","قطعة نقدية"),("oil","oil_drum","زيت")),("oy","أُويْ","الصوت نفسه، في آخر الكلمة.",("boy","boy","ولد"),("toy","teddy_bear","لعبة"))],r=["join","boil","point","boy","toy","enjoy"]),
+7:dict(s=[("er","إِر","الأكثر استخداماً، وغالباً في آخر الكلمة.",("water","droplet","ماء"),("teacher","woman_teacher","معلمة")),("ir","إِر","الصوت نفسه، بكتابة أخرى.",("bird","bird","طائر"),("shirt","t_shirt","قميص")),("ur","إِر","الصوت نفسه، بكتابة ثالثة.",("nurse","woman_health_worker","ممرّضة"),("burger","hamburger","برغر"))],r=["her","sister","girl","first","turn","Thursday"])}
+SI=[("k","knife","kitchen_knife","سكّين"),("k","knee","leg","ركبة"),("w","write","writing_hand","يكتب"),("w","wrong","cross_mark","خطأ"),("b","thumb","thumbs_up","إبهام"),("gh","night","night_with_stars","ليل"),("gh","light","light_bulb","ضوء"),("h","hour","hourglass_not_done","ساعة"),("t","listen","ear","يستمع")]
+PH2={'ea':'ee','ai':'A','ay':'A','a_e':'A','oa':'O','o_e':'O','i_e':'I','u_e':'U','ar':'R','ow':'ou','oy':'oi','ir':'er','ur':'er'}
+_c={2:"أنطق الأصوات c k e h r ومعها ea ar",3:"أنطق الأصوات m d g o ومعها ai ay oa",4:"أنطق الأصوات u l f b ومعها a_e i_e or",5:"أنطق الأصوات j z w v ومعها o_e u_e ou ow",6:"أنطق الأصوات y x q sh ch ومعها oi oy",7:"أنطق الأصوات th ng ee oo ومعها er ir ur",8:"أنطق أصوات الكتاب كلها، وأعرف الحروف الصامتة"}
+for _n,_t in _c.items(): L[_n-1]['can'][0]=_t
+for l in L: l['plus']=PL.get(l['n'],{}).get('s',[]); l['pr']=PL.get(l['n'],{}).get('r',[])
+_ak3=audio_keys
+def audio_keys(): return list(dict.fromkeys(_ak3()+[x[0] for p in PL.values() for s in p['s'] for x in s[3:]]+[w for p in PL.values() for w in p['r']]+[s[1] for s in SI]))
+_ic3=icons
+def icons(): return _ic3()|{x[1] for p in PL.values() for s in p['s'] for x in s[3:]}|{s[2] for s in SI}
