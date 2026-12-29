@@ -50,7 +50,7 @@ export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; append
     stages: [a2Book('stage1', 102), a2Book('stage2', 90), a2Book('stage3', 85)]
   },
   [FOUNDATION_ID]: {
-    stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 81, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=4' }]
+    stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 83, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=5' }]
   }
 };
 

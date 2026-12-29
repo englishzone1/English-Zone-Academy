@@ -112,3 +112,16 @@ def icons():
     for l in L:
         S|={x[1] for r in l['letters'] for x in r[3:]}|{r[1] for r in l['read']+l['words']}|{r[0] for r in l['order']}|{r[3] for r in l['table'] if len(r)>3}
     return S
+# المقاطع والنبر (الدرس 7) والأزمنة (الدرس 8)
+SY=[("book","orange_book",["book"],0),("sleep","person_in_bed",["sleep"],0),("coffee","hot_beverage",["cof","fee"],0),("hotel","hotel",["ho","tel"],1),("ticket","ticket",["tic","ket"],0),("teacher","woman_teacher",["teach","er"],0),("today","spiral_calendar",["to","day"],1),("water","droplet",["wa","ter"],0),("internet","globe_with_meridians",["in","ter","net"],0),("umbrella","umbrella",["um","brel","la"],1),("engineer","construction_worker",["en","gi","neer"],2)]
+TF=[["I worked.","I work.","I will work."],["I was working.","I am working.","I will be working."],["I had worked.","I have worked.","I will have worked."],["I had been working.","I have been working.","I will have been working."]]
+TS_=[["She worked.","She works.","She will work."],["She didn't work.","She doesn't work.","She won't work."],["Did she work?","Does she work?","Will she work?"]]
+TW_=[("yesterday","أمس","ماضٍ"),("every day","كل يوم","مضارع بسيط"),("now","الآن","مضارع مستمر"),("tomorrow","غداً","مستقبل")]
+TQ=[("I ____ every day.",["work","worked"],0,"أعمل كل يوم."),("I ____ yesterday.",["will work","worked"],1,"عملتُ أمس."),("I ____ now.",["am working","worked"],0,"أعمل الآن."),("I ____ tomorrow.",["work","will work"],1,"سأعمل غداً."),("She ____ every day.",["work","works"],1,"هي تعمل كل يوم.")]
+L[6]['can']=L[6]['can'][:2]+["أقسّم الكلمة إلى مقاطع وأنطق المقطع القوي"]+L[6]['can'][2:]
+L[7]['can']=L[7]['can'][:2]+["أفرّق بين الماضي والمضارع والمستقبل"]+L[7]['can'][2:]
+_ak=audio_keys
+def audio_keys():
+    return list(dict.fromkeys(_ak()+[x for r in TF+TS_ for x in r]+[r[0] for r in TW_]+[r[0] for r in SY]))
+_ic=icons
+def icons(): return _ic()|{r[1] for r in SY}

@@ -7,7 +7,7 @@ for x in ('a','f','dl'): os.makedirs(f'{D}/{x}',exist_ok=True)
 aud='audio' in sys.argv
 json_L=[{k:l[k] for k in('n','ar','en','can','letters','read','reads','words','scene','dlg','tt','table','turn','ex','notes','order','reply')} for l in L]
 V=time.strftime('%m%d%H%M')
-open(D+'/data.js','w').write('window.FZ='+json.dumps(dict(L=json_L,AR=AR),ensure_ascii=False,separators=(',',':'))+';')
+open(D+'/data.js','w').write('window.FZ='+json.dumps(dict(L=json_L,AR=AR,SY=SY,TF=TF,TS=TS_,TW=TW_,TQ=TQ),ensure_ascii=False,separators=(',',':'))+';')
 h=open('/home/claude/fz/app/index.html').read().replace('@@V',V); open(D+'/index.html','w').write(h)
 ic=icons()|{r[1] for r in AR}|set('headphone trophy glowing_star clapping_hands hundred_points man_office_worker woman_office_worker open_book ear puzzle_piece direct_hit memo'.split())
 import base64,io
@@ -40,7 +40,6 @@ if 'pdf' in sys.argv:
     import glob
     for i,f in enumerate(sorted(glob.glob('/tmp/bkp-*.jpg')),1): shutil.move(f,f'{G}/{i:03}.jpg')
     print(i,'page images')
-    for n in range(1,9): shutil.copy(f'{D}/dl/Lesson_{n}.mp3',f'/home/claude/english-zone-academy/public/curriculum/fz-a0/Lesson {n}.mp3')
 if aud:
     SR=24000; O=pickle.load(open('/home/claude/fz/o.pkl','rb')); PH=pickle.load(open('/home/claude/fz/ph.pkl','rb')); PP=pickle.load(open(B+'/au/p.pkl','rb')); Z=lambda s:np.zeros(int(s*SR),np.float32)
     FX=pickle.load(open('/home/claude/fz/fx.pkl','rb')) if os.path.exists('/home/claude/fz/fx.pkl') else {}
@@ -72,9 +71,12 @@ if aud:
         for r in l['read']: a+=[ding,Z(.4)]+[y for c in gr(r[0]) for y in(P[c],Z(.45))]+[Z(.3),S[r[0]],Z(1.6)]
         for r in l['reads']: a+=[ding,Z(.4),S[r[0]],Z(2.2),S[r[0]],Z(2)]
         for r in l['words']: a+=[ding,Z(.4),S[r[0]],Z(1.2),S[r[3]],Z(2.8),S[r[3]],Z(2.4)]
+        if l['n']==7: a+=[ding,Z(.6)]+[y for r in SY for y in(S[r[0]],Z(1.6),S[r[0]],Z(1.8))]
+        if l['n']==8: a+=[ding,Z(.6)]+[y for r in TF+TS_ for x in r for y in(S[x],Z(2))]
         a+=[ding,Z(.8)]+[y for i in range(len(l['dlg'])) for y in(DL[l['n'],i],Z(.5))]
         a+=[ding,Z(.8)]+[y for r in l['table'] for y in(S[r[0]],Z(2))]
         x=np.concatenate(a); mp(f'{D}/dl/Lesson_{l["n"]}.mp3',x,'64k'); print(l['n'],round(len(x)/SR/60,1),'min')
     with zipfile.ZipFile(D+'/dl/English_from_Zero_Month_1_Audio.zip','w') as z:
         for n in range(1,9): z.write(f'{D}/dl/Lesson_{n}.mp3',f'Lesson_{n}.mp3')
+for n in range(1,9): shutil.copy(f'{D}/dl/Lesson_{n}.mp3',f'/home/claude/english-zone-academy/public/curriculum/fz-a0/Lesson {n}.mp3')
 print(subprocess.check_output(['du','-sh',D,D+'/a',D+'/dl']).decode()); print(subprocess.check_output(['ls','-la',D+'/dl']).decode())
