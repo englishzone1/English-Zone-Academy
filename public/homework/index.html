@@ -916,7 +916,6 @@ const EXAM1 = {title:`Unit 1 Test`, sections:[
  ]}
 ]};
 let CUR = null, WARNED = false;
-const AUDCDN=`https://cdn.jsdelivr.net/gh/englishzone1/EFHOMEWORK-@main/`, AUDRAW=`https://raw.githubusercontent.com/englishzone1/EFHOMEWORK-/main/`;
 
 const WBTRACKS=`1.2 1.3 1.4 1.5 1.6 1.7 1.8 2.1 2.2 2.3 2.4 3.1 3.2 3.3 3.4 3.5 4.1 4.2 4.3 5.1 5.2 5.3 5.4 5.5 5.6 5.7 6.1 6.2 6.3 6.4 6.5 9.1 9.2 9.3 9.4 9.5 10.1 10.2 11.1 11.2 11.3 12.1 12.2 12.3`.split(` `);
 const DRIVEAUD={"1gM2-YoMSfNGokcCwTumwOcCBSu72B1JS":[`audio/wb/sb2-26.mp3`,`Track 2.26`],"1n3QBQ3AxWWmMLBa2KIGMzZZNH7fYH1JP":[`audio/wb/sb4-22.mp3`,`Track 4.22`],"15o38UHCenuhMHAo8F2kK6tc0TdGcDIY5":[`audio/wb/wb7-1.mp3`,`Track 7.1`],"1bC2nVKOu0t-ZMkZCaBj0PiasZR8Hs6Wu":[`audio/wb/sb6-18.mp3`,`Track 6.18`],"1VS9fR3eNLoIqrHeMLLff7LgwTf3BLtm4":[`audio/wb/wb7-2.mp3`,`Track 7.2`],"1IZKBI-o93NlFk4m54bDUni5tlUkfbKjV":[`audio/wb/wb7-3.mp3`,`Track 7.3`],"1_gR-l_H0L2VWCnLTQktazO0YYZVaEk9L":[`audio/wb/wb8-1.mp3`,`Track 8.1`],"1uKxj8RXt4sfxqTNqwF9AsDYe3-G_0KyL":[`audio/wb/wb8-2.mp3`,`Track 8.2`],"1BUZom_MAMoZvvBi_latXzG-41izK3OIP":[`audio/wb/wb8-3.mp3`,`Track 8.3`],"1lNJmiWL1tpE87XICQOD_9eqnVgXFeK8a":[`audio/wb/wb8-4.mp3`,`Track 8.4`],"1fDOCLhaMx2RzZ-YHzknPKo4wJearmzyA":[`audio/wb/sb8-16.mp3`,`Track 8.16`]};
@@ -926,7 +925,7 @@ function audList(ex){
   if(!ex.track) return [];
   return String(ex.track).split(/[&,]/).map(t=>t.trim()).filter(t=>WBTRACKS.includes(t)).map(t=>[`audio/wb/wb${t.replace(`.`,`-`)}.mp3`,`Track ${t}`]);
 }
-function audHTML(src,label){ return `<div class="aud"><div class="audl">🎧 ${label}</div><audio controls preload="none" style="width:100%"><source src="${src}" type="audio/mpeg"><source src="${AUDCDN}${src}" type="audio/mpeg"><source src="${AUDRAW}${src}" type="audio/mpeg"></audio><a class="audlink" href="${AUDCDN}${src}" target="_blank" rel="noopener" dir="rtl">إذا لم يعمل الصوت، اضغطي هنا لفتحه في صفحة جديدة 🔗</a></div>`; }
+function audHTML(src,label){ return `<div class="aud"><div class="audl">🎧 ${label}</div><audio controls preload="none" style="width:100%"><source src="${src}" type="audio/mpeg"></audio><a class="audlink" href="${src}" target="_blank" rel="noopener" dir="rtl">إذا لم يعمل الصوت، اضغطي هنا لفتحه في صفحة جديدة 🔗</a></div>`; }
 const SND=t=>String(t).replace(/\[(.+?)\]/g,'<b class="snd">$1</b>'); const PLN=t=>String(t).replace(/[\[\]]/g,'');
 // «Example:» دائمًا في سطر منفصل تحت الكلمات
 const INSX=t=>{ if(!t||String(t).includes('class="exl"')) return t; t=String(t); const m=t.search(/\s+Example:/); if(m<=0) return t.replace(/^Example:/,'<b>Example:</b>'); const k=t.indexOf('Example:',m); return t.slice(0,m)+'<span class="exl"><b>Example:</b>'+t.slice(k+8)+'</span>'; };
