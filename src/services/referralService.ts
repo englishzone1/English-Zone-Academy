@@ -7,7 +7,7 @@ import { db } from './firebase';
 /*    (بعد أن تدفع الصديقة شهرها الأول)،                                */
 /*    والصديقة 30% على شهرها الأول.                                     */
 /*  • «سفيرة English Zone» (مجموعة أخرى): 15% من شهر الصديقة الأول ثم    */
-/*    5% شهريًا ما دامتا مشتركتين، والصديقة 30% على شهرها الأول.          */
+/*    5% شهريًا حتى تنهي الصديقة مستواها الأول فقط، ثم تتوقف المكافأة.     */
 /* ------------------------------------------------------------------ */
 
 export const REFERRER_GROUP_DISCOUNT = 30;
@@ -43,7 +43,8 @@ export interface ReferralStatus {
   id: string; // = معرّف طلب التسجيل
   friendDiscountApplied?: boolean;
   referrerDiscountApplied?: boolean;
-  payouts?: { month: string; amount: number; at: string }[];
+  payouts?: { month: string; amount: number; at: string; level?: string }[];
+  levelDone?: boolean; // أنهت الصديقة مستواها الأول: تتوقف المكافأة الشهرية
   note?: string;
 }
 
@@ -55,4 +56,11 @@ export const referralStatusService = {
   async save(s: ReferralStatus) {
     await setDoc(doc(db, 'referral_status', s.id), { ...s, updatedAt: new Date().toISOString() }, { merge: true });
   }
+};
+
+// مكافأة السفيرة للمستوى الأول فقط: تتوقف بقرار الإدارة، أو تلقائيًا عند انتقال الصديقة إلى مستوى آخر
+export const ambassadorStopped = (st: ReferralStatus | undefined, friend: any): boolean => {
+  if (typeof st?.levelDone === 'boolean') return st.levelDone;
+  const first = (st?.payouts || [])[0]?.level;
+  return !!first && !!friend?.level && friend.level !== first;
 };
