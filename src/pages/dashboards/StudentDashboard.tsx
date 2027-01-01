@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AvatarRenderer } from '../../components/avatar/AvatarRenderer';
 import { EnglishZoneEmblem } from '../../components/common/Logo';
 import { NavTiles, TileStyles, TileItem } from '../../components/common/NavTiles';
+import { SecondCourseCard } from '../../components/student/SecondCourseCard';
 import {
   studentDataService,
   HomeworkRecord,
@@ -512,7 +513,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                 <div className="flex items-center justify-between mb-4 gap-3">
                   <div>
                     <span className="text-xs uppercase font-bold tracking-wider text-[#AA820A]">
-                      {isAr ? 'دورتك' : 'Your Course'}
+                      {student.course2 ? (isAr ? 'دورتك الأولى' : 'Your first course') : isAr ? 'دورتك' : 'Your Course'}
                     </span>
                     <h2 className="font-serif-luxury font-bold text-2xl text-[#0A192F] mt-0.5">
                       {courseName || notSet}
@@ -557,6 +558,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                 )}
               </div>
 
+              {(student.course2 || student.curriculumId2) && <SecondCourseCard c={student.course2} curriculumId={student.curriculumId2} isAr={isAr} />}
+
             </div>
 
             <div className="lg:col-span-4 space-y-6">
@@ -576,7 +579,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
               {/* مواعيد الدرس التي كتبتها الإدارة */}
               {(Array.isArray((student as any).lessonDays) && (student as any).lessonDays.length > 0) || (student as any).lessonTime ? (
                 <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-2">
-                  <h4 className="font-serif-luxury font-bold text-sm text-[#0A192F]">{isAr ? 'مواعيد دروسك' : 'Your lesson times'}</h4>
+                  <h4 className="font-serif-luxury font-bold text-sm text-[#0A192F]">{student.course2 ? (isAr ? 'مواعيد دروس الدورة الأولى' : 'Course 1 lesson times') : isAr ? 'مواعيد دروسك' : 'Your lesson times'}</h4>
                   <p className="text-sm font-bold text-[#0A192F]">
                     {((student as any).lessonDays || [])
                       .map((d: number) => (isAr ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])[d])
