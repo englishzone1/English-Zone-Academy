@@ -255,3 +255,101 @@ export const CONVERSATION_SEED = {
     }
   }
 };
+
+// دورة الأسبوعين: 4 محاضرات، وكل محاضرة بملزمتها
+export const TWO_WEEKS_SEED = {
+  "id": "cv-2w",
+  "titleAr": "المحادثة — دورة الأسبوعين (4 محاضرات)",
+  "titleEn": "Conversation — Two-week course (4 lectures)",
+  "stages": [
+    {
+      "key": "s1",
+      "titleAr": "الدورة كاملة",
+      "titleEn": "Full course",
+      "units": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "units": {
+    "1": {
+      "lessons": [
+        {
+          "key": "W1",
+          "code": "Lecture 1",
+          "codeAr": "التعريف بالنفس بثقة",
+          "title": "Nice to Meet You",
+          "tracks": [
+            [
+              "Lecture 1",
+              "local-1"
+            ]
+          ],
+          "videos": [],
+          "interactive": 1,
+          "pdf": "/conversation/dl/Lecture_1.pdf?v=1"
+        }
+      ]
+    },
+    "2": {
+      "lessons": [
+        {
+          "key": "W2",
+          "code": "Lecture 2",
+          "codeAr": "اليوم والعطلة والخطط",
+          "title": "My Day, My Plans",
+          "tracks": [
+            [
+              "Lecture 2",
+              "local-2"
+            ]
+          ],
+          "videos": [],
+          "interactive": 2,
+          "pdf": "/conversation/dl/Lecture_2.pdf?v=1"
+        }
+      ]
+    },
+    "3": {
+      "lessons": [
+        {
+          "key": "W3",
+          "code": "Lecture 3",
+          "codeAr": "المطعم والمتجر والمطار",
+          "title": "Out and About",
+          "tracks": [
+            [
+              "Lecture 3",
+              "local-3"
+            ]
+          ],
+          "videos": [],
+          "interactive": 3,
+          "pdf": "/conversation/dl/Lecture_3.pdf?v=1"
+        }
+      ]
+    },
+    "4": {
+      "lessons": [
+        {
+          "key": "W4",
+          "code": "Lecture 4",
+          "codeAr": "الهاتف، والرأي، والمقابلة",
+          "title": "Speak with Confidence",
+          "tracks": [
+            [
+              "Lecture 4",
+              "local-4"
+            ]
+          ],
+          "videos": [],
+          "interactive": 4,
+          "pdf": "/conversation/dl/Lecture_4.pdf?v=1"
+        }
+      ]
+    }
+  }
+};

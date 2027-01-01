@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
 import { FoundationLesson } from './FoundationLesson';
-import { FOUNDATION_ID, CONVERSATION_ID, LESSON_PAGES, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
+import { FOUNDATION_ID, CONVERSATION_ID, TWO_WEEKS_ID, LESSON_PAGES, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
@@ -29,6 +29,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   const [reading, setReading] = useState<'stage' | 'appendix' | null>(null);
   const [lesson, setLesson] = useState<number | null>(null);
   const isFz = !!LESSON_PAGES[curriculumId];
+  const isLec = curriculumId === TWO_WEEKS_ID;
   const [extra, setExtra] = useState<CurriculumExtra | null>(null);
   const setPlayer = (p: typeof player) => {
     setAudioFail(false);
@@ -46,6 +47,12 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
     if (curriculumId === FOUNDATION_ID) {
       import('../../data/curricula/foundationSeed')
         .then((m) => setCur(m.FOUNDATION_SEED as unknown as CurriculumDoc))
+        .catch(() => setErr('error'));
+      return;
+    }
+    if (curriculumId === TWO_WEEKS_ID) {
+      import('../../data/curricula/conversationSeed')
+        .then((m) => setCur(m.TWO_WEEKS_SEED as unknown as CurriculumDoc))
         .catch(() => setErr('error'));
       return;
     }
@@ -116,7 +123,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
           >
             {i + 1 > myStage && <Lock className="w-3.5 h-3.5 inline-block mb-0.5 me-1 opacity-80" />}
             {isAr ? s.titleAr : s.titleEn}
-            <span className="block text-[10px] opacity-75 font-semibold">{isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
+            <span className="block text-[10px] opacity-75 font-semibold">{isLec ? tr('Lectures', 'المحاضرات') : isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
           </button>
         ))}
       </div>
@@ -268,7 +275,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
             onClick={() => setUnit(unit === n ? null : n)}
             className={`px-3 py-3 rounded-xl text-sm font-bold border transition-all ${unit === n ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-gray-200 hover:border-[#D4AF37]'}`}
           >
-            {isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}
+            {isLec ? tr('Lecture', 'المحاضرة') : isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}
           </button>
         ))}
       </div>
@@ -296,7 +303,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
                   </button>
                   {l.pdf && (
                     <a href={l.pdf} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 rounded-xl bg-white border border-[#D4AF37] text-[#0A192F] text-xs font-bold">
-                      ⬇ {tr('Lesson pages (PDF)', 'صفحات الدرس PDF')}
+                      ⬇ {isLec ? tr('Lecture handout (PDF)', 'ملزمة المحاضرة PDF') : tr('Lesson pages (PDF)', 'صفحات الدرس PDF')}
                     </a>
                   )}
                 </div>
