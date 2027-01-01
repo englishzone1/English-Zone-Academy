@@ -129,6 +129,64 @@ const toForm = (s: StudentRow): FormState => ({
   tuitionCurrency: (s as any).tuitionCurrency || ''
 });
 
+const toForm2 = (s: StudentRow): FormState => {
+  const c: any = (s as any).course2 || {};
+  return {
+    ...EMPTY_FORM,
+    mainLevel: c.mainLevel || '',
+    enrolledCourseName: c.enrolledCourseName || '',
+    curriculumId: (s as any).curriculumId2 || c.curriculumId || '',
+    curriculumStage: (s as any).curriculumStage2 ? String((s as any).curriculumStage2) : c.curriculumStage ? String(c.curriculumStage) : '',
+    currentStage: c.currentStage || '',
+    learningFormat: c.learningFormat || '',
+    assignedTeacherName: c.assignedTeacherName || '',
+    monthlyTuitionUSD: c.monthlyTuitionUSD !== undefined ? String(c.monthlyTuitionUSD) : '',
+    stageProgress: c.stageProgress !== undefined ? String(c.stageProgress) : '',
+    lessonsAttended: c.lessonsAttended !== undefined ? String(c.lessonsAttended) : '',
+    lessonsTotal: c.lessonsTotal !== undefined ? String(c.lessonsTotal) : '',
+    groupId: c.groupId || '',
+    teacherId: c.teacherId || '',
+    lessonDays: Array.isArray(c.lessonDays) ? c.lessonDays : [],
+    lessonTime: c.lessonTime || '',
+    lessonNote: c.lessonNote || '',
+    lessonDuration: c.lessonDuration ? String(c.lessonDuration) : '',
+    tuitionCurrency: c.tuitionCurrency || ''
+  };
+};
+
+// بيانات الدورة الثانية كما تُحفظ في users/{id}.course2 (الحقول الفارغة لا تُحفظ)
+const course2Data = (f: FormState, teachers: { id: string; fullName?: string }[]) => {
+  const n = (v: string, min?: number, max?: number) => {
+    if (v.trim() === '' || !Number.isFinite(Number(v))) return undefined;
+    let x = Number(v);
+    if (min !== undefined) x = Math.max(min, x);
+    if (max !== undefined) x = Math.min(max, x);
+    return x;
+  };
+  const o: Record<string, any> = {
+    mainLevel: f.mainLevel.trim(),
+    enrolledCourseName: f.enrolledCourseName.trim(),
+    curriculumId: f.curriculumId,
+    curriculumStage: f.curriculumId ? n(f.curriculumStage || '1', 1, 3) : undefined,
+    currentStage: f.currentStage.trim(),
+    learningFormat: f.learningFormat,
+    groupId: f.groupId,
+    teacherId: f.teacherId,
+    assignedTeacherName: (f.teacherId && teachers.find((t) => t.id === f.teacherId)?.fullName) || f.assignedTeacherName.trim(),
+    lessonDays: f.lessonDays.length ? [...f.lessonDays].sort() : undefined,
+    lessonTime: f.lessonTime.trim(),
+    lessonNote: f.lessonNote.trim(),
+    lessonDuration: n(f.lessonDuration, 10, 180),
+    monthlyTuitionUSD: n(f.monthlyTuitionUSD, 0),
+    tuitionCurrency: f.tuitionCurrency,
+    stageProgress: n(f.stageProgress, 0, 100),
+    lessonsAttended: n(f.lessonsAttended, 0),
+    lessonsTotal: n(f.lessonsTotal, 0)
+  };
+  Object.keys(o).forEach((k) => (o[k] === undefined || o[k] === '') && delete o[k]);
+  return o;
+};
+
 const textOrDelete = (value: string) => (value.trim() === '' ? deleteField() : value.trim());
 
 const numberOrDelete = (value: string, min?: number, max?: number) => {
@@ -225,6 +283,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
   const openStudent = (s: StudentRow) => {
     setSelectedId(s.id);
     setForm(toForm(s));
+    setForm2(toForm2(s));
+    setCt(1);
     setStarAmount('');
     setStarReason('');
     setGradeTitle('');
@@ -233,6 +293,12 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
 
   const setField = (key: keyof FormState, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+  // الدورة الثانية: نفس الحقول تُحفظ في course2
+  const [ct, setCt] = useState<1 | 2>(1);
+  const [form2, setForm2] = useState<FormState>(EMPTY_FORM);
+  const cf = ct === 2 ? form2 : form;
+  const setCFn = ct === 2 ? setForm2 : setForm;
+  const setCF = (key: keyof FormState, value: string) => setCFn((prev) => ({ ...prev, [key]: value }));
 
   const errText = (err: any) => err?.code || err?.message || '';
 
@@ -254,8 +320,9 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
         enrolledCourseName: textOrDelete(form.enrolledCourseName),
         curriculumId: textOrDelete(form.curriculumId),
         curriculumStage: form.curriculumId ? numberOrDelete(form.curriculumStage || '1', 1, 3) : deleteField(),
-        curriculumId2: form.curriculumId2 && form.curriculumId2 !== form.curriculumId ? form.curriculumId2 : deleteField(),
-        curriculumStage2: form.curriculumId2 && form.curriculumId2 !== form.curriculumId ? numberOrDelete(form.curriculumStage2 || '1', 1, 3) : deleteField(),
+        curriculumId2: form2.curriculumId && form2.curriculumId !== form.curriculumId ? form2.curriculumId : deleteField(),
+        curriculumStage2: form2.curriculumId && form2.curriculumId !== form.curriculumId ? Math.min(3, Math.max(1, Number(form2.curriculumStage) || 1)) : deleteField(),
+        course2: form2.curriculumId || form2.enrolledCourseName.trim() ? course2Data(form2, teachers) : deleteField(),
         currentStage: textOrDelete(form.currentStage),
         learningFormat: textOrDelete(form.learningFormat),
         monthlyTuitionUSD: numberOrDelete(form.monthlyTuitionUSD, 0),
@@ -553,6 +620,25 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
 
             {!teacherMode && (
               <>
+            <div className="flex gap-2 p-1 rounded-2xl bg-[#F1F4FB]">
+              {[1, 2].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setCt(n as 1 | 2)}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition ${ct === n ? (n === 1 ? 'bg-gradient-to-br from-[#0A192F] to-[#2F4FA0] text-[#F3E5AB] shadow' : 'bg-gradient-to-br from-[#5B3FD6] to-[#8B6CFF] text-white shadow') : 'text-gray-500'}`}
+                >
+                  {n === 1 ? (isAr ? '📘 الدورة الأولى' : '📘 Course 1') : isAr ? '➕ الدورة الثانية' + (form2.curriculumId || form2.enrolledCourseName ? ' ✓' : '') : '➕ Course 2' + (form2.curriculumId || form2.enrolledCourseName ? ' ✓' : '')}
+                </button>
+              ))}
+            </div>
+            {ct === 2 && (
+              <p className="text-[11px] text-[#5B3FD6] bg-[#F6F3FF] rounded-xl p-2.5">
+                {isAr
+                  ? 'لمن يشترك في دورتين: املئي هنا بيانات الدورة الثانية (المنهج، المجموعة، المعلم، الأيام والمواعيد، الرسوم…). تظهر للطالب بجانب الدورة الأولى. لإلغائها اتركي المنهج واسم الدورة فارغين.'
+                  : 'For students in two courses: fill in the second course here. Leave curriculum and course name empty to remove it.'}
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 mb-1">
@@ -574,8 +660,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   {isAr ? 'المجموعة' : 'Group'}
                 </label>
                 <select
-                  value={form.groupId}
-                  onChange={(e) => setField('groupId', e.target.value)}
+                  value={cf.groupId}
+                  onChange={(e) => setCF('groupId', e.target.value)}
                   className={inputCls}
                 >
                   <option value="">{isAr ? '— بدون مجموعة —' : '— No group —'}</option>
@@ -595,8 +681,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   {isAr ? 'المستوى' : 'Level'}
                 </label>
                 <select
-                  value={form.mainLevel}
-                  onChange={(e) => setField('mainLevel', e.target.value)}
+                  value={cf.mainLevel}
+                  onChange={(e) => setCF('mainLevel', e.target.value)}
                   className={inputCls}
                 >
                   <option value="">{isAr ? '— بدون —' : '— None —'}</option>
@@ -614,8 +700,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 </label>
                 <input
                   type="text"
-                  value={form.currentStage}
-                  onChange={(e) => setField('currentStage', e.target.value)}
+                  value={cf.currentStage}
+                  onChange={(e) => setCF('currentStage', e.target.value)}
                   placeholder="e.g. B1.1"
                   className={inputCls}
                 />
@@ -628,8 +714,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 <input
                   type="text"
                   list="admin-course-names"
-                  value={form.enrolledCourseName}
-                  onChange={(e) => setField('enrolledCourseName', e.target.value)}
+                  value={cf.enrolledCourseName}
+                  onChange={(e) => setCF('enrolledCourseName', e.target.value)}
                   className={inputCls}
                 />
                 <datalist id="admin-course-names">
@@ -643,7 +729,7 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 <label className="block text-[11px] font-bold text-gray-600 mb-1">
                   {isAr ? 'المنهج (يظهر للطالبة في «المنهج والمراحل»)' : 'Curriculum (shown in “Curriculum”)'}
                 </label>
-                <select value={form.curriculumId} onChange={(e) => setField('curriculumId', e.target.value)} className={inputCls}>
+                <select value={cf.curriculumId} onChange={(e) => setCF('curriculumId', e.target.value)} className={inputCls}>
                   <option value="">{isAr ? '— بدون منهج —' : '— No curriculum —'}</option>
                   {CURRICULA.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -653,13 +739,13 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 </select>
               </div>
 
-              {form.curriculumId && CURRICULUM_STAGES[form.curriculumId] && (
+              {cf.curriculumId && CURRICULUM_STAGES[cf.curriculumId] && (
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-gray-600 mb-1">
                     {isAr ? 'مرحلة الطالبة في المنهج (المراحل التالية تبقى مقفلة عليها)' : 'Curriculum stage (later stages stay locked)'}
                   </label>
-                  <select value={form.curriculumStage || '1'} onChange={(e) => setField('curriculumStage', e.target.value)} className={inputCls}>
-                    {CURRICULUM_STAGES[form.curriculumId].map((s, i) => (
+                  <select value={cf.curriculumStage || '1'} onChange={(e) => setCF('curriculumStage', e.target.value)} className={inputCls}>
+                    {CURRICULUM_STAGES[cf.curriculumId].map((s, i) => (
                       <option key={i} value={String(i + 1)}>
                         {isAr ? s.ar : s.en}
                       </option>
@@ -668,36 +754,13 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 </div>
               )}
 
-              <div className="sm:col-span-2 rounded-2xl border border-dashed border-[#7B5CFF]/40 bg-[#F6F3FF] p-3 space-y-2">
-                <label className="block text-[11px] font-bold text-[#5B3FD6]">
-                  {isAr ? '➕ دورة ثانية (اختياري) — لمن يشترك في دورتين معًا' : '➕ Second course (optional) — for students in two courses'}
-                </label>
-                <select value={form.curriculumId2} onChange={(e) => setField('curriculumId2', e.target.value)} className={inputCls}>
-                  <option value="">{isAr ? '— بدون دورة ثانية —' : '— No second course —'}</option>
-                  {CURRICULA.filter((c) => c.id !== form.curriculumId).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {isAr ? c.titleAr : c.titleEn}
-                    </option>
-                  ))}
-                </select>
-                {form.curriculumId2 && CURRICULUM_STAGES[form.curriculumId2] && (
-                  <select value={form.curriculumStage2 || '1'} onChange={(e) => setField('curriculumStage2', e.target.value)} className={inputCls}>
-                    {CURRICULUM_STAGES[form.curriculumId2].map((st, i) => (
-                      <option key={i} value={String(i + 1)}>
-                        {isAr ? st.ar : st.en}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 mb-1">
                   {isAr ? 'نظام الحصة' : 'Lesson format'}
                 </label>
                 <select
-                  value={form.learningFormat}
-                  onChange={(e) => setField('learningFormat', e.target.value)}
+                  value={cf.learningFormat}
+                  onChange={(e) => setCF('learningFormat', e.target.value)}
                   className={inputCls}
                 >
                   <option value="">{isAr ? '— بدون —' : '— None —'}</option>
@@ -710,7 +773,7 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 <label className="block text-[11px] font-bold text-gray-600 mb-1">
                   {isAr ? 'مدة الدرس' : 'Lesson length'}
                 </label>
-                <select value={form.lessonDuration} onChange={(e) => setForm((f) => ({ ...f, lessonDuration: e.target.value }))} className={inputCls}>
+                <select value={cf.lessonDuration} onChange={(e) => setCFn((f) => ({ ...f, lessonDuration: e.target.value }))} className={inputCls}>
                   <option value="">{isAr ? '— غير محددة —' : '— Not set —'}</option>
                   {[10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120].map((n) => (
                     <option key={n} value={String(n)}>
@@ -725,9 +788,9 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   {isAr ? 'المعلم' : 'Teacher'}
                 </label>
                 {teacherMode ? (
-                  <input type="text" value={form.assignedTeacherName} readOnly className={`${inputCls} bg-gray-50`} />
+                  <input type="text" value={cf.assignedTeacherName} readOnly className={`${inputCls} bg-gray-50`} />
                 ) : (
-                  <select value={form.teacherId} onChange={(e) => setForm((f) => ({ ...f, teacherId: e.target.value }))} className={inputCls}>
+                  <select value={cf.teacherId} onChange={(e) => setCFn((f) => ({ ...f, teacherId: e.target.value }))} className={inputCls}>
                     <option value="">{isAr ? 'معلم المجموعة (تلقائي)' : "Group's teacher (automatic)"}</option>
                     {teachers.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -742,12 +805,12 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                 <label className="block text-[11px] font-bold text-gray-600">{isAr ? 'مواعيد الدرس' : 'Lesson schedule'}</label>
                 <div className="flex flex-wrap gap-1.5">
                   {(isAr ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']).map((d, i) => {
-                    const on = form.lessonDays.includes(i);
+                    const on = cf.lessonDays.includes(i);
                     return (
                       <button
                         key={i}
                         type="button"
-                        onClick={() => setForm((f) => ({ ...f, lessonDays: on ? f.lessonDays.filter((x) => x !== i) : [...f.lessonDays, i] }))}
+                        onClick={() => setCFn((f) => ({ ...f, lessonDays: on ? f.lessonDays.filter((x) => x !== i) : [...f.lessonDays, i] }))}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${on ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-gray-600 border-gray-200'}`}
                       >
                         {d}
@@ -756,11 +819,11 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   })}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="time" value={form.lessonTime} onChange={(e) => setForm((f) => ({ ...f, lessonTime: e.target.value }))} className={inputCls} />
+                  <input type="time" value={cf.lessonTime} onChange={(e) => setCFn((f) => ({ ...f, lessonTime: e.target.value }))} className={inputCls} />
                   <input
                     type="text"
-                    value={form.lessonNote}
-                    onChange={(e) => setForm((f) => ({ ...f, lessonNote: e.target.value }))}
+                    value={cf.lessonNote}
+                    onChange={(e) => setCFn((f) => ({ ...f, lessonNote: e.target.value }))}
                     placeholder={isAr ? 'ملاحظة (مثل: بتوقيت السعودية)' : 'Note (e.g. Saudi time)'}
                     className={inputCls}
                   />
@@ -775,11 +838,11 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   <input
                     type="number"
                     min="0"
-                    value={form.monthlyTuitionUSD}
-                    onChange={(e) => setField('monthlyTuitionUSD', e.target.value)}
+                    value={cf.monthlyTuitionUSD}
+                    onChange={(e) => setCF('monthlyTuitionUSD', e.target.value)}
                     className={inputCls}
                   />
-                  <select value={form.tuitionCurrency} onChange={(e) => setForm((f) => ({ ...f, tuitionCurrency: e.target.value }))} className={`${inputCls} w-36`}>
+                  <select value={cf.tuitionCurrency} onChange={(e) => setCFn((f) => ({ ...f, tuitionCurrency: e.target.value }))} className={`${inputCls} w-36`}>
                     <option value="">{isAr ? 'عملة الموقع' : 'Site currency'}</option>
                     {CURRENCIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -798,8 +861,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   type="number"
                   min="0"
                   max="100"
-                  value={form.stageProgress}
-                  onChange={(e) => setField('stageProgress', e.target.value)}
+                  value={cf.stageProgress}
+                  onChange={(e) => setCF('stageProgress', e.target.value)}
                   className={inputCls}
                 />
               </div>
@@ -812,8 +875,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   <input
                     type="number"
                     min="0"
-                    value={form.lessonsAttended}
-                    onChange={(e) => setField('lessonsAttended', e.target.value)}
+                    value={cf.lessonsAttended}
+                    onChange={(e) => setCF('lessonsAttended', e.target.value)}
                     className={inputCls}
                   />
                 </div>
@@ -824,8 +887,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   <input
                     type="number"
                     min="0"
-                    value={form.lessonsTotal}
-                    onChange={(e) => setField('lessonsTotal', e.target.value)}
+                    value={cf.lessonsTotal}
+                    onChange={(e) => setCF('lessonsTotal', e.target.value)}
                     className={inputCls}
                   />
                 </div>
