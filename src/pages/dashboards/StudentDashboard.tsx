@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { AvatarRenderer } from '../../components/avatar/AvatarRenderer';
 import { EnglishZoneEmblem } from '../../components/common/Logo';
+import { NavTiles, TileStyles, TileItem } from '../../components/common/NavTiles';
 import {
   studentDataService,
   HomeworkRecord,
@@ -13,7 +14,7 @@ import {
   TimetableRecord
 } from '../../services/studentDataService';
 import {
-  Lock, Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye } from 'lucide-react';
+  Lock, Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye, LayoutDashboard, Star, Receipt } from 'lucide-react';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { groupThread } from '../../services/chatService';
 import { doc, getDoc } from 'firebase/firestore';
@@ -382,7 +383,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] py-8" onClickCapture={blockInPreview} onKeyDownCapture={blockInPreview} onChangeCapture={blockInPreview}>
+    <div className="min-h-screen bg-[radial-gradient(1200px_500px_at_100%_-10%,rgba(47,99,192,.10),transparent),radial-gradient(900px_400px_at_0%_0%,rgba(212,175,55,.12),transparent)] bg-[#F6F8FC] py-8" onClickCapture={blockInPreview} onKeyDownCapture={blockInPreview} onChangeCapture={blockInPreview}>
       {preview && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
           <div className="p-3 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-2">
@@ -393,7 +394,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
       )}
       {/* Top Header Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D4AF37]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative overflow-hidden bg-gradient-to-br from-white via-white to-[#FFF6E0] rounded-3xl p-6 sm:p-8 border border-[#D4AF37]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#2F63C0]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 start-10 w-64 h-64 rounded-full bg-[#D4AF37]/15 blur-3xl" />
 
           <div className="flex items-center gap-4">
             <div
@@ -432,117 +435,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="grid grid-cols-2 gap-2 w-full md:w-auto">
-              <div className="col-span-2 px-4 py-2 rounded-2xl bg-[#0A192F] border border-[#D4AF37]/40 text-[#F3E5AB] flex items-center gap-2 shadow-sm">
-                <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                <div className="text-left rtl:text-right">
-                  <span className="text-[10px] text-gray-400 block leading-none">English Zone Stars</span>
-                  <span className="font-bold text-base text-[#F3E5AB]">{student.points || 0} {isAr ? 'نقطة' : 'Points'}</span>
-                </div>
+            <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#0A192F] to-[#1d4b85] border border-[#D4AF37]/40 text-[#F3E5AB] flex items-center gap-2 shadow-md">
+              <Sparkles className="w-5 h-5 text-[#D4AF37] animate-pulse" />
+              <div className="text-left rtl:text-right">
+                <span className="text-[10px] text-[#F3E5AB]/60 block leading-none">English Zone Stars</span>
+                <span className="font-bold text-base text-[#F3E5AB]">{student.points || 0} {isAr ? 'نقطة' : 'Points'}</span>
               </div>
-              {/* الرسائل: زر ظاهر دائمًا تحت النقاط */}
-              <button
-                data-pv-ok
-                onClick={() => {
-                  setActiveTab('messages');
-                  setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                }}
-                className={`relative px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border shadow-sm transition-all ${
-                  activeTab === 'messages' ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-[#D4AF37]/60 hover:bg-[#FAF8F5]'
-                }`}
-              >
-                <MessageCircle className="w-4 h-4 text-[#AA820A]" />
-                <span>{isAr ? 'الرسائل' : 'Messages'}</span>
-                {unreadMsgs > 0 && (
-                  <span className="absolute -top-2 -end-2 min-w-[20px] h-[20px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center animate-pulse shadow">
-                    {unreadMsgs}
-                  </span>
-                )}
-              </button>
-              {/* الواجبات والاختبارات: وصول سريع (لطلاب أكسفورد فقط) */}
-              {!isSchoolCourse && (
-              <button
-                data-pv-ok
-                onClick={() => {
-                  setActiveTab('homework');
-                  setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                }}
-                className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border shadow-sm transition-all ${
-                  activeTab === 'homework' ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-[#D4AF37]/60 hover:bg-[#FAF8F5]'
-                }`}
-              >
-                <BookOpenCheck className="w-4 h-4 text-[#AA820A]" />
-                <span>{isAr ? 'الواجبات والاختبارات' : 'Homework & tests'}</span>
-              </button>
-              )}
-              {/* المكتبة، والمنهج والمراحل، ومجموعتي: وصول سريع */}
-              {(
-                [
-                  { id: 'library', icon: Library, ar: 'المكتبة', en: 'Library' },
-                  { id: 'curriculum', icon: MapIcon, ar: 'المنهج والمراحل', en: 'Curriculum' },
-                  { id: 'group', icon: Users, ar: 'مجموعتي', en: 'My group' },
-                  { id: 'groupchat', icon: MessagesSquare, ar: 'شات المجموعة', en: 'Group chat' }
-                ] as const
-              )
-                // مجموعتي وشاتها لمن أُضيف إلى مجموعة فقط
-                .filter((b) => (b.id !== 'group' && b.id !== 'groupchat') || !!myGroupId)
-                .map((b) => (
-                <button
-                  key={b.id}
-                  data-pv-ok
-                  onClick={() => {
-                    setActiveTab(b.id);
-                    setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                  }}
-                  className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border shadow-sm transition-all ${
-                    activeTab === b.id ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-[#D4AF37]/60 hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  <b.icon className="w-4 h-4 text-[#AA820A]" />
-                  <span>{isAr ? b.ar : b.en}</span>
-                  {b.id === 'library' && libNew > 0 && (
-                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center animate-pulse" title={isAr ? 'جديد في المكتبة' : 'New in the library'}>
-                      {isAr ? `${libNew} جديد` : `${libNew} new`}
-                    </span>
-                  )}
-                </button>
-              ))}
-              {/* الغرف الصوتية */}
-              <button
-                onClick={() => navigate('rooms')}
-                className="col-span-2 px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 border shadow-sm bg-white text-[#0A192F] border-[#D4AF37]/60 hover:bg-[#FAF8F5]"
-              >
-                <Mic className="w-4 h-4 text-[#AA820A]" />
-                <span>{isAr ? 'الغرف الصوتية' : 'Voice rooms'}</span>
-              </button>
-              {/* العروض: لامعة وعائمة */}
-              <button
-                data-pv-ok
-                onClick={() => {
-                  setActiveTab('offers');
-                  setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                }}
-                className="ez-float-glow col-span-2 px-4 py-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#0A192F] border border-[#D4AF37]"
-              >
-                <Gift className="w-4 h-4" />
-                <span>{isAr ? 'العروض: {ادعُ|ادعي} {واربح|واربحي}' : 'Offers: invite & earn'}</span>
-              </button>
             </div>
-
-            <button
-              onClick={() => navigate('avatar-studio')}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white border border-[#D4AF37]/50 text-[#0A192F] hover:bg-[#FAF8F5] transition-all flex items-center gap-1.5 shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#AA820A]" />
-              <span>{isAr ? 'استوديو الأفاتار' : 'Avatar Studio'}</span>
-            </button>
 
             <button
               onClick={async () => {
                 await logout();
                 navigate('login');
               }}
-              className="p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+              className="p-2.5 rounded-xl border border-gray-200 bg-white text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />
@@ -550,32 +456,38 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           </div>
         </div>
 
-
-        {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-6 pb-2">
-          {[
-            { id: 'overview', labelEn: 'Overview & Lessons', labelAr: 'نظرة عامة والدروس' },
-            { id: 'community', labelEn: 'Community', labelAr: 'مجتمع English Zone' },
-            { id: 'feedback', labelEn: 'My Feedback', labelAr: 'رأيي' },
-            { id: 'subscription', labelEn: 'Tuition & Invoices', labelAr: 'الاشتراك والفواتير' }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              data-pv-ok
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === tab.id
-                  ? 'bg-[#0A192F] text-[#F3E5AB] shadow-md'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-              }`}
-            >
-              {isAr ? tab.labelAr : tab.labelEn}
-              {tab.id === 'messages' && unreadMsgs > 0 && (
-                <span className="ms-1.5 inline-flex min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center animate-pulse">{unreadMsgs}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        {/* الأقسام: أيقونات ملوّنة متحركة */}
+        <TileStyles />
+        {(() => {
+          const go = (id: string) => {
+            setActiveTab(id as any);
+            setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+          };
+          const items: TileItem[] = [
+            { id: 'overview', label: isAr ? 'نظرة عامة والدروس' : 'Overview & lessons', icon: LayoutDashboard, tone: 'navy' },
+            { id: 'curriculum', label: isAr ? 'المنهج والمراحل' : 'Curriculum', icon: MapIcon, tone: 'teal' },
+            ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات والاختبارات' : 'Homework & tests', icon: BookOpenCheck, tone: 'gold' as const }] : []),
+            { id: 'library', label: isAr ? 'المكتبة' : 'Library', icon: Library, tone: 'violet', badge: libNew > 0 ? (isAr ? `${libNew} جديد` : `${libNew} new`) : undefined },
+            { id: 'messages', label: isAr ? 'الرسائل' : 'Messages', icon: MessageCircle, tone: 'coral', badge: unreadMsgs || undefined },
+            ...(myGroupId
+              ? [
+                  { id: 'group', label: isAr ? 'مجموعتي' : 'My group', icon: Users, tone: 'sky' as const },
+                  { id: 'groupchat', label: isAr ? 'شات المجموعة' : 'Group chat', icon: MessagesSquare, tone: 'pink' as const }
+                ]
+              : []),
+            { id: 'rooms', label: isAr ? 'الغرف الصوتية' : 'Voice rooms', icon: Mic, tone: 'indigo' },
+            { id: 'community', label: isAr ? 'مجتمع English Zone' : 'Community', icon: Users, tone: 'green' },
+            { id: 'feedback', label: isAr ? 'رأيي' : 'My feedback', icon: Star, tone: 'gold' },
+            { id: 'subscription', label: isAr ? 'الاشتراك والفواتير' : 'Tuition & invoices', icon: Receipt, tone: 'slate' },
+            { id: 'avatar', label: isAr ? 'استوديو الأفاتار' : 'Avatar studio', icon: Sparkles, tone: 'violet' },
+            { id: 'offers', label: isAr ? 'العروض: {ادعُ|ادعي} {واربح|واربحي}' : 'Offers: invite & earn', icon: Gift, tone: 'gold', shine: true }
+          ].map((t: any) => ({
+            ...t,
+            active: activeTab === t.id,
+            onClick: () => (t.id === 'rooms' ? navigate('rooms') : t.id === 'avatar' ? navigate('avatar-studio') : go(t.id))
+          }));
+          return <NavTiles items={items} size="lg" className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" />;
+        })()}
       </div>
 
       {!preview && <CompleteProfile isAr={isAr} />}
