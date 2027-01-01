@@ -105,7 +105,7 @@
 .ez-modern .bg-white.rounded-3xl{background:linear-gradient(170deg,#fff 70%,#F6F3FF);position:relative}
 .ez-modern .bg-white.rounded-3xl:nth-of-type(3n+2){background:linear-gradient(170deg,#fff 70%,#FFF7E6)}
 .ez-modern .bg-white.rounded-3xl:nth-of-type(3n){background:linear-gradient(170deg,#fff 70%,#ECF4FF)}
-@media(hover:hover){.ez-modern .bg-white.rounded-2xl:hover,.ez-modern button.bg-white:hover{box-shadow:0 14px 30px rgba(12,26,64,.12);transform:translateY(-2px)}}
+@media(hover:hover){.ez-modern .bg-white.rounded-2xl:hover,.ez-modern button.bg-white:hover{box-shadow:0 14px 30px rgba(12,26,64,.12)}}
 .ez-modern h2>svg.lucide,.ez-modern h3>svg.lucide,.ez-modern h4>svg.lucide{box-sizing:content-box;width:18px;height:18px;padding:7px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#2F63C0,#7B5CFF);box-shadow:0 6px 14px rgba(47,99,192,.3);animation:ezIcoPop .5s both}
 .ez-modern h2:nth-of-type(even)>svg.lucide,.ez-modern h3:nth-of-type(even)>svg.lucide{background:linear-gradient(135deg,#D9A94A,#F4B04C);box-shadow:0 6px 14px rgba(217,169,74,.35)}
 .ez-modern button{transition:transform .15s,box-shadow .2s,background-color .2s,color .2s}.ez-modern button:active:not(:disabled){transform:scale(.96)}
