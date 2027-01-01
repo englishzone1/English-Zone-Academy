@@ -75,17 +75,37 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
 
   return (
     <div className="space-y-5">
-      <h3 className="font-bold text-lg text-[#0A192F]">{(() => { const c = CURRICULA.find((x) => x.id === cur.id); return c ? (isAr ? c.titleAr : c.titleEn) : isAr ? cur.titleAr : cur.titleEn; })()}</h3>
+      <div className="relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white shadow-lg bg-gradient-to-br from-[#0A192F] via-[#12305a] to-[#1d4b85]">
+        <div className="pointer-events-none absolute -top-16 -end-16 w-56 h-56 rounded-full bg-[#D4AF37]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -start-10 w-56 h-56 rounded-full bg-sky-400/15 blur-3xl" />
+        <div className="relative flex items-center gap-4">
+          <div className="shrink-0 w-14 h-14 rounded-2xl bg-white/10 border border-white/20 backdrop-blur flex items-center justify-center">
+            <BookOpen className="w-7 h-7 text-[#F3D77A]" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold tracking-wider text-[#F3D77A]/90">{tr('YOUR CURRICULUM', 'المنهج')}</p>
+            <h3 className="font-bold text-lg sm:text-2xl leading-snug break-words">{(() => { const c = CURRICULA.find((x) => x.id === cur.id); return c ? (isAr ? c.titleAr : c.titleEn) : isAr ? cur.titleAr : cur.titleEn; })()}</h3>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold">
+                {cur.stages.length === 1 ? tr('1 stage', 'مرحلة واحدة') : tr(`${cur.stages.length} stages`, `${cur.stages.length} مراحل`)}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold">
+                {cur.stages.reduce((a, x) => a + x.units.length, 0)} {isFz ? tr('lessons', 'درسًا') : tr('units', 'وحدة')}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {extrasShown.length > 0 && (
-        <div className="p-4 rounded-2xl bg-[#F4F8F9] border border-[#0e4d5c]/20 space-y-3">
-          <p className="font-bold text-sm text-[#0A192F]">📚 {tr('Supplements and extra practice', 'ملحقات وتمارين إضافية')}</p>
+        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-3">
+          <p className="font-bold text-sm text-[#0A192F] flex items-center gap-2"><span className="w-8 h-8 rounded-xl bg-[#F4F8F9] flex items-center justify-center">📚</span>{tr('Supplements and extra practice', 'ملحقات وتمارين إضافية')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {extrasShown.map((x) => (
               <button
                 key={x.key}
                 onClick={() => { setPlayer(null); setReading(null); setExtra(extra?.key === x.key ? null : x); }}
-                className={`text-start px-3 py-2.5 rounded-xl border transition-all ${extra?.key === x.key ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-[#0A192F] border-gray-200 hover:border-[#D4AF37]'}`}
+                className={`text-start px-4 py-3 rounded-2xl border transition-all duration-200 ${extra?.key === x.key ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F] shadow-md' : 'bg-[#FAFBFD] text-[#0A192F] border-gray-100 hover:border-[#D4AF37] hover:-translate-y-0.5 hover:shadow-md'}`}
               >
                 <span className="block text-xs font-bold">{isAr ? x.titleAr : x.titleEn}</span>
                 <span className="block text-[10px] opacity-75">{isAr ? x.descAr : x.descEn}</span>
@@ -107,22 +127,24 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       )}
 
       {anyStage && (<>
-      <div className="grid grid-cols-3 gap-2">
+      {cur.stages.filter((_, i) => stageOk(i)).length > 1 && (
+      <div className="p-1.5 rounded-2xl bg-[#EEF2F8] grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cur.stages.filter((_, i) => stageOk(i)).length}, minmax(0, 1fr))` }}>
         {cur.stages.map((s, i) => !stageOk(i) ? null : (
           <button
             key={s.key}
             onClick={() => { setStage(i); setUnit(null); setPlayer(null); setReading(null); }}
-            className={`px-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${i === stage ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-[#0A192F] border-gray-200'}`}
+            className={`px-2 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${i === stage ? 'bg-white text-[#0A192F] shadow-md ring-1 ring-[#D4AF37]/60' : 'text-[#0A192F]/60 hover:text-[#0A192F] hover:bg-white/60'}`}
           >
             {i + 1 > myStage && <Lock className="w-3.5 h-3.5 inline-block mb-0.5 me-1 opacity-80" />}
             {isAr ? s.titleAr : s.titleEn}
-            <span className="block text-[10px] opacity-75 font-semibold">{isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
+            <span className="block text-[10px] opacity-70 font-semibold mt-0.5">{isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')} {s.units[0]}–{s.units[s.units.length - 1]}</span>
           </button>
         ))}
       </div>
+      )}
 
       {player && (
-        <div id="cur-player" className="rounded-2xl border-2 border-[#D4AF37] bg-[#0A192F] p-3 space-y-2">
+        <div id="cur-player" className="rounded-3xl bg-gradient-to-br from-[#0A192F] to-[#15365f] ring-1 ring-[#D4AF37]/60 shadow-xl p-3 sm:p-4 space-y-2">
           <div className="flex items-center justify-between text-[#F3E5AB] text-xs font-bold">
             <span>{player.label}</span>
             <button onClick={() => setPlayer(null)} title={tr('Close', 'إغلاق')}><X className="w-4 h-4" /></button>
@@ -214,8 +236,8 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       )}
 
       {locked ? (
-        <div className="p-6 rounded-2xl bg-gray-50 border-2 border-dashed border-gray-300 text-center space-y-2">
-          <Lock className="w-8 h-8 mx-auto text-gray-400" />
+        <div className="p-8 rounded-3xl bg-white border border-gray-100 shadow-sm text-center space-y-2">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EEF2F8] flex items-center justify-center"><Lock className="w-7 h-7 text-[#0A192F]/50" /></div>
           <p className="font-bold text-[#0A192F]">{tr('This stage is locked', 'هذه المرحلة مقفلة')}</p>
           <p className="text-xs text-gray-500">{tr('It opens when you move up to it with your teacher.', 'تُفتح {لك|لكِ} عندما {تنتقل|تنتقلين} إليها مع {معلمك|معلمتك}.')}</p>
         </div>
@@ -233,17 +255,23 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
             onClose={() => setReading(null)}
           />
         ) : (
-        <div className="p-4 rounded-2xl bg-[#FFF8E1] border-2 border-[#D4AF37] space-y-3">
-          <p className="font-bold text-sm text-[#0A192F] flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#AA820A]" />
-            {tr('Student book', 'كتاب الطالب')} – {isAr ? st.titleAr : st.titleEn}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => { setPlayer(null); setExtra(null); setReading('stage'); }} className="px-4 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
+        <div className="relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#FFF9E8] to-[#FDF1CF] border border-[#E9D28C] shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="pointer-events-none absolute -top-10 -end-10 w-40 h-40 rounded-full bg-[#D4AF37]/15 blur-2xl" />
+          <div className="relative flex items-center gap-3 flex-1 min-w-0">
+            <div className="shrink-0 w-14 h-16 rounded-xl bg-gradient-to-br from-[#0A192F] to-[#1d4b85] shadow-md flex items-center justify-center">
+              <BookOpen className="w-7 h-7 text-[#F3D77A]" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold text-sm sm:text-base text-[#0A192F]">{tr('Student book', 'كتاب الطالب')}</p>
+              <p className="text-xs text-[#0A192F]/60 font-semibold truncate">{isAr ? st.titleAr : st.titleEn}</p>
+            </div>
+          </div>
+          <div className="relative flex flex-wrap gap-2">
+            <button onClick={() => { setPlayer(null); setExtra(null); setReading('stage'); }} className="px-5 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
               📖 {tr('Open the stage book', 'فتح كتاب المرحلة')}
             </button>
             {books?.appendix && (
-              <button onClick={() => { setPlayer(null); setReading('appendix'); }} className="px-4 py-2 rounded-xl bg-white border border-[#D4AF37] text-[#0A192F] text-xs font-bold">
+              <button onClick={() => { setPlayer(null); setReading('appendix'); }} className="px-5 py-2.5 rounded-xl bg-white/80 border border-[#D4AF37] text-[#0A192F] text-xs font-bold hover:bg-white transition-all">
                 📎 {tr('Book appendix', 'ملحق الكتاب')}
               </button>
             )}
@@ -254,23 +282,36 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       <button
         disabled={!st.bookId}
         onClick={() => st.bookId && setPlayer({ kind: 'book', id: st.bookId, label: `📖 ${tr('Student book', 'كتاب الطالب')} – ${isAr ? st.titleAr : st.titleEn}` })}
-        className="w-full px-4 py-3 rounded-2xl bg-[#FFF8E1] border-2 border-[#D4AF37] text-[#0A192F] font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+        className="w-full px-4 py-4 rounded-3xl bg-gradient-to-br from-[#FFF9E8] to-[#FDF1CF] border border-[#E9D28C] shadow-sm text-[#0A192F] font-bold text-sm flex items-center justify-center gap-2 hover:shadow-md transition-all disabled:opacity-50"
       >
         <BookOpen className="w-5 h-5 text-[#AA820A]" />
         {st.bookId ? tr('Open the stage book', 'فتح كتاب المرحلة') : tr('The stage book will be added soon', 'كتاب المرحلة يُضاف قريبًا')}
       </button>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {st.units.map((n) => (
-          <button
-            key={n}
-            onClick={() => setUnit(unit === n ? null : n)}
-            className={`px-3 py-3 rounded-xl text-sm font-bold border transition-all ${unit === n ? 'bg-[#D4AF37] text-[#0A192F] border-[#D4AF37]' : 'bg-white text-[#0A192F] border-gray-200 hover:border-[#D4AF37]'}`}
-          >
-            {isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}
-          </button>
-        ))}
+      <div>
+        <p className="text-xs font-bold text-[#0A192F]/50 mb-2 px-1">{isFz ? tr('Choose a lesson', '{اختر|اختاري} الدرس') : tr('Choose a unit', '{اختر|اختاري} الوحدة')}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          {st.units.map((n) => {
+            const on = unit === n;
+            const t = cur.units[String(n)]?.lessons?.[0]?.title;
+            return (
+              <button
+                key={n}
+                onClick={() => setUnit(on ? null : n)}
+                className={`group relative text-start p-3 rounded-2xl border transition-all duration-200 ${on ? 'bg-gradient-to-br from-[#0A192F] to-[#1d4b85] border-transparent text-white shadow-lg' : 'bg-white border-gray-100 text-[#0A192F] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#D4AF37]/60'}`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black ${on ? 'bg-[#D4AF37] text-[#0A192F]' : 'bg-[#EEF2F8] text-[#0A192F] group-hover:bg-[#FDF1CF]'}`}>{n}</span>
+                  <span className="min-w-0">
+                    <span className={`block text-[10px] font-bold ${on ? 'text-[#F3D77A]' : 'text-[#0A192F]/50'}`}>{isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}</span>
+                    {isFz && t ? <span className="block text-xs font-bold truncate" dir="ltr">{t}</span> : <span className="block text-xs font-bold">{on ? tr('Open', 'مفتوحة') : tr('View', 'عرض')}</span>}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {lesson !== null && <FoundationLesson lesson={lesson} page={LESSON_PAGES[curriculumId]} isAr={isAr} onClose={() => setLesson(null)} />}
@@ -278,19 +319,19 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       {u && (
         <div className="space-y-4">
           {(u.lessons || []).length === 0 && (
-            <p className="p-4 rounded-2xl bg-[#FAF8F5] border border-gray-200 text-sm text-gray-500 text-center">{tr('This lesson will be added soon.', 'هذا الدرس يُضاف قريبًا.')}</p>
+            <p className="p-6 rounded-3xl bg-white border border-gray-100 shadow-sm text-sm text-gray-500 text-center">{tr('This lesson will be added soon.', 'هذا الدرس يُضاف قريبًا.')}</p>
           )}
           {(u.lessons || []).map((l) => (
-            <div key={l.key} className="p-4 rounded-2xl bg-[#FAF8F5] border border-gray-200 space-y-3">
-              <h4 className="font-bold text-[#0A192F] flex flex-wrap items-baseline gap-2">
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] text-xs">{isAr ? l.codeAr : l.code}</span>
+            <div key={l.key} className="p-4 sm:p-5 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-3 border-s-4 border-s-[#D4AF37]">
+              <h4 className="font-bold text-[#0A192F] flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-1 rounded-lg bg-gradient-to-br from-[#0A192F] to-[#1d4b85] text-[#F3E5AB] text-xs shadow-sm">{isAr ? l.codeAr : l.code}</span>
                 <span className="text-sm" dir="ltr">{l.title}</span>
               </h4>
               {!!l.interactive && (
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => { setPlayer(null); setLesson(l.interactive!); }}
-                    className="px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold"
+                    className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#0A192F] to-[#1d4b85] text-[#F3E5AB] text-xs font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
                   >
                     ▶ {tr('Open the interactive lesson and games', 'فتح الدرس التفاعلي والألعاب')}
                   </button>
@@ -312,7 +353,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
                       <button
                         key={id}
                         onClick={() => setPlayer({ kind: 'audio', id, num, label: `🎧 ${num}` })}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${player?.id === id ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white border-gray-300 text-[#0A192F] hover:border-[#D4AF37]'}`}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${player?.id === id ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F] shadow' : 'bg-[#FAFBFD] border-gray-200 text-[#0A192F] hover:border-[#D4AF37] hover:bg-[#FFF9E8]'}`}
                       >
                         {num}
                       </button>
@@ -331,7 +372,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
                       <button
                         key={v.id}
                         onClick={() => setPlayer({ kind: 'video', id: v.id, label: `🎬 ${isAr ? l.codeAr : l.code} – ${isAr ? v.ar : v.en}` })}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${player?.id === v.id ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white border-gray-300 text-[#0A192F] hover:border-[#D4AF37]'}`}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${player?.id === v.id ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F] shadow' : 'bg-[#FAFBFD] border-gray-200 text-[#0A192F] hover:border-[#D4AF37] hover:bg-[#FFF9E8]'}`}
                       >
                         ▶ {isAr ? v.ar : v.en}
                       </button>
