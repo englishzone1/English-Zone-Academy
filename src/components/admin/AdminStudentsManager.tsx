@@ -52,6 +52,7 @@ type FormState = {
   mainLevel: string;
   enrolledCourseName: string;
   curriculumId: string;
+  noSocialLinks: string;
   curriculumStage: string;
   curriculumId2: string;
   curriculumStage2: string;
@@ -77,6 +78,7 @@ const EMPTY_FORM: FormState = {
   mainLevel: '',
   enrolledCourseName: '',
   curriculumId: '',
+  noSocialLinks: '',
   curriculumId2: '',
   curriculumStage2: '',
   curriculumStage: '',
@@ -112,6 +114,7 @@ const toForm = (s: StudentRow): FormState => ({
   mainLevel: s.mainLevel || '',
   enrolledCourseName: s.enrolledCourseName || '',
   curriculumId: s.curriculumId || '',
+  noSocialLinks: (s as any).noSocialLinks ? '1' : '',
   curriculumStage: s.curriculumStage ? String(s.curriculumStage) : '',
   curriculumId2: s.curriculumId2 || '',
   curriculumStage2: s.curriculumStage2 ? String(s.curriculumStage2) : '',
@@ -324,6 +327,7 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
         mainLevel: textOrDelete(form.mainLevel),
         enrolledCourseName: textOrDelete(form.enrolledCourseName),
         curriculumId: textOrDelete(form.curriculumId),
+        noSocialLinks: form.noSocialLinks === '1' ? true : deleteField(),
         curriculumStage: form.curriculumId ? numberOrDelete(form.curriculumStage || '1', 1, 3) : deleteField(),
         curriculumId2: form2.curriculumId && form2.curriculumId !== form.curriculumId ? form2.curriculumId : deleteField(),
         curriculumStage2: form2.curriculumId && form2.curriculumId !== form.curriculumId ? Math.min(3, Math.max(1, Number(form2.curriculumStage) || 1)) : deleteField(),
@@ -743,6 +747,16 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                     </option>
                   ))}
                 </select>
+                <label className="mt-2 flex items-center gap-2 text-xs font-bold text-[#0A192F] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="no-social"
+                    checked={form.noSocialLinks === '1'}
+                    onChange={(e) => setForm((f) => ({ ...f, noSocialLinks: e.target.checked ? '1' : '' }))}
+                    className="w-4 h-4 accent-[#0A192F]"
+                  />
+                  {isAr ? 'كتاب بدون روابط التواصل (يوتيوب، تيك توك، مجموعة واتساب) لهذا الطالب فقط' : 'Book without social links (YouTube, TikTok, WhatsApp group), this student only'}
+                </label>
               </div>
 
               {cf.curriculumId && CURRICULUM_STAGES[cf.curriculumId] && (

@@ -1,20 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Maximize2, X } from 'lucide-react';
 import { bookRoute } from '../../pages/BookPage';
+import { bookPageSrc } from '../../services/curriculumService';
 
 interface Props {
   folder: string; // e.g. /curriculum/ef5-a1/books/<token>/stage1
   count: number;
   title: string;
   pdf?: string;
+  plain?: number[]; // صفحات تُعرض بنسختها التي بلا روابط تواصل
   isAr: boolean;
   onClose: () => void;
 }
 
-const src = (folder: string, n: number) => `${folder}/${String(n).padStart(3, '0')}.jpg?v=4`;
-
 // قارئ الكتاب داخل الموقع: صفحة بصفحة (صور)، يعمل على كل الهواتف دون عارض PDF
-export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, onClose }) => {
+export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, plain, isAr, onClose }) => {
+  const src = (f: string, n: number) => `${bookPageSrc(f, n, plain)}?v=4`;
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const key = `ez_book_page_${folder}`;
   const [page, setPage] = useState(() => {
@@ -58,7 +59,7 @@ export const BookReader: React.FC<Props> = ({ folder, count, title, pdf, isAr, o
 
   // فتح الكتاب في صفحة منفصلة بحجم كامل (ككتاب عادي)
   const openBig = () => {
-    const url = `${window.location.origin}${window.location.pathname}#/${bookRoute({ f: folder, c: count, t: title, p: pdf, n: page })}`;
+    const url = `${window.location.origin}${window.location.pathname}#/${bookRoute({ f: folder, c: count, t: title, p: pdf, n: page, ...(plain ? { x: plain } : {}) })}`;
     const w = window.open(url, '_blank', 'noopener');
     if (!w) window.location.href = url;
   };

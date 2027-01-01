@@ -49,7 +49,12 @@ export interface CurriculumBook {
   folder: string;
   count: number;
   pdf: string;
+  // نسخة بلا روابط التواصل الاجتماعي: الصفحات المعدّلة في مجلد plain داخل مجلد الكتاب، وملف PDF خاص بها
+  plain?: { pages: number[]; pdf: string };
 }
+// لطالب اختارت له الإدارة «بدون روابط التواصل»: تُستبدل الصفحات التي فيها روابط وملف التحميل
+export const plainBook = (b: CurriculumBook): CurriculumBook => (b.plain ? { ...b, pdf: b.plain.pdf } : b);
+export const bookPageSrc = (folder: string, n: number, plain?: number[]) => `${folder}/${plain?.includes(n) ? 'plain/' : ''}${String(n).padStart(3, '0')}.jpg`;
 const efBook = (name: string, count: number): CurriculumBook => ({
   folder: `/curriculum/ef5-a1/books/888b3c80cf9c/${name}`,
   count,
@@ -70,13 +75,13 @@ export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; append
     stages: [a2Book('stage1', 102), a2Book('stage2', 90), a2Book('stage3', 85)]
   },
   [FOUNDATION_ID]: {
-    stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 92, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=7' }]
+    stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 92, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=7', plain: { pages: [2, 92], pdf: '/foundation/dl/English_from_Zero_Month_1_Student.pdf?v=1' } }]
   },
   [CONVERSATION_ID]: {
-    stages: [{ folder: '/curriculum/cv-a1/books/7d2f90ab41/stage1', count: 74, pdf: '/conversation/dl/Speak_with_Confidence.pdf?v=1' }]
+    stages: [{ folder: '/curriculum/cv-a1/books/7d2f90ab41/stage1', count: 74, pdf: '/conversation/dl/Speak_with_Confidence.pdf?v=1', plain: { pages: [2, 74], pdf: '/conversation/dl/Speak_with_Confidence_Student.pdf?v=1' } }]
   },
   [TWO_WEEKS_ID]: {
-    stages: [{ folder: '/curriculum/cv-2w/books/3b58c1de07/stage1', count: 69, pdf: '/conversation/dl/Two_Week_Course.pdf?v=1' }]
+    stages: [{ folder: '/curriculum/cv-2w/books/3b58c1de07/stage1', count: 69, pdf: '/conversation/dl/Two_Week_Course.pdf?v=1', plain: { pages: [2, 17, 19, 34, 36, 51, 53, 69], pdf: '/conversation/dl/Two_Week_Course_Student.pdf?v=1' } }]
   }
 };
 
