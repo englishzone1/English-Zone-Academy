@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
 import { FoundationLesson } from './FoundationLesson';
 import { CourseHub } from './CourseHub';
@@ -297,24 +297,28 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
       )}
 
       <div>
-        <p className="text-xs font-bold text-[#0A192F]/50 mb-2 px-1">{isFz ? tr('Choose a lesson', '{اختر|اختاري} الدرس') : tr('Choose a unit', '{اختر|اختاري} الوحدة')}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-          {st.units.map((n) => {
+        <p className="text-xs font-bold text-[#0A192F]/50 mb-2 px-1">{isFz ? tr('Lessons', 'الدروس') : tr('Units', 'الوحدات')}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {st.units.map((n, k) => {
             const on = unit === n;
-            const t = cur.units[String(n)]?.lessons?.[0]?.title;
+            const ls = cur.units[String(n)]?.lessons || [];
+            const t = ls[0]?.title;
+            const codes = ls.map((x) => x.code).filter((c) => /^\d+[A-Z]$/.test(c || ''));
+            const g = ['from-[#0C1A40] to-[#2F63C0]', 'from-[#0F8F7D] to-[#3FD0AE]', 'from-[#D18A14] to-[#F6C65B]', 'from-[#6A3BD0] to-[#B083F7]'][k % 4];
+            const Chev = isAr ? ChevronLeft : ChevronRight;
+            const sub = isFz && t ? t : codes.length ? (codes.length > 1 ? `${codes[0]} – ${codes[codes.length - 1]}` : codes[0]) : '';
             return (
               <button
                 key={n}
                 onClick={() => setUnit(on ? null : n)}
-                className={`group relative text-start p-3 rounded-2xl border transition-all duration-200 ${on ? 'bg-gradient-to-br from-[#0A192F] to-[#1d4b85] border-transparent text-white shadow-lg' : 'bg-white border-gray-100 text-[#0A192F] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#D4AF37]/60'}`}
+                className={`group flex items-center gap-3 text-start px-3 py-2.5 rounded-2xl border transition-all duration-200 ${on ? 'bg-[#0A192F] border-[#0A192F] shadow-lg' : 'bg-white border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-[#D4AF37]/60'}`}
               >
-                <div className="flex items-center gap-2.5">
-                  <span className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black ${on ? 'bg-[#D4AF37] text-[#0A192F]' : 'bg-[#EEF2F8] text-[#0A192F] group-hover:bg-[#FDF1CF]'}`}>{n}</span>
-                  <span className="min-w-0">
-                    <span className={`block text-[10px] font-bold ${on ? 'text-[#F3D77A]' : 'text-[#0A192F]/50'}`}>{isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}</span>
-                    {isFz && t ? <span className="block text-xs font-bold truncate" dir="ltr">{t}</span> : <span className="block text-xs font-bold">{on ? tr('Open', 'مفتوحة') : tr('View', 'عرض')}</span>}
-                  </span>
-                </div>
+                <span className={`shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br ${g} text-white text-sm font-black flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105`}>{n}</span>
+                <span className="flex-1 min-w-0 leading-tight">
+                  <span className={`block text-[13px] font-bold ${on ? 'text-white' : 'text-[#0A192F]'}`}>{isFz ? tr('Lesson', 'الدرس') : tr('Unit', 'الوحدة')} {n}</span>
+                  {sub && <span className={`block text-[11px] font-semibold truncate mt-0.5 ${on ? 'text-[#F3D77A]' : 'text-[#0A192F]/50'}`} dir="ltr" style={{ textAlign: isAr ? 'right' : 'left' }}>{sub}</span>}
+                </span>
+                <Chev className={`shrink-0 w-4 h-4 transition-all duration-200 ${on ? 'text-[#F3D77A] rotate-90' : 'text-[#0A192F]/25 group-hover:text-[#D4AF37]'}`} />
               </button>
             );
           })}
