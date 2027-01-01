@@ -69,6 +69,7 @@ type FormState = {
   lessonNote: string;
   lessonDuration: string;
   tuitionCurrency: string;
+  tuitionGift: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -92,7 +93,8 @@ const EMPTY_FORM: FormState = {
   lessonTime: '',
   lessonNote: '',
   lessonDuration: '',
-  tuitionCurrency: ''
+  tuitionCurrency: '',
+  tuitionGift: ''
 };
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -126,7 +128,8 @@ const toForm = (s: StudentRow): FormState => ({
   lessonTime: (s as any).lessonTime || '',
   lessonNote: (s as any).lessonNote || '',
   lessonDuration: (s as any).lessonDuration ? String((s as any).lessonDuration) : '',
-  tuitionCurrency: (s as any).tuitionCurrency || ''
+  tuitionCurrency: (s as any).tuitionCurrency || '',
+  tuitionGift: (s as any).tuitionGift ? '1' : ''
 });
 
 const toForm2 = (s: StudentRow): FormState => {
@@ -150,7 +153,8 @@ const toForm2 = (s: StudentRow): FormState => {
     lessonTime: c.lessonTime || '',
     lessonNote: c.lessonNote || '',
     lessonDuration: c.lessonDuration ? String(c.lessonDuration) : '',
-    tuitionCurrency: c.tuitionCurrency || ''
+    tuitionCurrency: c.tuitionCurrency || '',
+    tuitionGift: c.tuitionGift ? '1' : ''
   };
 };
 
@@ -179,6 +183,7 @@ const course2Data = (f: FormState, teachers: { id: string; fullName?: string }[]
     lessonDuration: n(f.lessonDuration, 10, 180),
     monthlyTuitionUSD: n(f.monthlyTuitionUSD, 0),
     tuitionCurrency: f.tuitionCurrency,
+    tuitionGift: f.tuitionGift === '1' ? true : undefined,
     stageProgress: n(f.stageProgress, 0, 100),
     lessonsAttended: n(f.lessonsAttended, 0),
     lessonsTotal: n(f.lessonsTotal, 0)
@@ -345,6 +350,7 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
         lessonNote: textOrDelete(form.lessonNote),
         lessonDuration: numberOrDelete(form.lessonDuration, 10, 180),
         tuitionCurrency: textOrDelete(form.tuitionCurrency),
+        tuitionGift: form.tuitionGift === '1' ? true : deleteField(),
         updatedAt: new Date().toISOString()
       });
       try {
@@ -838,9 +844,10 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   <input
                     type="number"
                     min="0"
-                    value={cf.monthlyTuitionUSD}
+                    value={cf.tuitionGift === '1' ? '0' : cf.monthlyTuitionUSD}
+                    disabled={cf.tuitionGift === '1'}
                     onChange={(e) => setCF('monthlyTuitionUSD', e.target.value)}
-                    className={inputCls}
+                    className={`${inputCls} disabled:opacity-50`}
                   />
                   <select value={cf.tuitionCurrency} onChange={(e) => setCFn((f) => ({ ...f, tuitionCurrency: e.target.value }))} className={`${inputCls} w-36`}>
                     <option value="">{isAr ? 'عملة الموقع' : 'Site currency'}</option>
@@ -851,6 +858,15 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                     ))}
                   </select>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCFn((f) => ({ ...f, tuitionGift: f.tuitionGift === '1' ? '' : '1', monthlyTuitionUSD: f.tuitionGift === '1' ? f.monthlyTuitionUSD : '0' }))}
+                  className={`mt-2 w-full py-2 rounded-xl text-xs font-bold transition ${cf.tuitionGift === '1' ? 'bg-gradient-to-br from-[#C2347A] to-[#F27BB5] text-white shadow' : 'bg-[#FFF0F6] text-[#C2347A] border border-dashed border-[#C2347A]/40'}`}
+                >
+                  {cf.tuitionGift === '1'
+                    ? isAr ? '🎁 هدية للغاليين ✓ (يظهر للطالب بدل السعر)' : '🎁 Gift ✓ (shown instead of the price)'
+                    : isAr ? '🎁 هدية للغاليين (مجانًا)' : '🎁 Gift (free)'}
+                </button>
               </div>
 
               <div>

@@ -917,9 +917,29 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
               <div className="flex items-center justify-between border-t border-gray-200 pt-3">
                 <span className="text-xs text-gray-600">{isAr ? 'الرسوم الشهرية' : 'Monthly Tuition'}</span>
                 <span className="font-bold text-base text-[#0A192F]">
-                  {tuition !== undefined ? `${formatMoney(tuition, (student as any).tuitionCurrency || siteCurrency)} / ${isAr ? 'شهر' : 'Month'}` : notSet}
+                  {(student as any).tuitionGift
+                    ? isAr ? '🎁 هدية من English Zone للغاليين' : '🎁 A gift from English Zone'
+                    : tuition !== undefined ? `${formatMoney(tuition, (student as any).tuitionCurrency || siteCurrency)} / ${isAr ? 'شهر' : 'Month'}` : notSet}
                 </span>
               </div>
+              {(student as any).course2 && ((student as any).course2.tuitionGift || typeof (student as any).course2.monthlyTuitionUSD === 'number') && (
+                <div className="flex items-center justify-between border-t border-gray-200 pt-3">
+                  <span className="text-xs text-gray-600">
+                    {isAr ? 'رسوم الدورة الثانية' : 'Second course fee'}
+                    {(student as any).course2.enrolledCourseName ? ` — ${(student as any).course2.enrolledCourseName}` : ''}
+                  </span>
+                  <span className="font-bold text-base text-[#0A192F]">
+                    {(student as any).course2.tuitionGift
+                      ? isAr ? '🎁 هدية من English Zone للغاليين' : '🎁 A gift from English Zone'
+                      : `${formatMoney((student as any).course2.monthlyTuitionUSD, (student as any).course2.tuitionCurrency || siteCurrency)} / ${isAr ? 'شهر' : 'Month'}`}
+                  </span>
+                </div>
+              )}
+              {((student as any).tuitionGift || (student as any).course2?.tuitionGift) && (
+                <p className="text-[11px] text-[#C2347A] bg-[#FFF0F6] rounded-xl p-3 leading-relaxed">
+                  {isAr ? 'هذه الدورة هدية منّا تقديرًا لاشتراكك معنا 🤍 نتمنى لك رحلة ممتعة مع الإنجليزية.' : 'This course is our gift to thank you for learning with us 🤍'}
+                </p>
+              )}
             </div>
           </div>
         )}
