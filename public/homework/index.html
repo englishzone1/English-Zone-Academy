@@ -294,10 +294,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="lesson hidden" id="cCV">Conversation<b class="ar">المحادثة – Speak with Confidence</b><span>Homework with voice recording for every lesson, and the tests</span></button>
     <button class="lesson hidden" id="cCW">Conversation: two weeks<b class="ar">المحادثة – دورة الأسبوعين</b><span>Homework with voice recording for every lecture, and the final test</span></button>
   </section>
+    <section id="hwLevelsE" class="hidden">
+    <button class="back" id="backHWe">⬅ Back</button>
+    <h2>Homework &amp; Reviews <span class="arh">الواجبات والمراجعات – المستوى الثاني</span></h2>
+    <button class="lesson" id="cLe1">A2 level 1<b class="ar">المرحلة الأولى: الوحدات 1–4 مع المراجعات</b><span>Workbook exercises: units 1–4, practical English and reviews</span></button>
+    <button class="lesson" id="cLe2">A2 level 2<b class="ar">المرحلة الثانية: الوحدات 5–8</b><span>Coming soon…</span></button>
+    <button class="lesson" id="cLe3">A2 level 3<b class="ar">المرحلة الثالثة: الوحدات 9–12</b><span>Coming soon…</span></button>
+  </section>
+  <section id="lvlE1" class="hidden">
+    <button class="back" id="backLE1">⬅ Back to Levels</button>
+    <h2>A2 level 1 <span class="arh">المستوى الثاني – المرحلة الأولى</span></h2>
+    <button class="lesson u1" id="ce1A">1A: Hello, everybody<span>Verb be (+), subject pronouns, days, numbers 0–20, vowel sounds</span></button>
+    <button class="lesson u1" id="ce1B">1B: A world of sport<span>Verb be (–) and (?), countries, numbers 21–100, consonant sounds</span></button>
+    <button class="lesson u1" id="ce1C">1C: Open your books<span>Possessive adjectives, classroom language, the alphabet</span></button>
+    <button class="lesson u1" id="cePE1">Practical English 1: A new city<span>In a hotel, checking in, Would you like…?, social English</span></button>
+    <button class="lesson rev" id="ceREV1">Can you remember…? Unit 1<span>Grammar, vocabulary, pronunciation, reading</span></button>
+    <button class="lesson u2" id="ce2A">2A: Your desk and you<span>Singular and plural nouns, things, in, on, under, final -s / -es</span></button>
+    <button class="lesson u2" id="ce2B">2B: Made in the USA<span>Adjectives, colours, very / really / quite, long and short vowels</span></button>
+    <button class="lesson u2" id="ce2C">2C: Don't worry. Be happy!<span>Imperatives, let's, feelings</span></button>
+    <button class="lesson u3" id="ce3A">3A: Great Britain?<span>Present simple (+) and (–), verb phrases, third person -s</span></button>
+    <button class="lesson u3" id="ce3B">3B: Goodbye to the office?<span>Present simple (?), jobs, /ɜː/ and /ə/</span></button>
+    <button class="lesson u3" id="ce3C">3C: Are you a 'dog person'?<span>Word order in questions, question words</span></button>
+    <button class="lesson u3" id="cePE2">Practical English 2: First weeks in London<span>Telling the time, buying a coffee, social English</span></button>
+    <button class="lesson rev" id="ceREV13">Can you remember…? Units 1–3<span>Grammar, vocabulary, pronunciation, reading</span></button>
+    <button class="lesson u4" id="ce4A">4A: Who's that in the photo?<span>Possessive 's, Whose…?, family, /ʌ/</span></button>
+    <button class="lesson u4" id="ce4B">4B: Eat, sleep, repeat<span>Prepositions of time, place and movement, daily routine</span></button>
+    <button class="lesson u4" id="ce4C">4C: Blue Zones<span>Position of adverbs, frequency, months, the letter h</span></button>
+  </section>
   <section id="levelsE" class="hidden">
     <button class="back" id="backLvE">⬅ Back</button>
     <h2>A2 Elementary <span class="arh">المستوى الثاني</span></h2>
     <div class="halves">
+    <div class="half hwh"><h3>📘 Homework <span class="arh">الواجبات</span></h3>
+    <button class="lesson hub" id="cHWe">📘 Homework &amp; Reviews<b class="ar">الواجبات والمراجعات</b><span>Workbook exercises for every lesson – Level 1, 2 and 3</span></button>
+    </div>
     <div class="half tsh"><h3>📝 Tests <span class="arh">الاختبارات</span></h3>
     <button class="lesson hub tst" id="cTSe">📝 Tests<b class="ar">الاختبارات حسب المراحل</b><span>Level 1, 2 and 3 – like the curriculum</span></button>
     <button class="lesson exam" id="cPT1e">📊 Progress Test: Units 1–6<b class="ar">الاختبار المرحلي للوحدات من الأولى إلى السادسة</b><span>Grammar, vocabulary, pronunciation, reading, writing and listening</span></button>
@@ -1881,6 +1911,377 @@ const LESSON_REV1112 = [
  ]}
 ];
 
+/* ===== A2 Elementary homework (Workbook, stage 1) ===== */
+const A2Q=s=>{const p=[];String(s).split(/(\[[^\]]*\]|\{[^}]*\})/).forEach(x=>{if(!x)return;if(x[0]==='['){p.push([x.slice(1,-1)]);}else if(x[0]==='{'){const o=x.slice(1,-1).split('/');const a=o.find(k=>/\*$/.test(k))||o[0];p.push({sel:a.replace(/\*$/,''),o:o.map(k=>k.replace(/\*$/,''))});}else p.push(x);});
+ const full=String(s).replace(/\[([^\]|]*)[^\]]*\]/g,'$1').replace(/\{([^}]*)\}/g,(m,b)=>{const o=b.split('/');return (o.find(k=>/\*$/.test(k))||o[0]).replace(/\*$/,'');});
+ return {p,e:full};};
+const A2X=(t,ea,ins,rows,o)=>{const r=Object.assign({t,ea,ins,items:rows.map(A2Q)},o||{});delete r.ex0;return r;};
+Object.assign(IMG,{e1a_tt:"img/e1a_tt.jpg",e1c_cls:"img/e1c_cls.jpg",e1c_pos:"img/e1c_pos.jpg",e2a_th:"img/e2a_th.jpg",e2a_pr:"img/e2a_pr.jpg",e2a_desk:"img/e2a_desk.jpg",e2b_pl:"img/e2b_pl.jpg",e2c_fe:"img/e2c_fe.jpg",e2c_lt:"img/e2c_lt.jpg",epe2_clk:"img/epe2_clk.jpg",e4a_ob:"img/e4a_ob.jpg",e4a_ft:"img/e4a_ft.jpg"});
+const LESSON_E1A = [
+ {name:`Grammar`, review:`Grammar: verb be (+), subject pronouns`, ex:[
+  A2X(`a. Complete the full form, then write the contraction.`,`الضمائر: I, you, he, she, it, we, they. ومع be: I am ← I'm، you are ← you're، he is ← he's، she is ← she's، it is ← it's، we are ← we're، they are ← they're.`,`Word list: she · are · they · is · are · is`,
+   [`you [are] → [you're]`,`he [is] → [he's]`,`[she] is → [she's]`,`it [is] → [it's]`,`we [are] → [we're]`,`[they] are → [they're]`],{ex0:`I am → I'm`}),
+  A2X(`b. Complete the sentences with 'm, 's, or 're.`,`I ← 'm، وhe / she / it ← 's، وyou / we / they ← 're.`,`Type 'm, 's, or 're.`,
+   [`I['m] Louise.`,`It['s] Thursday.`,`We['re] in room 317.`,`She['s] in a taxi.`,`They['re] teachers.`],{ex0:`Hello. You're in my class.`}),
+  A2X(`c. Complete the conversations with a subject pronoun (I, she, etc.) and 'm, 's, or 're.`,`اختاري الضمير المناسب للشخص ثم اختصريه مع be: Alex and Beth ← They're، Anna ← she's، Mark ← He's، you and Oliver ← we're.`,`Example: A What's your phone number? B It's 07700 900128.`,
+   [`A How are you? B [I'm] fine, thanks.`,`Alex and Beth are students. [They're] at university in London.`,`A Is Anna in your salsa class? B No, [she's] in my English class!`,`Hi! I'm Monika. [You're] my partner.`,`This is Mark. [He's] your teacher.`,`A Are you and Oliver in Class 2? B No, [we're] in Class 3.`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: vowel sounds, word stress`, ex:[
+  A2X(`a. Write the words in the chart: which sound is it?`,`الأصوات: fish /ɪ/ قصير، tree /iː/ طويل، cat /æ/، egg /e/، train /eɪ/، bike /aɪ/. انظري إلى الحرف الغامق في الكلمة.`,`Choose the sound for the bold letters. Example: meet → tree`,
+   [`fine → {fish/tree/cat/egg/train/bike*}`,`six → {fish*/tree/cat/egg/train/bike}`,`man → {fish/tree/cat*/egg/train/bike}`,`ten → {fish/tree/cat/egg*/train/bike}`,`eight → {fish/tree/cat/egg/train*/bike}`,`three → {fish/tree*/cat/egg/train/bike}`,`well → {fish/tree/cat/egg*/train/bike}`,`nice → {fish/tree/cat/egg/train/bike*}`,`in → {fish*/tree/cat/egg/train/bike}`,`thanks → {fish/tree/cat*/egg/train/bike}`,`day → {fish/tree/cat/egg/train*/bike}`]),
+  A2X(`c. Which syllable is stressed?`,`المقطع المنبور هو الذي نقوله بقوة أكبر. مثال: SAND-wich.`,`Choose the correct stress (CAPITALS = stressed).`,
+   [`tennis → {TEN-nis*/ten-NIS}`,`eighteen → {EIGH-teen/eigh-TEEN*}`,`thirteen → {THIR-teen/thir-TEEN*}`,`basketball → {BAS-ket-ball*/bas-KET-ball/bas-ket-BALL}`,`goodbye → {GOOD-bye/good-BYE*}`,`email → {E-mail*/e-MAIL}`,`internet → {IN-ter-net*/in-TER-net/in-ter-NET}`,`computer → {COM-pu-ter/com-PU-ter*/com-pu-TER}`,`hotel → {HO-tel/ho-TEL*}`])
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: days of the week, numbers 0–20`, ex:[
+  A2X(`a. Complete the days of the week.`,`أيام الأسبوع تبدأ دائمًا بحرف كبير: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.`,`Write the whole day. Example: S _ _ u _ _ a _ → Saturday`,
+   [`S _ _ d _ _ → [Sunday]`,`Th _ _ s _ _ y → [Thursday]`,`M _ _ d _ _ → [Monday]`,`F _ _ d _ _ → [Friday]`,`W _ _ n _ _ d _ _ → [Wednesday]`,`T _ _ s _ _ y → [Tuesday]`]),
+  A2X(`b. Continue the series.`,`انتبهي للقفزة بين الأعداد: مرة 1 ومرة 2.`,`Example: five, six, seven, eight, nine, ten`,
+   [`six, eight, ten, [twelve], [fourteen], [sixteen]`,`sixteen, seventeen, [eighteen], [nineteen], [twenty]`,`five, seven, nine, [eleven], [thirteen], [fifteen]`]),
+  A2X(`c. Look at Blanca's timetable. Complete the sentences with days of the week or numbers.`,`المربعات الرمادية هي الحصص. عدّي المربعات الرمادية في كل عمود (M=Monday, T=Tuesday, W=Wednesday, Th=Thursday, F=Friday, S=Saturday).`,`Example: I have three classes on Monday.`,
+   [`I have six classes on [Tuesday].`,`I have [eight] classes on Wednesday.`,`I have five classes on [Thursday].`,`I have [four] classes on Friday.`,`I have two classes on [Saturday].`],{pics:[`e1a_tt`],bigpic:1}),
+  A2X(`d. Complete the words with a, e, i, o, or u.`,`عبارات التعارف: Hello, I'm… / Nice to meet you. / Nice to meet you, too. / See you on Monday. / Bye. / Goodbye.`,`Type the missing vowels.`,
+   [`Hell[o]. [I]'m Lola. Y[ou]'re in my English cl[a]ss.`,`Oh! N[i]c[e] to m[ee]t y[ou], Lola.`,`N[i]c[e] to m[ee]t y[ou], too.`,`Well, s[ee] y[ou] on M[o]nd[a]y, Lola.`,`No, the cl[a]ss is on T[ue]sd[a]y, not M[o]nd[a]y!`,`By[e].`,`G[oo]dby[e].`])
+ ]}
+];
+const LESSON_E1B = [
+ {name:`Vocabulary`, review:`Vocabulary: countries, numbers 21–100`, ex:[
+  A2X(`a. Complete the chart with countries and nationalities.`,`الدولة ثم الجنسية: Australia → Australian، China → Chinese، France → French، Switzerland → Swiss. وكلاهما يبدأ بحرف كبير.`,`Example: Argentina → Argentinian`,
+   [`[Australia] → Australian`,`Brazil → [Brazilian]`,`[China] → Chinese`,`England → [English]`,`[France] → French`,`Ireland → [Irish]`,`[Mexico] → Mexican`,`Poland → [Polish]`,`[Switzerland] → Swiss`,`Türkiye → [Turkish]`,`[Vietnam|Viet Nam] → Vietnamese`]),
+  A2X(`b. Complete the sentences with a country or a nationality.`,`بعد He's / She's / It's نكتب الجنسية (Japanese)، وبعد from نكتب اسم الدولة (from Hungary).`,`Examples: Omar and Laila are from Egypt. They're Egyptian. · Bratwurst is German. It's from Germany.`,
+   [`Aki is from Japan. He's [Japanese].`,`My friends are Hungarian. They're from [Hungary].`,`Chloe is from the USA. She's [American].`,`Fiat cars are Italian. They're from [Italy].`,`Gazpacho is from Spain. It's [Spanish].`,`We're Scottish. We're from [Scotland].`,`Ivana is from Russia. She's [Russian].`,`I'm Czech. I'm from the [Czech Republic].`]),
+  A2X(`c. Complete the sentences with a continent.`,`القارات: Asia, Europe, Africa, North America, South America, Australasia, Antarctica.`,`Example: India is in Asia.`,
+   [`Argentina is in [South America].`,`Poland is in [Europe].`,`Nigeria is in [Africa].`,`The USA is in [North America].`,`Sydney is in [Australasia|Australia].`,`The South Pole is in [Antarctica].`]),
+  A2X(`d. Write the numbers in words.`,`العشرات: twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety، ونضع شرطة (-) بين العشرات والآحاد: ninety-four.`,`Example: Spain 94 → ninety-four`,
+   [`France 83 → [eighty-three]`,`Scotland 51 → [fifty-one]`,`Ireland 27 → [twenty-seven]`,`the USA 52 → [fifty-two]`,`Japan 44 → [forty-four]`,`Türkiye 36 → [thirty-six]`,`the Czech Republic 28 → [twenty-eight]`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: /ə/, /tʃ/, /ʃ/, /dʒ/, word stress`, ex:[
+  A2X(`a. Which syllable has the /ə/ sound?`,`الصوت /ə/ ضعيف وقصير ويأتي في المقطع غير المنبور، مثل: A-fri-ca.`,`Choose the syllable with /ə/. Example: A|fri|ca → ca`,
+   [`Chi|na → {Chi/na*}`,`Ger|ma|ny → {Ger/ma*/ny}`,`Ire|land → {Ire/land*}`,`Eu|rope → {Eu/rope*}`,`Po|land → {Po/land*}`,`I|ta|ly → {I/ta*/ly}`,`Ja|pan → {Ja*/pan}`]),
+  A2X(`c. Which word has a different sound?`,`sh في shower = /ʃ/، وch في chess = /tʃ/، وj في jazz = /dʒ/. ركّزي على الحروف الغامقة.`,`Example: shower – Polish, Egyptian, Swiss → Swiss`,
+   [`chess /tʃ/: Czech, English, French → {Czech/English*/French}`,`shower /ʃ/: Turkish, Russian, Chinese → {Turkish/Russian/Chinese*}`,`jazz /dʒ/: Spanish, Japanese, Argentinian → {Spanish*/Japanese/Argentinian}`])
+ ]},
+ {name:`Grammar`, review:`Grammar: verb be (–) and [?]`, ex:[
+  A2X(`a. Re-order the words to make questions.`,`في السؤال نقدّم الفعل be على الفاعل: Are you…? Is he…? وكلمة السؤال (Where, What) تأتي أولًا.`,`Example: your / 's / name / What → What's your name?`,
+   [`she / Where / 's / from → [Where's she from?|Where is she from?]`,`America / from / they / South / Are → [Are they from South America?]`,`Spain / you / Are / from → [Are you from Spain?]`,`from / he / Egypt / Is → [Is he from Egypt?]`,`five / room / we / Are / in → [Are we in room five?]`]),
+  A2X(`b. Match these answers to the questions in a.`,`اقرئي كل جواب وابحثي عن السؤال المناسب له (رقم السؤال من 1 إلى 6).`,`Questions: 1 What's your name? 2 Where's she from? 3 Are they from South America? 4 Are you from Spain? 5 Is he from Egypt? 6 Are we in room five? Example: e Michael. → 1`,
+   [`a Yes, he is. → {2/3/4/5*/6}`,`b She's from Italy. → {2*/3/4/5/6}`,`c No, I'm not. → {2/3/4*/5/6}`,`d Yes, they are. → {2/3*/4/5/6}`,`f No, we aren't. → {2/3/4/5/6*}`]),
+  A2X(`c. Complete B's sentences.`,`نصحّح الجملة: النفي أولًا ثم الصحيح: It isn't in Hungary, it's in the Czech Republic.`,`Example: A Prague is in Hungary. B It isn't in Hungary, it's in the Czech Republic.`,
+   [`A He's German. B [He isn't German, he's|He's not German, he's] Swiss.`,`A Istanbul and Ankara are in Egypt. B [They aren't in Egypt, they're in|They're not in Egypt, they're in] Türkiye.`,`A Sophie is British. B [She isn't British, she's|She's not British, she's] American.`,`A Parmesan is from France. B [It isn't from France, it's from|It's not from France, it's from] Italy.`,`A You're Scottish. B [I'm not Scottish, I'm] Irish.`,`A The tango is Brazilian. B [It isn't Brazilian, it's|It's not Brazilian, it's] Argentinian.`]),
+  A2X(`d. Complete the conversation. Write the questions.`,`اقرئي جواب B لتعرفي السؤال: No, I'm not American ← Are you American?`,`Example: A What's your name? B My name's Dani.`,
+   [`A [Are you American?] B No, I'm not American.`,`A Where [are you from?] B I'm from Guadalajara in Mexico.`,`A [Are you a student?] B Yes, I am. I'm a student at a language school.`,`A [Where is your teacher from?|Where's your teacher from?] B My teacher is from the UK. Her name's Fiona.`,`A [Is she English?] B No, she isn't English. She's Scottish.`])
+ ]}
+];
+const LESSON_E1C = [
+ {name:`Vocabulary`, review:`Vocabulary: classroom language`, ex:[
+  A2X(`a. Look at the pictures. Complete the words.`,`أشياء الصف: chair كرسي، door باب، board لوح، computer حاسوب، desk مكتب، table طاولة.`,`Example: 1 a chair`,
+   [`2 a d[oor]`,`3 a b[oard]`,`4 a c[omputer]`,`5 a d[esk]`,`6 a t[able]`],{pics:[`e1c_cls`]}),
+  A2X(`b. Match 1–12 to a–l to make classroom phrases.`,`اختاري التكملة التي تعطي جملة يقولها المعلم في الصف. مثال: Answer the questions، Close the door.`,`a your books, please · b to page 25 · c the text · d exercise c · e down · g your phone · i at the board · j up · k in pairs · l and repeat. Examples: Answer → h, Close → f`,
+   [`Do → {a/b/c/d*/e/g/i/j/k/l}`,`Go → {a/b*/c/d/e/g/i/j/k/l}`,`Listen → {a/b/c/d/e/g/i/j/k/l*}`,`Open → {a*/b/c/d/e/g/i/j/k/l}`,`Read → {a/b/c*/d/e/g/i/j/k/l}`,`Sit → {a/b/c/d/e*/g/i/j/k/l}`,`Stand → {a/b/c/d/e/g/i/j*/k/l}`,`Turn off → {a/b/c/d/e/g*/i/j/k/l}`,`Look → {a/b/c/d/e/g/i*/j/k/l}`,`Work → {a/b/c/d/e/g/i/j/k*/l}`]),
+  A2X(`c. Complete the classroom language sentences.`,`جمل مفيدة في الصف: Sorry, I'm late. / Can I have a copy, please? / How do you spell it? / What page is it? / Can you repeat that, please? / I don't know.`,`Example: I don't understand.`,
+   [`S[orry], I'm late.`,`Can I h[ave] a copy, pl[ease]?`,`How do you sp[ell] it?`,`Wh[at] page is it?`,`H[ow] do you say 'holnap' in English?`,`C[an] you help me, pl[ease]?`,`Sorry, can you r[epeat] that, pl[ease]?`,`I don't kn[ow].`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: /əʊ/, /uː/, /ɑː/, the alphabet`, ex:[
+  A2X(`a. Which word has a different vowel sound?`,`phone /əʊ/ مثل go، وboot /uː/ مثل two، وcar /ɑː/ مثل answer.`,`Example: phone – know, don't, north → north`,
+   [`boot: two, south, you → {two/south*/you}`,`car: Asia, France, answer → {Asia*/France/answer}`,`phone: go, close, do → {go/close/do*}`]),
+  A2X(`c. Which letter has a different vowel sound?`,`أسماء الحروف: A, H, J, K صوت train؛ B, C, D, E, G, P, T, V صوت tree؛ Q, U, W صوت boot؛ F, L, M, N, S, X, Z صوت egg؛ I, Y صوت bike؛ O صوت phone.`,`Example: train – H, J, G → G`,
+   [`tree: C, P, S → {C/P/S*}`,`boot: Q, U, O → {Q/U/O*}`,`egg: F, A, M → {F/A*/M}`,`bike: E, I, Y → {E*/I/Y}`])
+ ]},
+ {name:`Grammar`, review:`Grammar: possessive adjectives`, ex:[
+  A2X(`a. Complete the chart.`,`ضمير الفاعل ← صفة الملكية: I → my، you → your، he → his، she → her، it → its، we → our، they → their.`,`Example: I → my`,
+   [`[you] → your`,`he → [his]`,`[she] → her`,`[it] → its`,`we → [our]`,`you → [your]`,`[they] → their`]),
+  A2X(`b. Complete the sentences with a possessive adjective.`,`انظري إلى الشخص في الجملة: Edward ← His، We ← Our، I ← My، restaurant ← Its، They ← Their.`,`Example: Her name's Daria.`,
+   [`[His] name's Edward. He's from Australia.`,`We're students. [Our] teacher's from the USA.`,`I'm Japanese. [My] family is from Osaka.`,`It's an Italian restaurant. [Its] name is La Dolce Vita.`,`A What's [your] phone number? B My mobile number? It's 07700 900671.`,`They're Irish. [Their] surname's O'Neill.`]),
+  A2X(`c. Look at the pictures. Write sentences with possessive adjectives.`,`نكتب: It's + صفة الملكية + الشيء. مثال: It's my phone.`,`Example: 1 (I) It's my phone.`,
+   [`2 (you) It's your [book].`,`3 (Simon) It's [his bike|Simon's bike].`,`4 (We) [It's our classroom.]`,`5 (Rosie) [It's her chair.|It's Rosie's chair.]`,`6 (Mark and Maria) [It's their pizza.]`,`7 (I) [It's my laptop.|It's my computer.]`,`8 (You and your family) [It's your house.]`],{pics:[`e1c_pos`]}),
+  A2X(`d. Choose the correct word.`,`you ضمير فاعل (Where are you from? / How old are you?)، وyour صفة ملكية قبل اسم (your surname, your address).`,`Example: What's your first name?`,
+   [`A What's {you/your*} surname? B Braga.`,`A Where are {you*/your} from? B I'm from São Paulo.`,`A What's {you/your*} address? B Avenida Paulista, 9800.`,`A What's {you/your*} postcode? B 01311-300.`,`A What's {you/your*} email address? B gisele246@mail.com.`,`A What's {you/your*} phone number? B 35233788.`,`A How old are {you*/your}? B I'm 28.`])
+ ]}
+];
+const LESSON_EPE1 = [
+ {name:`Vocabulary`, review:`Vocabulary: in a hotel`, ex:[
+  A2X(`1. Complete the words.`,`في الفندق: lift مصعد، single room غرفة لشخص، double room غرفة لشخصين، bar، Reception الاستقبال، ground floor الطابق الأرضي.`,`Pictures: 1 lift · 2 one bed · 3 two people in a bed · 4 a drink · 5 a desk with a person · 6 the bottom floor of a building. Example: the lift`,
+   [`a s[ingle] room`,`a d[ouble] room`,`the b[ar]`,`R[eception]`,`the gr[ound] fl[oor]`])
+ ]},
+ {name:`Checking in`, review:`Practical English: checking in`, ex:[
+  A2X(`2a. Complete the sentences with words from the list.`,`عبارات تسجيل الدخول في الفندق: Can you sign here? / The lift is over there. / Can you spell your surname? / Here's your key. / Just a moment.`,`are · key · lift · moment · sign · spell · you. Example: I have a reservation for three nights.`,
+   [`Can you [sign] here, please?`,`The [lift] is over there.`,`Thank [you].`,`Can you [spell] your surname, please?`,`Here's your [key].`,`Just a [moment].`]),
+  A2X(`2b. Complete the conversation with the phrases in a.`,`رتّبي الجمل حسب ما يحدث في الاستقبال: تهجئة الاسم ← جواز السفر ← التوقيع ← المفتاح ← المصعد.`,`Example: B Hi. I have a reservation for three nights. My name is Carl Zimmerman.`,
+   [`A [Can you spell your surname, please?] B Yes, it's Z-I-M-M-E-R-M-A-N.`,`A Can I have your passport, please? B [Just a moment.] Here you go.`,`A Thank you. [Can you sign here, please?] B Sure.`,`A Thank you. [Here's your key.] It's room 403, on the fourth floor.`,`A [The lift is over there.] Would you like a map of Glasgow?`,`A Here you are. Enjoy your stay, Mr Zimmerman. B [Thank you.]`])
+ ]},
+ {name:`Would you like…?`, review:`Practical English: Would you like…?`, ex:[
+  A2X(`3. Look at the pictures. Complete the conversations.`,`العرض: Would you like a / an …? والجواب: Yes, please. ✓ أو No, thanks. ✗ (نستخدم an قبل صوت متحرك: an orange juice).`,`Example: A Would you like a coffee? (✓) B Yes, please.`,
+   [`(orange juice ✗) A [Would you like an orange juice?] B [No, thanks.|No, thank you.]`,`(Coke ✗) A [Would you like a Coke?] B [No, thanks.|No, thank you.]`,`(tea ✓) A [Would you like a tea?] B [Yes, please.]`,`(mineral water ✓) A [Would you like a mineral water?] B [Yes, please.]`,`(hot chocolate ✗) A [Would you like a hot chocolate?] B [No, thanks.|No, thank you.]`])
+ ]},
+ {name:`Social English`, review:`Practical English: social English`, ex:[
+  A2X(`4. Complete the missing words in the conversations.`,`عبارات اجتماعية: Thank you. – You're welcome. / Can I take a photo? – Sure. / Are you on holiday? – No, I'm a student. / What do you think of…? – I like it.`,`Example: A You're Spanish, right? B Yes, I am.`,
+   [`A Th[ank] you. B You're w[elcome].`,`A C[an] I take a photo? B S[ure].`,`A Are you on h[oliday]? B No, I'm a st[udent].`,`A What do you th[ink] of Glasgow? B It's nice. I l[ike] it.`])
+ ]}
+];
+const LESSON_EREV1 = [
+ {name:`Grammar`, review:`Grammar: review of unit 1`, ex:[
+  A2X(`1. Complete the sentences with one word.`,`راجعي: be (am / is / are) في المثبت والنفي والسؤال، وصفات الملكية (my, your…).`,`Example: Are you from France?`,
+   [`Milan [isn't|is not] in the south of Italy. It's in the north.`,`Please turn off [your] phone.`,`They [aren't|are not] from New Zealand. They're Australian.`,`I'm 19. How old are [you]?`,`[Is] your teacher English or American?`])
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: review of unit 1`, ex:[
+  A2X(`2. Which word is different?`,`ابحثي عن الكلمة التي لا تنتمي للمجموعة (يوم، عدد، دولة، جنسية، أشياء الصف…).`,`Example: Monday, Wednesday, France, Saturday → France`,
+   [`four, nineteen, eleven, today → {four/nineteen/eleven/today*}`,`thirteen, forty, seventy, ninety → {thirteen*/forty/seventy/ninety}`,`Polish, Mexico, Italy, Russia → {Polish*/Mexico/Italy/Russia}`,`China, Europe, Spain, Türkiye → {China/Europe*/Spain/Türkiye}`,`Japanese, Irish, Swiss, Germany → {Japanese/Irish/Swiss/Germany*}`,`listen, understand, answer, door → {listen/understand/answer/door*}`,`desk, repeat, table, chair → {desk/repeat*/table/chair}`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: review of unit 1`, ex:[
+  A2X(`3. Which word has a different sound?`,`انتبهي للحروف الغامقة: tree /iː/، train /eɪ/، bike /aɪ/، phone /əʊ/، computer /ə/، jazz /dʒ/.`,`Example: tree – he, hi, please, meet → hi`,
+   [`train: bye, eight, say, they → {bye*/eight/say/they}`,`bike: I, five, his, my → {I/five/his*/my}`,`phone: do, know, mobile, Poland → {do*/know/mobile/Poland}`,`computer: Asia, Ireland, Saturday, table → {Asia/Ireland/Saturday/table*}`,`jazz: German, go, Japan, page → {German/go*/Japan/page}`])
+ ]},
+ {name:`Grammar & Vocabulary`, review:`Grammar & Vocabulary: review of unit 1`, ex:[
+  A2X(`4. Read about the people. Choose a, b, or c.`,`اقرئي النص كاملًا أولًا، ثم اختاري الكلمة التي تناسب الجملة قواعديًا (is / are / am، Her / Their / My…).`,`CLASS A: This is Suki Ito. (1) ___ a student from Yokohama in Japan. Yokohama (2) ___ a city south of Tokyo. Suki is 25. (3) ___ email address is s.ito@mail.com. Enzo and Vitor (4) ___ students, too. They're (5) ___, from Salvador in the east of the country. (6) ___ surname is Oliveira. (7) ___ name is Susan McGuirre. I'm an English teacher, but I (8) ___ English. I'm from Edinburgh in (9) ___. Suki, Enzo and Vitor are my students, and (10) ___ very good! — Example: (1) She's`,
+   [`(2) {am/is*/are}`,`(3) {Her*/His/Its}`,`(4) {am/is/are*}`,`(5) {Spain/Brazilian*/Brazil}`,`(6) {Their*/Your/His}`,`(7) {I/Her/My*}`,`(8) {'m not*/not be/am no}`,`(9) {Scotland*/Irish/Scottish}`,`(10) {he's/they're*/she's}`])
+ ]}
+];
+const LESSON_E2A = [
+ {name:`Vocabulary`, review:`Vocabulary: things, in, on, under`, ex:[
+  A2X(`a. Look at the pictures and complete the words.`,`أشياء يومية: tissue منديل، earphones سماعات، mask كمامة، calendar تقويم، scissors مقص، tablet جهاز لوحي، coin عملة معدنية، magazine مجلة.`,`Example: 1 a file`,
+   [`2 a t[issue]`,`3 ea[rphones]`,`4 a m[ask]`,`5 a c[alendar]`,`6 sc[issors]`,`7 a t[ablet]`,`8 a c[oin]`,`9 a m[agazine]`],{pics:[`e2a_th`]}),
+  A2X(`b. Complete the sentences with in, on, or under.`,`in داخل الشيء، on فوق سطحه، under تحته.`,`Example: Your glasses are on the newspaper.`,
+   [`My laptop is [in] my bag.`,`Her headphones are [under] the table.`,`Your pencil is [under] your notebook.`,`His watch is [on] the desk.`,`My identity card is [in] my wallet.`],{pics:[`e2a_pr`]})
+ ]},
+ {name:`Grammar`, review:`Grammar: singular and plural nouns`, ex:[
+  A2X(`a. Write It's + a / an.`,`نستخدم an قبل الكلمة التي تبدأ بصوت متحرك (a, e, i, o, u): an umbrella, an email، وa قبل غيرها.`,`Examples: It's a charger. · It's an umbrella.`,
+   [`[It's a] piece of paper.`,`[It's an] identity card.`,`[It's a] tablet.`,`[It's an] email.`,`[It's a] lamp.`,`[It's a] debit card.`]),
+  A2X(`b. Write each word in its plural form.`,`الجمع: أغلب الكلمات + s (keys)، بعد s, ss, ch, sh, x نضيف es (classes, watches)، وإذا انتهت بحرف ساكن + y نحذف y ونضيف ies (countries).`,`Examples: book → books · address → addresses · city → cities`,
+   [`class → [classes]`,`country → [countries]`,`diary → [diaries]`,`dictionary → [dictionaries]`,`key → [keys]`,`pencil → [pencils]`,`photo → [photos]`,`sandwich → [sandwiches]`,`ticket → [tickets]`,`watch → [watches]`,`window → [windows]`]),
+  A2X(`c. Complete the chart.`,`جموع شاذة لا تأخذ s: man → men، woman → women، person → people، child → children.`,`Singular → Plural`,
+   [`man → [men]`,`[woman] → women`,`person → [people]`,`[child] → children`]),
+  A2X(`d. Complete the sentences with a word from the chart in c.`,`بعد a نستخدم المفرد (a man)، وبعد الأعداد مثل two, six نستخدم الجمع (two children).`,`Example: Amara is a very nice person.`,
+   [`My English teacher is a [man]. His name's William.`,`I have two [children]. They're three and six years old.`,`The lift is for six [people], not seven.`,`There are eight men and six [women] in my salsa class.`]),
+  A2X(`e-A. Look at the picture. What are the things?`,`للمفرد: It's a / an…، وللجمع: They're… (بدون a).`,`Example: 1 It's a phone.`,
+   [`2 They're [dictionaries].`,`3 [It's a charger.]`,`4 [They're magazines.]`,`5 [They're glasses.]`,`6 [It's a pen.|It's a pencil.]`],{pics:[`e2a_desk`]}),
+  A2X(`e-B. Where are the things?`,`المفرد is والجمع are، ثم in / on / under + the…`,`Example: 1 The phone is on the book.`,
+   [`2 The dictionaries are [on the desk.]`,`3 The charger [is under the desk.]`,`4 [The magazines are in the bag.]`,`5 [The glasses are on the laptop.]`,`6 [The pen is in the notebook.|The pencil is in the notebook.|The pen is under the notebook.|The pencil is under the notebook.]`],{pics:[`e2a_desk`]})
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: final -s and -es`, ex:[
+  A2X(`a. Which word ends in /ɪz/?`,`نلفظ النهاية /ɪz/ (مقطع إضافي) بعد أصوات s, z, ʃ, tʃ, dʒ: purses, classes, watches.`,`Example: coins, wallets, purses → purses`,
+   [`classes, files, scissors → {classes*/files/scissors}`,`photos, watches, headphones → {photos/watches*/headphones}`,`tissues, pens, sandwiches → {tissues/pens/sandwiches*}`,`magazines, glasses, newspapers → {magazines/glasses*/newspapers}`])
+ ]}
+];
+const LESSON_E2B = [
+ {name:`Vocabulary`, review:`Vocabulary: colours, adjectives, modifiers`, ex:[
+  A2X(`a. Complete the colours.`,`الألوان: pink وردي، brown بني، purple بنفسجي، silver فضي، grey رمادي، blue أزرق، gold ذهبي، white أبيض، yellow أصفر.`,`Write the whole colour. Example: o r a n g e → orange`,
+   [`p _ n _ → [pink]`,`b _ o _ n → [brown]`,`p _ r _ l _ → [purple]`,`s _ l _ e _ → [silver]`,`g _ e _ → [grey]`,`b _ u _ → [blue]`,`g _ l _ → [gold]`,`w _ i _ e → [white]`,`y _ l _ o _ → [yellow]`]),
+  A2X(`b. Write the opposite adjectives.`,`الأضداد: dark ↔ light، low ↔ high، tall ↔ short، full ↔ empty، rich ↔ poor، wrong ↔ right، slow ↔ fast، weak ↔ strong، easy ↔ difficult.`,`Examples: ugly → beautiful · safe → dangerous`,
+   [`dark → [light]`,`low → [high]`,`tall → [short]`,`full → [empty]`,`small → [big|large]`,`rich → [poor]`,`new → [old]`,`wrong → [right|correct]`,`bad → [good]`,`slow → [fast|quick]`,`weak → [strong]`,`the same → [different]`,`easy → [difficult|hard]`]),
+  A2X(`c. Complete the sentences with the opposite adjectives and the word in brackets.`,`نكتب الكلمة بين القوسين (quite / really / very) ثم الصفة المعاكسة: not very expensive → quite cheap.`,`Example: The sandwiches aren't very expensive. (quite) They're quite cheap.`,
+   [`This pizza isn't very hot. (really) It's [really cold].`,`The windows are quite dirty. (very) They aren't [very clean].`,`Your children aren't very old. (quite) They're [quite young].`,`That film isn't very good. (really) It's [really bad].`,`This book is quite short. (very) It isn't [very long].`])
+ ]},
+ {name:`Grammar`, review:`Grammar: adjectives`, ex:[
+  A2X(`a. Are the phrases in bold right or wrong? Write the correct phrase.`,`الصفة في الإنجليزية تأتي قبل الاسم (a big house) ولا تأخذ s في الجمع (young women).`,`Write the correct phrase. If it is right, copy it. Example: It's a day long. → a long day`,
+   [`They're good photos. → [good photos]`,`It's a house big. → [a big house]`,`They're magazines old. → [old magazines]`,`It's a new phone. → [a new phone]`,`It's an empty room. → [an empty room]`,`They're watches expensive. → [expensive watches]`,`They're white headphones. → [white headphones]`,`They're youngs women. → [young women]`]),
+  A2X(`b. Put the words in the correct order.`,`الترتيب: الفاعل + be + (very / really / quite) + الصفة، أو a / an + صفة + اسم.`,`Example: really / We / are / hungry → We are really hungry.`,
+   [`expensive / an / That's / phone → [That's an expensive phone.]`,`quite / My / long / hair / is → [My hair is quite long.]`,`new / they / Are / students → [Are they new students?]`,`boots / really / Your / dirty / are → [Your boots are really dirty.]`,`city / It / a / new / is → [It is a new city.|It's a new city.]`,`very / book / good / That / isn't / a → [That isn't a very good book.]`,`near / house / quite / is / His → [His house is quite near.]`]),
+  A2X(`c. Look at the pictures. Complete the sentences. Use two words from the lists. Add a / an where necessary.`,`Nouns: animals, building, cars, city, people · Adjectives: beautiful, dangerous, fast, rich, tall. مع الاسم المفرد نضيف a / an.`,`Example: 1 Egypt is a hot country.`,
+   [`2 Venice is [a beautiful city].`,`3 Lamborghinis are [fast cars].`,`4 Crocodiles are [dangerous animals].`,`5 Beverly Hills is a place for [rich people].`,`6 Merdeka 118, in Kuala Lumpur, Malaysia, is [a tall building|a very tall building|a really tall building].`],{pics:[`e2b_pl`]}),
+  A2X(`d. Write sentences with quite or very.`,`Antonio: 25 years, 2 metres · Rita: 75 years, 1 metre 50 · Oscar: 95 years, 1 metre 80. استخدمي quite للدرجة المتوسطة وvery للدرجة الكبيرة.`,`Age (old / young) – Example: Antonio is quite young.`,
+   [`Rita is quite [old].`,`Oscar is [very old].`,`Antonio [is very tall].`,`Rita [is quite short].`,`Oscar [is quite tall].`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: long and short vowel sounds`, ex:[
+  A2X(`a. Make phrases with an adjective and a noun with the same vowel sound.`,`Adjectives: black, fast, good, green, hot, new, short · Nouns: book, cat, charger, dogs, jeans, shoes, story. مع الاسم المفرد نضيف a.`,`Example: fish → a big city`,
+   [`tree /iː/ → [green jeans]`,`cat /æ/ → [a black cat]`,`car /ɑː/ → [a fast charger]`,`clock /ɒ/ → [hot dogs]`,`horse /ɔː/ → [a short story]`,`bull /ʊ/ → [a good book]`,`boot /uː/ → [new shoes]`])
+ ]}
+];
+const LESSON_E2C = [
+ {name:`Vocabulary`, review:`Vocabulary: feelings`, ex:[
+  A2X(`a. Complete the adjectives with the missing vowels.`,`المشاعر: thirsty عطشان، happy سعيد، cold بردان، sad حزين، stressed متوتر، bored ملول، hot حرّان، hungry جائع، tired متعب، worried قلق، frightened خائف.`,`Write the whole word. Example: _ ngry → angry`,
+   [`th _ rsty → [thirsty]`,`h _ ppy → [happy]`,`c _ ld → [cold]`,`s _ d → [sad]`,`str _ ss _ d → [stressed]`,`b _ r _ d → [bored]`,`h _ t → [hot]`,`h _ ngry → [hungry]`,`t _ r _ d → [tired]`,`w _ rr _ _ d → [worried]`,`fr _ ght _ n _ d → [frightened]`]),
+  A2X(`b. Look at the pictures. Complete the sentences with angry, thirsty, happy, cold, sad, stressed.`,`انظري إلى وجه الشخص وما يفعله لتعرفي شعوره.`,`Example: 1 He's stressed.`,
+   [`2 She's [thirsty].`,`3 They're [sad].`,`4 He's [angry].`,`5 They're [happy].`,`6 She's [cold].`],{pics:[`e2c_fe`]}),
+  A2X(`c. Complete the sentences with the correct form of be and bored, hot, hungry, tired, worried, frightened.`,`نكتب be المناسبة (am / is / are أو المختصرة 'm / 's / 're) ثم الصفة.`,`Example: My mother is in hospital. We're worried.`,
+   [`Let's go home. It's very late and I [am tired|'m tired].`,`That's a very big dog. I [am frightened|'m frightened].`,`It's 40°C. He [is hot|'s hot].`,`The class is very long. They [are bored|'re bored].`,`It's time for lunch. She [is hungry|'s hungry].`])
+ ]},
+ {name:`Grammar`, review:`Grammar: imperatives, let's`, ex:[
+  A2X(`a. Match the sentences to the pictures.`,`Let's + فعل = اقتراح نفعله معًا، وLet's not + فعل = اقتراح بعدم فعل شيء.`,`Let's go there. · Let's not eat here. · Let's open the window. · Let's sit here. · Let's stop here. Example: 1 Let's go home.`,
+   [`2 [Let's stop here.]`,`3 [Let's sit here.]`,`4 [Let's not eat here.]`,`5 [Let's go there.]`,`6 [Let's open the window.]`],{pics:[`e2c_lt`]}),
+  A2X(`b. Complete the phrases with positive (+) or negative (–) imperatives.`,`الأمر المثبت = الفعل فقط (Answer)، والمنفي = Don't + الفعل (Don't do).`,`answer · cross · do · read · stop · turn. Examples: Look at the board. (+) · Don't close the door. (–)`,
+   [`[Answer] the questions. (+)`,`[Stop] talking! (+)`,`[Don't do] exercise b. (–)`,`[Turn] off your phone. (+)`,`[Don't read] the text. (–)`,`[Don't cross] the road there. (–)`]),
+  A2X(`c. Complete the conversations with a suggestion or an imperative.`,`suggestion = Let's…، وimperative = الفعل مباشرة. Phrases: close the door · go on holiday · go home · go to a restaurant · have a drink.`,`Examples: A I'm bored. (suggestion) B Let's watch TV. · A I'm hot. (imperative) B Open a window.`,
+   [`A I'm hungry! (suggestion) B [Let's go to a restaurant.]`,`A I'm cold. (imperative) B [Close the door.]`,`A I'm stressed. (suggestion) B [Let's go on holiday.]`,`A I'm thirsty. (imperative) B [Have a drink.]`,`A I'm tired. (suggestion) B [Let's go home.]`])
+ ]}
+];
+const LESSON_E3A = [
+ {name:`Vocabulary`, review:`Vocabulary: verb phrases`, ex:[
+  A2X(`a. Choose the correct verb.`,`عبارات فعلية ثابتة: take an umbrella، do exercise، say sorry، like animals، read a book، want a coffee، study history.`,`Example: go / play tennis → play`,
+   [`{take*/wear} an umbrella`,`{do*/make} exercise`,`{say*/speak} sorry`,`{like*/live} animals`,`{read*/watch} a book`,`{do/want*} a coffee`,`{work/study*} history`]),
+  A2X(`b. Match the verbs and nouns to make verb phrases.`,`a housework · b TV · c a car · d mineral water · e to the cinema · g in a flat · h glasses.`,`Example: need → f a new passport`,
+   [`drink → {a/b/c/d*/e/g/h}`,`wear → {a/b/c/d/e/g/h*}`,`go → {a/b/c/d/e*/g/h}`,`live → {a/b/c/d/e/g*/h}`,`do → {a*/b/c/d/e/g/h}`,`watch → {a/b*/c/d/e/g/h}`,`drive → {a/b/c*/d/e/g/h}`]),
+  A2X(`c. Complete the verb phrases.`,`الصور: جدة تطبخ، شاب يعزف الغيتار، امرأة تعمل في مكتب، فتاة تستمع للموسيقى، ولد يكتب واجبه، رجل يسقي حديقته، طفلة تأكل الخضار، رجل يقول Guten Tag.`,`Example: 1 cook dinner`,
+   [`pl[ay] the g[uitar]`,`w[ork] in an o[ffice]`,`l[isten] to m[usic]`,`d[o] h[omework]`,`h[ave] a g[arden]`,`e[at] v[egetables]`,`sp[eak] Ge[rman]`])
+ ]},
+ {name:`Grammar`, review:`Grammar: present simple (+) and (–)`, ex:[
+  A2X(`a. Choose the correct answer.`,`مع he / she / it نضيف s للفعل (likes) ونستخدم doesn't في النفي، ومع I / you / we / they الفعل بلا s ونستخدم don't.`,`Example: A lot of British people … animals. → like`,
+   [`It … a lot in my country. → {don't rain/doesn't rain*}`,`Lewis … a fast car. → {drive/drives*}`,`People … identity cards in Britain. → {don't have*/doesn't have}`,`You … a lot of books. → {read*/reads}`,`My boyfriend … English. → {don't speak/doesn't speak*}`,`We … a new computer. → {need*/needs}`,`I … glasses. → {don't wear*/doesn't wear}`]),
+  A2X(`b. Complete the sentences.`,`انتبهي: have مع he / she تصبح has، وstudy تصبح studies، والنفي مع he / she: doesn't + الفعل الأصلي.`,`Example: I don't play (not play) tennis.`,
+   [`They [don't go|do not go] (not go) to the cinema.`,`Paul [has] (have) four young children.`,`Her father [doesn't work|does not work] (not work) in an office.`,`It [rains] (rain) a lot.`,`We [live] (live) in a big flat.`,`My parents [don't watch|do not watch] (not watch) TV.`,`My brother [studies] (study) at Oxford University.`,`You [don't do|do not do] (not do) your homework.`,`The restaurant [opens] (open) at 11.30.`]),
+  A2X(`c. Complete the text with a (+) or (–) verb.`,`cook · finish · go · like · study · want · work. انتبهي للفاعل: Holly / she ← فعل + s، وAmira and I / we ← الفعل الأصلي.`,`Hi! I'm Catrin and I'm a student. I live in a flat with two other young women: Amira and Holly.`,
+   [`Amira and I [study] (+) history,`,`but Holly [works] (+) in an office.`,`She isn't very happy because she [doesn't like|does not like] (–) her job.`,`She [wants] (+) a new job!`,`Amira and I [go] (+) to university at 8.30 in the morning,`,`but we [don't finish|do not finish] (–) very late.`,`In the evening, we [cook] (+) dinner for Holly, and she's very happy.`]),
+  A2X(`d. Look at the chart. Write (+) or (–) sentences.`,`Ryan: eat vegetables ✓, wear glasses ✗, drink mineral water ✓, do housework ✓, play the guitar ✗ · Sarah: eat vegetables ✗, wear glasses ✓, drink mineral water ✗, do housework ✗, play the guitar ✓.`,`Example: 1 Ryan eats vegetables.`,
+   [`He doesn't wear [glasses].`,`He [drinks mineral water].`,`[He does housework.]`,`[He doesn't play the guitar.]`,`Sarah [doesn't eat vegetables].`,`She [wears glasses].`,`[She doesn't drink mineral water.]`,`[She doesn't do housework.]`,`[She plays the guitar.]`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: third person -s`, ex:[
+  A2X(`a. Which word ends in /ɪz/?`,`تُلفظ /ɪz/ بعد الأصوات s, z, ʃ, tʃ, dʒ: dances, watches, finishes, uses, closes, changes.`,`Example: likes, works, dances → dances`,
+   [`lives, drinks, watches → {lives/drinks/watches*}`,`drives, finishes, plays → {drives/finishes*/plays}`,`uses, takes, speaks → {uses*/takes/speaks}`,`does, listens, closes → {does/listens/closes*}`,`changes, gives, wears → {changes*/gives/wears}`])
+ ]}
+];
+const LESSON_E3B = [
+ {name:`Grammar`, review:`Grammar: present simple [?]`, ex:[
+  A2X(`a. Are the questions right or wrong? Write the correct question words.`,`في السؤال: Do مع I / you / we / they، وDoes مع he / she / it أو اسم مفرد (Grace, your room, your teacher).`,`Write the correct words in bold. If they are right, copy them. Examples: Do you work → Do you work · Do Hamza travel → Does Hamza travel`,
+   [`Do they wear a uniform? → [Do they wear]`,`Do Grace do a lot of overtime? → [Does Grace do]`,`Do you have special qualifications? → [Do you have]`,`Do your room have a desk? → [Does your room have]`,`Do your office have big windows? → [Does your office have]`,`Do you want a coffee? → [Do you want]`,`Do your girlfriend drive? → [Does your girlfriend drive]`,`Do your teacher speak Turkish? → [Does your teacher speak]`]),
+  A2X(`b. Complete the questions with does, do, is, or are. Then match the questions to the answers.`,`What do / does… do? تسأل عن الوظيفة. مع الأسماء والصفات نستخدم be: Is he a builder? Are they accountants?`,`Answers: a He's an actor. · b In a restaurant – she's a waiter. · d No, they're lawyers. · e I'm a hairdresser. · f No, he's an engineer. · g They're pilots. · h No, she's a teacher. Example: What does she do? → c She's a doctor.`,
+   [`What [do] they do? → {a/b/d/e/f/g*/h}`,`[Is] he a builder? → {a/b/d/e/f*/g/h}`,`What [do] you do? → {a/b/d/e*/f/g/h}`,`[Are] they accountants? → {a/b/d*/e/f/g/h}`,`Where [does] she work? → {a/b*/d/e/f/g/h}`,`[Is] she a student? → {a/b/d/e/f/g/h*}`,`What [does] he do? → {a*/b/d/e/f/g/h}`]),
+  A2X(`c. Make questions using the words in brackets and verbs from the list.`,`do · earn · live · play · speak · wear. السؤال: Do / Does + الفاعل + الفعل الأصلي.`,`Examples: Do you like your job? (you) · Does he work long hours? (he)`,
+   [`[Does he play] tennis after work? (he)`,`[Do your parents live] in a flat? (your parents)`,`[Do you do] housework at weekends? (you)`,`[Does Miriam wear] a uniform? (Miriam)`,`[Do people speak] good English in your country? (people)`,`[Do they earn] a lot of money? (they)`])
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: jobs`, ex:[
+  A2X(`a. Match 1–6 to a–f to make jobs.`,`وظائف من كلمتين: bank manager، factory worker، flight attendant، police officer، shop assistant، taxi driver.`,`a assistant · b attendant · c driver · e officer · f worker. Example: bank → d manager`,
+   [`factory → {a/b/c/e/f*}`,`flight → {a/b*/c/e/f}`,`police → {a/b/c/e*/f}`,`shop → {a*/b/c/e/f}`,`taxi → {a/b/c*/e/f}`]),
+  A2X(`b. Complete the jobs with the missing vowels a, e, i, o, or u.`,`وظائف: administrator إداري، cleaner عامل نظافة، engineer مهندس، builder عامل بناء، soldier جندي، guide مرشد، lawyer محامٍ، dentist طبيب أسنان، architect مهندس معماري، doctor طبيب.`,`Write the whole job. Examples: actor · musician`,
+   [`_ dm _ n _ str _ t _ r → [administrator]`,`cl _ _ n _ r → [cleaner]`,`_ ng _ n _ _ r → [engineer]`,`b _ _ ld _ r → [builder]`,`s _ ld _ _ r → [soldier]`,`g _ _ d _ → [guide]`,`l _ wy _ r → [lawyer]`,`d _ nt _ st → [dentist]`,`_ rch _ t _ ct → [architect]`,`d _ ct _ r → [doctor]`]),
+  A2X(`c. Complete the job descriptions with a verb from the list.`,`drive · earn · have · speak · travel · wear · work. يمكن استخدام بعض الأفعال أكثر من مرة.`,`Example: 'I work inside and outside during the day or at night.'`,
+   [`1 Sometimes I [drive] a car and sometimes I walk.`,`1 I don't [earn] a lot of money.`,`1 I [wear] a uniform.`,`2 I [speak] French and Arabic`,`2 and I sometimes [travel] to different countries.`,`2 I don't wear a uniform. I [work] for a newspaper.`,`3 I [have] special qualifications,`,`3 but I don't [earn] a lot of money.`,`3 I [work] in a hospital.`]),
+  A2X(`d. Match the descriptions in c to a job.`,`اقرئي الوصف: من يعمل لجريدة؟ من يعمل في مستشفى؟ من يرتدي زيًا ويقود سيارة؟`,`Choose the description number (1, 2, or 3).`,
+   [`a journalist → {1/2*/3}`,`a nurse → {1/2/3*}`,`a police officer → {1*/2/3}`]),
+  A2X(`e. Complete the sentences with words from the list.`,`a · an · for · in · retired · unemployed. انتبهي: a / an قبل الوظيفة (an engineer)، work for a company، work in a factory.`,`Example: He studies history at university.`,
+   [`My brother is [an] engineer.`,`We work [for] a Japanese company.`,`I don't have a job. I'm [unemployed].`,`Paola is [a] receptionist.`,`My grandparents are 75. They're [retired].`,`They work [in] a factory.`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: /ɜː/ and /ə/`, ex:[
+  A2X(`a. Complete the chart: which sound do the bold letters make?`,`bird /ɜː/ صوت طويل منبور (work, nurse)، وcomputer /ə/ صوت قصير ضعيف غير منبور (doctor, manager).`,`Choose bird /ɜː/ or computer /ə/.`,
+   [`actor → {bird/computer*}`,`cleaner → {bird/computer*}`,`dirty → {bird*/computer}`,`doctor → {bird/computer*}`,`footballer → {bird/computer*}`,`Germany → {bird*/computer}`,`manager → {bird/computer*}`,`nurse → {bird*/computer}`,`Thursday → {bird*/computer}`,`understand → {bird/computer*}`,`university → {bird*/computer}`,`work → {bird*/computer}`])
+ ]}
+];
+const LESSON_E3C = [
+ {name:`Grammar`, review:`Grammar: word order in questions`, ex:[
+  A2X(`a. Write the question with the word in brackets in the correct place. Start with a CAPITAL LETTER.`,`ترتيب السؤال: (كلمة السؤال) + الفعل المساعد (do / does / is / are) + الفاعل + الفعل.`,`Example: how old you? (are) → How old are you?`,
+   [`you like animals? (do) → [Do you like animals?]`,`your dog hungry? (is) → [Is your dog hungry?]`,`how many languages you speak? (do) → [How many languages do you speak?]`,`you a vet? (are) → [Are you a vet?]`,`where your teacher from? (is) → [Where is your teacher from?|Where's your teacher from?]`,`your house have a big garden? (does) → [Does your house have a big garden?]`]),
+  A2X(`b. Kim and Lily are new friends. They go for a coffee. Complete the questions.`,`اقرئي الجواب لتعرفي السؤال، وانتبهي: with your parents ← Do you live…؟، She's 20 ← Is she…؟`,`Example: K So, Lily, where do you live? L In North London. In a big flat.`,
+   [`K [Do you live] with your parents? L No, I live with my sister.`,`L [Do you have] any brothers and sisters? K I have a sister. She's 20.`,`L [Is she] a student? K No, she works. She's a shop assistant.`,`L What about you? [Where do you] work? K In a hotel.`,`L [Do you like] your job? K Yes, I do. I love it!`]),
+  A2X(`c. Make questions with the words in brackets.`,`مع be: Is / Are + الفاعل. مع الأفعال الأخرى: do / does + الفاعل + الفعل.`,`Examples: Is Luciana a flight attendant? (Luciana / be) · Do you want a coffee? (you / want)`,
+   [`What [is your phone number|'s your phone number]? (your phone number / be)`,`How [does Toni go] to work? (Toni / go)`,`What sports [do you like]? (you / like)`,`[Are you] tired? (you / be)`,`Where [are my keys]? (my keys / be)`,`[Does your boyfriend like] dogs? (your boyfriend / like)`])
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: question words`, ex:[
+  A2X(`a. Match questions 1–8 to answers a–h.`,`Where → مكان، What car → نوع السيارة، When → وقت، What kind of → نوع، How many → عدد، Who → شخص، Why → سبب (Because…)، Which → اختيار بين شيئين.`,`a At weekends. · b Because he's great! · d Pedro Pascal. · e A Mini. · f Action films. · g Tea. · h Two. Example: Where do you work? → c In a factory.`,
+   [`What car do you drive? → {a/b/d/e*/f/g/h}`,`When do you go to the cinema? → {a*/b/d/e/f/g/h}`,`What kind of films do you like? → {a/b/d/e/f*/g/h}`,`How many children do you have? → {a/b/d/e/f/g/h*}`,`Who's your favourite actor? → {a/b/d*/e/f/g/h}`,`Why do you like him? → {a/b*/d/e/f/g/h}`,`Which do you prefer, tea or coffee? → {a/b/d/e/f/g*/h}`]),
+  A2X(`b. Choose the correct question words.`,`انظري إلى جواب B: Rock ← What kind of، I'm an engineer ← What، Three ← How many، Because ← Why، Adele ← Who، The cinema ← Which، At a language school ← Where.`,`Example: A How many / When / Who do you play the guitar? B In the evening. → When`,
+   [`A {What kind of*/Which/Why} music do you like? B Rock.`,`A {What*/Where/Who} do you do? B I'm an engineer.`,`A {How many*/When/Which} languages do you speak? B Three.`,`A {What kind of/Where/Why*} is it cold in here? B Because the window is open.`,`A {What/When/Who*} is your favourite singer? B Adele.`,`A {How many/What kind of/Which*} do you prefer, the cinema or the theatre? B The cinema.`,`A {What/Where*/Why} do you study English? B At a language school.`]),
+  A2X(`c. Complete the questions.`,`اختاري كلمة السؤال حسب الجواب: مكان، وقت، عدد، نوع، اختيار، شخص، سبب.`,`Example: What's your name? My name's Aurelian.`,
+   [`[Where] do you live? I live in Lucerne in Switzerland.`,`[When] do you have English classes? On Tuesdays and Thursdays.`,`[How many] students are in your class? Twelve.`,`[What kind of] food do you like? I like Italian.`,`[Which] do you prefer, basketball or football? I prefer basketball.`,`[Who]'s your favourite singer? Dua Lipa.`,`[Why] do you like her? I like her because she's a really good singer.`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: question words, sentence stress`, ex:[
+  A2X(`a. Match the question words to the words with the same sounds.`,`why /aɪ/ مثل my، which /ɪ/ مثل rich، who /uː/ مثل you، what /ɒ/ مثل hot، how /aʊ/ مثل now، when /e/ مثل ten، where /eə/ مثل there.`,`a you · b hot · c there · e ten · f rich · g now. Example: why → d my`,
+   [`which → {a/b/c/e/f*/g}`,`who → {a*/b/c/e/f/g}`,`what → {a/b*/c/e/f/g}`,`how → {a/b/c/e/f/g*}`,`when → {a/b/c/e*/f/g}`,`where → {a/b/c*/e/f/g}`])
+ ]}
+];
+const LESSON_EPE2 = [
+ {name:`Vocabulary`, review:`Vocabulary: telling the time`, ex:[
+  A2X(`1. Look at the clocks. Complete the times.`,`الوقت: past بعد الساعة، to قبل الساعة، quarter ربع، half نصف، o'clock الساعة تمامًا.`,`Example: 1 It's half past eight.`,
+   [`2 It's [half past four].`,`3 It's [eleven o'clock].`,`4 It's [twenty-five to nine|twenty five to nine].`,`5 It's [quarter past twelve|a quarter past twelve].`,`6 It's [twenty to six].`,`7 It's [twenty-five past two|twenty five past two].`,`8 It's [ten to seven].`],{pics:[`epe2_clk`]})
+ ]},
+ {name:`Buying a coffee`, review:`Practical English: buying a coffee`, ex:[
+  A2X(`2a. Order the conversation.`,`الترتيب المنطقي: الترحيب ← الطلب ← الحجم ← شيء آخر؟ ← هنا أم سفري؟ ← السعر ← الإيصال.`,`Write the number (3–10). Examples: A Can I help you? → 1 · B Yes. Can I have a latte, please? With soya milk. → 2`,
+   [`B Yes, a croissant, please. → [6]`,`A OK. Anything else? → [5]`,`B No, thank you. → [10]`,`A Regular or large? → [3]`,`A That's £7.65, please. Do you need a receipt? → [9]`,`B To take away. How much is that? → [8]`,`A To have here or take away? → [7]`,`B Large, please. → [4]`]),
+  A2X(`2b. Complete the conversation with phrases from the list.`,`a receipt · Can I · have here · is that · or double · take away.`,`Example: A Can I help you?`,
+   [`B Yes. [Can I] have an espresso, please?`,`A Single [or double]? B Single, please.`,`A To have here or [take away]?`,`B To [have here].`,`A OK. Anything else? B No, thanks. How much [is that]?`,`A That's £2.80, please. Do you need [a receipt]? B Yes, please.`])
+ ]},
+ {name:`Social English`, review:`Practical English: social English`, ex:[
+  A2X(`3a. Re-order the words to make sentences and questions.`,`في السؤال يأتي الفعل المساعد قبل الفاعل: Are you…? / What would you like? / Do you want to…?`,`Example: near / I / very / here / live → I live very near here.`,
+   [`job / the / How's → [How's the job?]`,`two / Are / friends / you → [Are you two friends?]`,`you / would / What / like → [What would you like?]`,`out / want / Do / go / sometime / you / to → [Do you want to go out sometime?]`]),
+  A2X(`3b. Complete the conversations with the sentences and questions in a.`,`اقرئي جواب B واختاري الجملة المناسبة.`,`Example: A I live very near here. B Really?`,
+   [`A [How's the job?] B Good. It's long hours, but I like it.`,`A [What would you like?] Your usual? B Yes, please.`,`A [Do you want to go out sometime?] B Me? Yes.`,`A [Are you two friends?] B Yes. I come here a lot.`])
+ ]}
+];
+const LESSON_EREV13 = [
+ {name:`Grammar`, review:`Grammar: review of units 1–3`, ex:[
+  A2X(`1. Complete the sentences with the correct form of the verbs in brackets.`,`راجعي: be في النفي والسؤال، والمضارع البسيط (s مع he / she / it، وdoesn't / Does)، والأمر المنفي Don't.`,`Example: I'm not very happy today. (not be)`,
+   [`Nurses [work] very long hours. (work)`,`[Don't turn off] the TV. I want to watch this programme. (not turn off)`,`It's a small town. It [doesn't have|does not have] an airport. (not have)`,`[Are] you hungry? It's lunch time. (be)`,`[Does] your teacher [wear] glasses? (wear)`])
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: review of units 1–3`, ex:[
+  A2X(`2. Which word is different?`,`ابحثي عن الكلمة التي لا تنتمي للمجموعة.`,`Example: tablet, charger, phone, question → question`,
+   [`window, coin, purse, wallet → {window*/coin/purse/wallet}`,`strong, bag, expensive, young → {strong/bag*/expensive/young}`,`wrong, wear, tall, clean → {wrong/wear*/tall/clean}`,`cheap, worried, bored, angry → {cheap*/worried/bored/angry}`,`cook, drink, eat, late → {cook/drink/eat/late*}`,`tissue, doctor, lawyer, vet → {tissue*/doctor/lawyer/vet}`,`who, watch, where, which → {who/watch*/where/which}`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: review of units 1–3`, ex:[
+  A2X(`3. Which word has a different sound?`,`bird /ɜː/، bull /ʊ/، fish /ɪ/، cat /æ/، zebra /z/، shower /ʃ/. ركّزي على الحروف الغامقة.`,`Example: bird – nurse, short, thirsty, work → short`,
+   [`bull: blue, cook, footballer, full → {blue*/cook/footballer/full}`,`fish: builder, high, live, rich → {builder/high*/live/rich}`,`cat: actor, bag, black, charger → {actor/bag/black/charger*}`,`zebra: does, drives, travels, watches → {does/drives/travels/watches*}`,`shower: hairdresser, musician, Russian, shop → {hairdresser*/musician/Russian/shop}`])
+ ]},
+ {name:`Grammar & Vocabulary`, review:`Grammar & Vocabulary: review of units 1–3`, ex:[
+  A2X(`4. Read the article. Choose a, b, or c.`,`اقرئي النص كاملًا، وانتبهي أن Evie مفردة (works, doesn't work, does) والكلاب جمع (don't want).`,`MY DAY: This is Evie Granger. She (1) ___ 32, and she lives in Cornwall in the UK. Evie (2) ___ with dogs, but she isn't a (3) ___. She's a dog walker. Evie works from Monday to Friday. She (4) ___ at weekends. Every day, she walks two different groups of dogs. In the morning, she has a group of two or three (5) ___. She takes them for (6) ___ on the beach. The dogs are very (7) ___ after their walk, but they're happy. In the afternoon, Evie goes to the park with four or five small dogs. The dogs love the park and they (8) ___ to go home. Does Evie like (9) ___ job? Yes, she (10) ___. She loves animals, and she likes her job very much. — Example: (1) is`,
+   [`(2) {job/work/works*}`,`(3) {doctor/vet*/a vet}`,`(4) {doesn't work*/not work/don't work}`,`(5) {big dogs*/dogs big/bigs dogs}`,`(6) {a long walk*/long walk/a walk long}`,`(7) {bored/tired*/stressed}`,`(8) {doesn't want/not want/don't want*}`,`(9) {her*/his/your}`,`(10) {do/does*/is}`])
+ ]}
+];
+const LESSON_E4A = [
+ {name:`Grammar`, review:`Grammar: possessive 's, Whose…?`, ex:[
+  A2X(`a. Add an apostrophe (') in the correct place in these sentences.`,`للمفرد: 's (Olga's)، وللجمع المنتهي بـ s نضع ' فقط (my parents')، وللجمع الشاذ 's (children's, men's). والاسم المنتهي بـ s مثل Chris: Chris's.`,`Rewrite the sentence. Example: Martha is my brother's girlfriend.`,
+   [`Do you know Olgas sister? → [Do you know Olga's sister?]`,`Marcs wife is Hungarian. → [Marc's wife is Hungarian.]`,`I work in my fathers shop. → [I work in my father's shop.]`,`The Toyota is my parents car. → [The Toyota is my parents' car.]`,`The childrens room is very untidy. → [The children's room is very untidy.]`,`Chriss friends are in Ireland. → [Chris's friends are in Ireland.|Chris' friends are in Ireland.]`,`Where is the mens hairdresser? → [Where is the men's hairdresser?]`]),
+  A2X(`b. Look at the 's in the sentences. Is it A (possessive) or B (is)?`,`إذا جاء بعد 's اسم (Kate's sister) فهي ملكية A، وإذا جاء بعدها صفة أو a أو رقم (mother's very short) فهي is = B.`,`Examples: Kate's sister is a lawyer. → A · His mother's very short. → B`,
+   [`My cousin's flat is very big. → {A*/B}`,`Our grandfather's 70 today. → {A/B*}`,`Their aunt's a pilot. → {A/B*}`,`Jim's children wear glasses. → {A*/B}`,`My brother's wife plays the piano. → {A*/B}`,`Her name's Freya. → {A/B*}`]),
+  A2X(`c. Complete the sentences with whose or who's.`,`Whose = لمن (وبعدها اسم: Whose dictionary)، وWho's = Who is (من هو/هي).`,`Examples: Whose is that bag? · Who's the woman in the red dress?`,
+   [`[Whose] dictionary is this?`,`[Who's] her husband?`,`[Who's] the man with the notebook?`,`[Whose] pens are they?`,`[Who's] your English teacher this year?`,`[Whose] books are they?`]),
+  A2X(`d. Write questions about the photos.`,`Whose + الشيء + is it? للمفرد، وWhose + الأشياء + are they? للجمع.`,`Example: 1 Whose phone is it?`,
+   [`Whose sunglasses are [they]?`,`Whose charger [is it]?`,`Whose [keys are they]?`,`[Whose umbrella is it?]`,`[Whose headphones are they?]`],{pics:[`e4a_ob`]}),
+  A2X(`e. Answer the questions in d.`,`It's + الشخص + 's + الشيء، أو They're + الشخص + 's + الأشياء.`,`Example: 1 It's my boyfriend's phone.`,
+   [`They're Ivan's [sunglasses].`,`It's [Sandra's charger].`,`[They're my sister's keys.]`,`[It's my father's umbrella.]`,`[They're Amy's headphones.]`],{pics:[`e4a_ob`]})
+ ]},
+ {name:`Vocabulary`, review:`Vocabulary: family`, ex:[
+  A2X(`a. Complete the chart.`,`الأنثى ← الذكر: grandmother ↔ grandfather، mother ↔ father، aunt ↔ uncle، wife ↔ husband، sister ↔ brother، daughter ↔ son، niece ↔ nephew، cousin ↔ cousin.`,`Example: grandmother ↔ grandfather`,
+   [`mother ↔ [father]`,`[aunt] ↔ uncle`,`wife ↔ [husband]`,`[sister] ↔ brother`,`daughter ↔ [son]`,`[niece] ↔ nephew`,`cousin ↔ [cousin]`]),
+  A2X(`b. Complete the sentences.`,`in-law = الأقارب بالزواج (brother-in-law زوج الأخت)، وstep- = زوج/زوجة الأب أو الأم (stepmother).`,`Example: My father's brother is my uncle.`,
+   [`My sister's daughter is my [niece].`,`My mother's sister is my [aunt].`,`My father's mother is my [grandmother].`,`My aunt's daughter is my [cousin].`,`My mother's father is my [grandfather].`,`My brother's son is my [nephew].`,`My sister's husband is my [brother-in-law].`,`My husband's mother is my [mother-in-law].`,`My father's new wife is my [stepmother].`]),
+  A2X(`c. Look at the family tree. Answer the questions about Maya's family.`,`Carl = Maria (والدا Maya وOliver). Aaron = Maya ← Tanya, Leo. Oliver = Meghan ← Emma, Alex.`,`Example: Who's Maria? She's Maya's mother.`,
+   [`Who's Aaron? He's Maya's [husband].`,`Who's Oliver? He's [Maya's brother].`,`Who's Leo? [He's Maya's son.]`,`Who's Emma? [She's Maya's niece.]`,`Who's Meghan? [She's Maya's sister-in-law.]`,`Who's Tanya? [She's Maya's daughter.]`,`Who's Alex? [He's Maya's nephew.]`,`Who's Carl? [He's Maya's father.]`],{pics:[`e4a_ft`]})
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: /ʌ/, the letter o`, ex:[
+  A2X(`a. Which words have a different sound from up /ʌ/?`,`الصوت /ʌ/ قصير مثل up: brother, son, cousin, mother, Monday. أما nurse فصوتها /ɜː/، وmodel /ɒ/، وjournalist /ɜː/.`,`Choose same or different.`,
+   [`brother → {same*/different}`,`hungry → {same*/different}`,`son → {same*/different}`,`nurse → {same/different*}`,`husband → {same*/different}`,`uncle → {same*/different}`,`cousin → {same*/different}`,`model → {same/different*}`,`couple → {same*/different}`,`young → {same*/different}`,`mother → {same*/different}`,`journalist → {same/different*}`,`Monday → {same*/different}`,`ugly → {same*/different}`]),
+  A2X(`c. Match sentences 1–4 to sounds a–d.`,`a up /ʌ/ · b phone /əʊ/ · c clock /ɒ/ · d boot /uː/. ركّزي على الحروف الغامقة في كل جملة.`,`Choose the sound.`,
+   [`Those mobile phones are old. → {a/b*/c/d}`,`Who are you? → {a/b/c/d*}`,`Their son comes every Monday. → {a*/b/c/d}`,`Tom's doctor is Scottish. → {a/b/c*/d}`])
+ ]}
+];
+const LESSON_E4B = [
+ {name:`Vocabulary`, review:`Vocabulary: daily routine`, ex:[
+  A2X(`a. Choose the action which people do first.`,`فكّري في ترتيب اليوم الطبيعي: نستيقظ wake up ثم ننهض get up، نستحم ثم نرتدي ملابسنا، نذهب إلى العمل ثم نبدأ العمل.`,`Example: get up / wake up → wake up`,
+   [`{get dressed/have a shower*}`,`{have lunch/have breakfast*}`,`{go to work*/start work}`,`{go home*/get home}`,`{make dinner/go shopping*}`]),
+  A2X(`b. Complete the sentences with verbs from the list.`,`do · finish · get · have · put on · relax · see · take · walk.`,`Example: I check emails on my phone.`,
+   [`I [finish] work at three o'clock on Fridays.`,`We [see] friends on Saturday evenings.`,`Do you [put on] make-up every day?`,`My husband and I [do] the housework at the weekend.`,`They live near the office, so they [walk] to work.`,`How do you [relax] after a hard day at work?`,`I [take] the dog for a walk three times a day.`,`What time do you [get] to work in the morning?`,`Do you [have] a shave every day?`]),
+  A2X(`c. Complete the article with have, go, or get.`,`get up / get dressed / get home، have a shower / have breakfast / have lunch / have a bath / have a coffee، go to university / go shopping / go to bed / go home.`,`A STUDENT'S LIFE IS EASY…OR IS IT? Mika: 'I go to university in Manchester, and I live about a kilometre away from the university, with three other students.'`,
+   [`Every day I [get] up at 7.30`,`and I [have] a shower.`,`I [have] a coffee,`,`and then I [go] to my classes.`,`I'm at university all day, and then I [go] shopping on my way home,`,`so I [get] home late.`,`I do the housework and study in the evening and I [go] to bed at 10.30. I'm usually very tired!'`,`Anwar: 'I [go] to Cardiff University, and I live with my aunt and uncle.`,`Every morning I wake up at seven o'clock and I [have] breakfast with them.`,`Then I [get] dressed.`,`I [go] to university by train.`,`I only have classes in the morning, so I [go] home for lunch.`,`I [have] lunch with my cousins. In the afternoon, I study for an hour or two and then I watch TV.`,`I [have] a bath after dinner. I'm usually quite relaxed at the end of the day.'`])
+ ]},
+ {name:`Grammar`, review:`Grammar: prepositions: time, place and movement`, ex:[
+  A2X(`a. Write the words and phrases in the correct column: in, on, or at.`,`in + شهور، فصول، سنوات، أجزاء اليوم (in the afternoon). on + أيام وتواريخ (on Monday, on 21st August). at + ساعات، night، the weekend، Christmas.`,`Examples: March → in · 6th December → on · 6.30 → at`,
+   [`the winter → {in*/on/at}`,`Monday → {in/on*/at}`,`night → {in/on/at*}`,`the afternoon → {in*/on/at}`,`the weekend → {in/on/at*}`,`Saturday evening → {in/on*/at}`,`1984 → {in*/on/at}`,`Christmas → {in/on/at*}`,`21st August → {in/on*/at}`]),
+  A2X(`b. Choose the correct preposition.`,`للمكان: at university / at school / at work، وin a house. للحركة: go to the gym. للوقت: in August، at midnight، on Tuesdays، at the weekend، in the summer.`,`Example: I have a shower in the morning.`,
+   [`They go on holiday {in*/on/at} August.`,`My sister studies economics {at*/in/to} university.`,`My brother goes to bed {in/on/at*} midnight.`,`Do you live {at/in*/to} a house or flat?`,`We have English classes {in/on*/at} Tuesdays and Thursdays.`,`The children have lunch {at*/in/to} school.`,`Amelia works {in/on/at*} the weekend.`,`Jack goes {at/in/to*} the gym after work.`,`It's very hot {in*/on/at} the summer.`]),
+  A2X(`c. Complete the text with the correct prepositions.`,`work in an office، get up at + الوقت، go to work، on Fridays، in the afternoon، at quarter to nine، at work، in the summer، on 15th June، in August.`,`'My name is Francesco Mancini and I work in an office in the centre of Rome.'`,
+   [`During the week, I get up [at] half past six.`,`I go [to] work by train,`,`but [on] Fridays I drive so I can visit my mother`,`[in] the afternoon.`,`I start work [at] quarter to nine`,`and I have lunch [at] work.`,`[In] the summer I work different hours`,`because [on] 15th June we change to the summer timetable.`,`It's very hot in Rome [in] August, so most people go on holiday.'`])
+ ]}
+];
+const LESSON_E4C = [
+ {name:`Vocabulary`, review:`Vocabulary: months, adverbs and expressions of frequency`, ex:[
+  A2X(`a. Write the months. Remember to use a CAPITAL LETTER at the start.`,`الشهور: January, February, March, April, May, June, July, August, September, October, November, December، وتبدأ دائمًا بحرف كبير.`,`Example: 1 January`,
+   [`2 _ e _ _ ua _ _ → [February]`,`3 _ a _ _ _ → [March]`,`4 A _ _ i _ → [April]`,`5 _ a _ → [May]`,`6 _ u _ e → [June]`,`7 _ u _ _ → [July]`,`8 Au _ u _ _ → [August]`,`9 _ e _ _ e _ _ e _ → [September]`,`10 O _ _ o _ e _ → [October]`,`11 _ o _ e _ _ e _ → [November]`,`12 _ e _ e _ _ e _ → [December]`]),
+  A2X(`b. THE TIME QUIZ – Answer the questions.`,`اكتبي العدد بالحروف.`,`Example: How many minutes in an hour? sixty`,
+   [`How many months in a year? [twelve]`,`How many days in a week? [seven]`,`How many seconds in a minute? [sixty]`,`How many weeks in a month? [four]`,`How many hours in a day? [twenty-four|twenty four]`,`How many days in June? [thirty]`,`How many weeks in a year? [fifty-two|fifty two]`]),
+  A2X(`c. Complete the sentences with an adverb or expression of frequency.`,`never أبدًا، usually عادةً، sometimes أحيانًا، once a year مرة في السنة، twice مرتين، three times a week ثلاث مرات أسبوعيًا.`,`Example: I go to the gym twice a week, on Mondays and Thursdays.`,
+   [`He [never] eats meat. He's a vegetarian.`,`She [usually] starts work at 9.00, but on Mondays she starts at 10.00.`,`I see my parents [once] a year at Christmas.`,`They usually walk to work, but they [sometimes] drive.`,`I have English classes [three times a week] – Monday, Wednesday and Friday.`])
+ ]},
+ {name:`Grammar`, review:`Grammar: position of adverbs, expressions of frequency`, ex:[
+  A2X(`a. Are the sentences right or wrong? Write the correct sentence.`,`ظروف التكرار (always, usually, often, sometimes, hardly ever, never) تأتي قبل الفعل الأساسي وبعد be. وعبارات التكرار (every day, twice a week) تأتي في آخر الجملة.`,`Write the correct sentence. If it is right, copy it. Example: The children every day walk to school. → The children walk to school every day.`,
+   [`Luis drives sometimes to work. → [Luis sometimes drives to work.]`,`My friends are never late. → [My friends are never late.]`,`They every summer go to Italy. → [They go to Italy every summer.]`,`Ellie three times a day drinks coffee. → [Ellie drinks coffee three times a day.]`,`My brother hardly ever has a shave. → [My brother hardly ever has a shave.]`,`We twice a week study English. → [We study English twice a week.]`,`I always am stressed. → [I am always stressed.|I'm always stressed.]`,`I see my grandparents every weekend. → [I see my grandparents every weekend.]`]),
+  A2X(`b. Write sentences. Use verbs from the list and the words in brackets in the correct place.`,`be · get up · go · see · sleep · take. انتبهي لـ s مع he / she.`,`Examples: We / the housework (once a week) → We do the housework once a week. · They / pizza for dinner. (never) → They never have pizza for dinner.`,
+   [`My parents / shopping (every morning) → [My parents go shopping every morning.]`,`I / for eight hours. (hardly ever) → [I hardly ever sleep for eight hours.]`,`We / our friends (every weekend) → [We see our friends every weekend.]`,`I / at quarter to seven. (usually) → [I usually get up at quarter to seven.|I usually get up at a quarter to seven.]`,`My children / happy. (always) → [My children are always happy.]`,`She / the dog for a walk (three times a day) → [She takes the dog for a walk three times a day.]`]),
+  A2X(`c. Look at the chart. Complete the sentences with a verb and an adverb of frequency.`,`✓✓✓✓✓ always · ✓✓✓✓ usually · ✓✓✓ often · ✓✓ sometimes · ✓ hardly ever · – never. Caleb: sleep for eight hours ✓✓✓✓, be relaxed ✓✓✓✓✓, do sport or exercise ✓✓, eat healthy food ✓✓✓, be ill –. Becky: sleep ✓✓, relaxed ✓✓✓, sport –, healthy food ✓, be ill ✓✓✓✓✓.`,`Example: 1 Caleb usually sleeps for eight hours.`,
+   [`He is always [relaxed].`,`He sometimes [does sport or exercise|does sport|does exercise].`,`He [often eats healthy food].`,`[He is never ill.|He's never ill.]`,`Becky [sometimes sleeps for eight hours].`,`She [is often relaxed].`,`[She never does sport or exercise.|She never does sport.|She never does exercise.]`,`[She hardly ever eats healthy food.]`,`[She is always ill.|She's always ill.]`])
+ ]},
+ {name:`Pronunciation`, review:`Pronunciation: the letter h`, ex:[
+  A2X(`a. Complete the sentences with words from the list.`,`hairdresser · happy · home · hospital · hour. الحرف h يُلفظ في أغلب الكلمات، لكنه صامت في hour.`,`Example: Her husband is from Hungary.`,
+   [`My headphones are at [home].`,`His mother is in [hospital].`,`Lunch is half an [hour].`,`Helen is a [hairdresser].`,`The children are healthy and [happy].`]),
+  A2X(`b. In which word is h not pronounced?`,`نقول an hour (وليس a hour) لأن h صامتة فتبدأ الكلمة بصوت متحرك.`,`Choose one word.`,
+   [`{home/hospital/hour*/hairdresser/happy}`])
+ ]}
+];
+
 let SECTIONS = LESSON_1A;
 function openLesson(t,s,b){REPSHOWN=false;PARTSENT=0;PARTFIN=0;BACKTO=b||`lvl1`;SECTIONS=s;$(`ltitle`).textContent=t;renderCover(t);build();show(`lesson`);const rn=restoreWork();const fr=REVFRESH;REVFRESH=false;const ob=$(`revbn`);if(ob)ob.remove();if(applyReview(rn,fr))return;updLesson();if(rn) toast(`📌 رجعنا إلى حيث توقفتِ في هذا الدرس، أكملي الحل.`); else if(itemDone(CURCARD)) toast(`✔ أنهيتِ هذا الواجب من قبل، ونتيجتك الأولى هي المحفوظة. يمكنك حله مرة ثانية للتدريب، ونتيجته تظهر لكِ فقط.`);}
 const UCOL={u1:`#1b5faa`,u2:`#e0a800`,u3:`#2e9e5b`,u4:`#7b4bb7`,u5:`#ef6c00`,u6:`#00897b`,u7:`#c2185b`,u8:`#3949ab`,rev:`#d64545`};
@@ -2273,7 +2674,7 @@ function check(row,it,review,ex){
 }
 
 function show(view){
-  ["dash","levels","hwLevels","tsLevels","tests1","tests2","tests3","levelsE","tsLevelsE","testse1","testse2","testse3","lvl1","lvl2","lvl3","exam","lesson"].forEach(id=>$(id).classList.toggle("hidden",view!==id));
+  ["dash","levels","hwLevels","tsLevels","tests1","tests2","tests3","levelsE","hwLevelsE","lvlE1","tsLevelsE","testse1","testse2","testse3","lvl1","lvl2","lvl3","exam","lesson"].forEach(id=>$(id).classList.toggle("hidden",view!==id));
   if(view!=="lesson") markCards();
   
   window.scrollTo(0,0);
@@ -6820,7 +7221,7 @@ $("cEX").onclick = ()=>{ const t=TESTS.find(x=>x.id==="END"); if(t&&t.parts) ope
 $("cPT1").onclick = ()=>{ const t=TESTS.find(x=>x.id==="PT1"); if(t&&t.parts) openTest(t,"levels"); };
 $("cPT2").onclick = ()=>{ const t=TESTS.find(x=>x.id==="PT2"); if(t&&t.parts) openTest(t,"levels"); };
 $("backEx").onclick = ()=>show(TBACK);
-$("cA2").onclick = ()=>show("levelsE"); $("backLvE").onclick = ()=>show("dash");
+$("cA2").onclick = ()=>show("levelsE"); $("cHWe").onclick = ()=>show("hwLevelsE"); $("backHWe").onclick = ()=>show("levelsE"); $("cLe1").onclick = ()=>show("lvlE1"); $("backLE1").onclick = ()=>show("hwLevelsE"); ["cLe2","cLe3"].forEach(b=>{ $(b).onclick = ()=>{}; }); $("ce1A").onclick = ()=>openLesson(`1A: Hello, everybody`,LESSON_E1A,"lvlE1"); $("ce1B").onclick = ()=>openLesson(`1B: A world of sport`,LESSON_E1B,"lvlE1"); $("ce1C").onclick = ()=>openLesson(`1C: Open your books`,LESSON_E1C,"lvlE1"); $("cePE1").onclick = ()=>openLesson(`Practical English 1: A new city`,LESSON_EPE1,"lvlE1"); $("ceREV1").onclick = ()=>openLesson(`Can you remember…? Unit 1`,LESSON_EREV1,"lvlE1"); $("ce2A").onclick = ()=>openLesson(`2A: Your desk and you`,LESSON_E2A,"lvlE1"); $("ce2B").onclick = ()=>openLesson(`2B: Made in the USA`,LESSON_E2B,"lvlE1"); $("ce2C").onclick = ()=>openLesson(`2C: Don't worry. Be happy!`,LESSON_E2C,"lvlE1"); $("ce3A").onclick = ()=>openLesson(`3A: Great Britain?`,LESSON_E3A,"lvlE1"); $("ce3B").onclick = ()=>openLesson(`3B: Goodbye to the office?`,LESSON_E3B,"lvlE1"); $("ce3C").onclick = ()=>openLesson(`3C: Are you a 'dog person'?`,LESSON_E3C,"lvlE1"); $("cePE2").onclick = ()=>openLesson(`Practical English 2: First weeks in London`,LESSON_EPE2,"lvlE1"); $("ceREV13").onclick = ()=>openLesson(`Can you remember…? Units 1–3`,LESSON_EREV13,"lvlE1"); $("ce4A").onclick = ()=>openLesson(`4A: Who's that in the photo?`,LESSON_E4A,"lvlE1"); $("ce4B").onclick = ()=>openLesson(`4B: Eat, sleep, repeat`,LESSON_E4B,"lvlE1"); $("ce4C").onclick = ()=>openLesson(`4C: Blue Zones`,LESSON_E4C,"lvlE1");  $("backLvE").onclick = ()=>show("dash");
 $("cTSe").onclick = ()=>show("tsLevelsE"); $("backTSe").onclick = ()=>show("levelsE");
 [1,2,3].forEach(n=>{ $("tLe"+n).onclick = ()=>show("testse"+n); $("backTe"+n).onclick = ()=>show("tsLevelsE"); });
 [["cPT1e","EPT1"],["cPT2e","EPT2"],["cEXe","EEND"]].forEach(([b,id])=>{ $(b).onclick = ()=>{ const t=TESTS.find(x=>x.id===id); if(t&&t.parts) openTest(t,"levelsE"); else $(b).querySelector("span").textContent="Coming soon..."; }; });
