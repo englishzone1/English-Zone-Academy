@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { bookPageSrc } from '../services/curriculumService';
 import { useLanguage } from '../context/LanguageContext';
 
 // بيانات الكتاب في الرابط نفسه: #/book/<base64>
@@ -9,6 +10,7 @@ export interface BookLink {
   t: string; // العنوان
   p?: string; // رابط PDF
   n?: number; // الصفحة الحالية
+  x?: number[]; // صفحات بلا روابط تواصل
 }
 export const bookRoute = (b: BookLink) => 'book/' + btoa(unescape(encodeURIComponent(JSON.stringify(b)))).replace(/=+$/, '');
 const parse = (s: string): BookLink | null => {
@@ -18,7 +20,6 @@ const parse = (s: string): BookLink | null => {
     return null;
   }
 };
-const img = (folder: string, n: number) => `${folder}/${String(n).padStart(3, '0')}.jpg?v=2`;
 
 // صفحة الكتاب الكاملة: تُفتح في نافذة منفصلة وتُقرأ ككتاب عادي (صفحتان متقابلتان على الشاشة العريضة)
 export const BookPage: React.FC<{ data: string; navigate: (r: string) => void }> = ({ data, navigate }) => {
@@ -26,6 +27,7 @@ export const BookPage: React.FC<{ data: string; navigate: (r: string) => void }>
   const isAr = language === 'ar';
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const b = parse(data);
+  const img = (folder: string, n: number) => `${bookPageSrc(folder, n, b?.x)}?v=2`;
   const [wide, setWide] = useState(() => window.innerWidth > window.innerHeight * 1.05 && window.innerWidth >= 900);
   const [page, setPage] = useState(() => Math.min(b?.c || 1, Math.max(1, b?.n || 1)));
   const [zoom, setZoom] = useState(1);

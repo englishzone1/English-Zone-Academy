@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Lock, Play, X } from 'lucide-react';
 import { BookReader } from './BookReader';
 import { FoundationLesson } from './FoundationLesson';
-import { CurriculumBook, CurriculumDoc, FOUNDATION_ID, LESSON_FLOW, LESSON_PAGES, TWO_WEEKS_ID } from '../../services/curriculumService';
+import { CurriculumBook, CurriculumDoc, FOUNDATION_ID, LESSON_FLOW, LESSON_PAGES, TWO_WEEKS_ID, plainBook } from '../../services/curriculumService';
 import { studentHubService } from '../../services/studentHubService';
 import { useAuth } from '../../context/AuthContext';
 
@@ -29,9 +29,11 @@ type Tab = 'book' | 'lessons' | 'audio';
 
 // صفحة التأسيس والمحادثة: ثلاث أيقونات كبيرة (الدروس التفاعلية معًا، والكتاب كاملًا، والاستماع)
 // sequential: للطالب، كل درس يُفتح بعد إنهاء الذي قبله. الإدارة والمعلمة ترى الكل مفتوحًا
-export const CourseHub: React.FC<{ cur: CurriculumDoc; book?: CurriculumBook; isAr: boolean; sequential: boolean }> = ({ cur, book, isAr, sequential }) => {
+export const CourseHub: React.FC<{ cur: CurriculumDoc; book?: CurriculumBook; isAr: boolean; sequential: boolean }> = ({ cur, book: fullBook, isAr, sequential }) => {
   const tr = (en: string, ar: string) => (isAr ? ar : en);
   const { firebaseUser, user } = useAuth();
+  const noSocial = !!(user as any)?.noSocialLinks;
+  const book = fullBook && noSocial ? plainBook(fullBook) : fullBook;
   const two = cur.id === TWO_WEEKS_ID;
   const fz = cur.id === FOUNDATION_ID;
   const flow = LESSON_FLOW[cur.id];
@@ -184,7 +186,7 @@ export const CourseHub: React.FC<{ cur: CurriculumDoc; book?: CurriculumBook; is
         )}
 
         {tab === 'book' && book && (
-          <BookReader folder={book.folder} count={book.count} pdf={book.pdf} title={tiles[1].t} isAr={isAr} onClose={() => setTab('lessons')} />
+          <BookReader folder={book.folder} count={book.count} pdf={book.pdf} plain={noSocial ? book.plain?.pages : undefined} title={tiles[1].t} isAr={isAr} onClose={() => setTab('lessons')} />
         )}
 
         {tab === 'audio' && (
