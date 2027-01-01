@@ -174,7 +174,7 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {placementTestUrl ? (
-            <a href={placementTestUrl} target="_blank" rel="noopener noreferrer" className="p-4 rounded-2xl bg-white border border-gray-200 flex items-center gap-3 text-sm font-bold text-[#0A192F] hover:border-[#D4AF37]">
+            <a href="#/level-test" className="p-4 rounded-2xl bg-white border border-gray-200 flex items-center gap-3 text-sm font-bold text-[#0A192F] hover:border-[#D4AF37]">
               <Target className="w-6 h-6 text-[#D4AF37]" />
               {tr('Free placement test', '{اختبر|اختبري} {مستواك|مستواكِ} مجانًا')}
             </a>
@@ -212,7 +212,7 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
               </p>
             </div>
             {placementTestUrl && (
-              <a href={placementTestUrl} target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
+              <a href="#/level-test" className="px-4 py-2.5 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold">
                 {tr('Start the test', '{ابدأ|ابدئي} الاختبار')}
               </a>
             )}
