@@ -45,7 +45,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
   };
 
   const box = (on: boolean, label: string, toggle: () => void, key: string) => (
-    <label key={key} className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${on ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F]' : 'bg-white text-gray-500 border-gray-200'}`}>
+    <label key={key} className={`flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-bold cursor-pointer transition-all ${on ? 'bg-[#0A192F] text-[#F3E5AB] border-[#0A192F] shadow-sm' : 'bg-[#FAFBFD] text-gray-500 border-gray-200 hover:border-[#D4AF37]'}`}>
       <input type="checkbox" checked={on} onChange={toggle} className="accent-[#D4AF37]" />
       {label}
     </label>
@@ -53,11 +53,11 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
 
   return (
     <div className="space-y-5 min-w-0 max-w-full">
-      <div className="flex flex-wrap items-center gap-2 min-w-0">
-        <BookOpen className="w-6 h-6 text-[#D4AF37]" />
+      <div className="flex flex-wrap items-center gap-3 min-w-0">
+        <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0A192F] to-[#1d4b85] flex items-center justify-center shadow-md"><BookOpen className="w-5 h-5 text-[#F3D77A]" /></span>
         <h2 className="font-serif-luxury font-bold text-2xl text-[#0A192F]">{tr('Curriculum', 'المنهج')}</h2>
         {ids.length > 1 && (
-          <select value={cid} onChange={(e) => setCid(e.target.value)} className="w-full sm:w-auto sm:ms-auto min-w-0 max-w-full truncate px-3 py-2 rounded-xl border text-sm bg-white">
+          <select value={cid} onChange={(e) => setCid(e.target.value)} className="w-full sm:w-auto sm:ms-auto min-w-0 max-w-full truncate px-4 py-2.5 rounded-2xl border border-gray-200 shadow-sm text-sm font-bold text-[#0A192F] bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50">
             {ids.map((i) => (
               <option key={i} value={i}>{nameOf(i)}</option>
             ))}
@@ -70,8 +70,8 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
       )}
 
       {!INTERACTIVE_COURSES[cid] && role === 'admin' && acc && (
-        <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#D4AF37]/40 space-y-3">
-          <p className="font-bold text-sm text-[#0A192F]">👩‍🏫 {tr('What the teacher can see', 'ما يظهر للمعلمة من المنهج')}</p>
+        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-gray-100 shadow-sm space-y-3">
+          <p className="font-bold text-sm text-[#0A192F] flex items-center gap-2"><span className="w-8 h-8 rounded-xl bg-[#FDF1CF] flex items-center justify-center">👩‍🏫</span>{tr('What the teacher can see', 'ما يظهر للمعلمة من المنهج')}</p>
           <div className="flex flex-wrap gap-2">
             {stages.map((s, i) =>
               box(acc.stages[i] !== false, isAr ? s.ar : s.en, () => setAcc({ ...acc, stages: acc.stages.map((v, k) => (k === i ? !v : v)) }), 's' + i)
@@ -82,7 +82,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
               box(acc.extras[x.key] !== false, isAr ? x.titleAr : x.titleEn, () => setAcc({ ...acc, extras: { ...acc.extras, [x.key]: !(acc.extras[x.key] !== false) } }), x.key)
             )}
           </div>
-          <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl bg-[#0A192F] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
+          <button onClick={save} disabled={saving} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0A192F] to-[#1d4b85] text-[#F3E5AB] text-xs font-bold flex items-center gap-1.5 shadow-md hover:shadow-lg transition-all disabled:opacity-50">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 text-[#D4AF37]" />}
             {tr('Save for the teacher', 'حفظ ما يظهر للمعلمة')}
           </button>
@@ -90,7 +90,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
       )}
 
       {!INTERACTIVE_COURSES[cid] && role === 'admin' && (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs p-3 rounded-2xl bg-[#EEF2F8]">
           <Eye className="w-4 h-4 text-[#AA820A]" />
           <span className="font-bold text-[#0A192F]">{tr('View as:', 'عرض كما تراه:')}</span>
           <select
@@ -100,7 +100,7 @@ export const CurriculumStaffView: React.FC<{ isAr: boolean; role: 'admin' | 'tea
               setAsTeacher(v === 'teacher');
               setAsStage(v === 'teacher' ? 0 : Number(v));
             }}
-            className="min-w-0 max-w-full truncate px-3 py-1.5 rounded-xl border text-xs bg-white"
+            className="min-w-0 max-w-full truncate px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-[#0A192F] bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
           >
             <option value="0">{tr('Administration (everything)', 'الإدارة (كل شيء)')}</option>
             <option value="teacher">{tr('The teacher', 'المعلمة')}</option>
