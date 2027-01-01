@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
 import { FoundationLesson } from './FoundationLesson';
-import { FOUNDATION_ID, CONVERSATION_ID, LESSON_PAGES, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
+import { CourseHub } from './CourseHub';
+import { FOUNDATION_ID, CONVERSATION_ID, TWO_WEEKS_ID, LESSON_PAGES, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
@@ -21,7 +22,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   const stageOk = (i: number) => !access || access.stages?.[i] !== false;
   const extraOk = (k: string) => !access || access.extras?.[k] !== false;
   const firstOk = access ? Math.max(0, (access.stages || []).findIndex((x) => x !== false)) : Math.max(0, Math.min(2, myStage - 1));
-  const [stage, setStage] = useState(firstOk);
+  const [stageSel, setStage] = useState(firstOk);
   const [unit, setUnit] = useState<number | null>(null);
   const [player, setPlayerRaw] = useState<{ kind: 'audio' | 'video' | 'book'; id: string; label: string; num?: string } | null>(null);
   // الصوت يُشغَّل مباشرة في الموقع؛ إن تعذّر نعود لمشغّل Drive
@@ -29,6 +30,8 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   const [reading, setReading] = useState<'stage' | 'appendix' | null>(null);
   const [lesson, setLesson] = useState<number | null>(null);
   const isFz = !!LESSON_PAGES[curriculumId];
+  // التأسيس والمحادثة: صفحة بأيقونات كبيرة
+  const isHub = isFz;
   const [extra, setExtra] = useState<CurriculumExtra | null>(null);
   const setPlayer = (p: typeof player) => {
     setAudioFail(false);
@@ -49,9 +52,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
         .catch(() => setErr('error'));
       return;
     }
-    if (curriculumId === CONVERSATION_ID) {
+    if (curriculumId === CONVERSATION_ID || curriculumId === TWO_WEEKS_ID) {
       import('../../data/curricula/conversationSeed')
-        .then((m) => setCur(m.CONVERSATION_SEED as unknown as CurriculumDoc))
+        .then((m) => setCur((curriculumId === TWO_WEEKS_ID ? m.TWO_WEEKS_SEED : m.CONVERSATION_SEED) as unknown as CurriculumDoc))
         .catch(() => setErr('error'));
       return;
     }
@@ -67,7 +70,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   const anyStage = cur.stages.some((_, i) => stageOk(i));
   const extrasShown = (CURRICULUM_EXTRAS[cur.id] || []).filter((x) => extraOk(x.key));
   if (!anyStage && !extrasShown.length) return <p className="text-sm text-gray-500 text-center py-6">{tr('The administration has not shared the curriculum with you yet.', 'لم تُتِح الإدارة المنهج لكِ بعد.')}</p>;
-  const st = cur.stages[Math.min(stage, cur.stages.length - 1)];
+  // منهج بمرحلة واحدة (التأسيس والمحادثة): الإدارة كانت تقف على المرحلة الثالثة فلا يظهر الكتاب
+  const stage = Math.min(stageSel, cur.stages.length - 1);
+  const st = cur.stages[stage];
   const locked = stage + 1 > myStage;
   const books = CURRICULUM_BOOKS[cur.id];
   const book = books?.stages[stage];
@@ -90,7 +95,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
                 {cur.stages.length === 1 ? tr('1 stage', 'مرحلة واحدة') : tr(`${cur.stages.length} stages`, `${cur.stages.length} مراحل`)}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold">
-                {cur.stages.reduce((a, x) => a + x.units.length, 0)} {isFz ? tr('lessons', 'درسًا') : tr('units', 'وحدة')}
+                {cur.stages.reduce((a, x) => a + x.units.length, 0)} {curriculumId === TWO_WEEKS_ID ? tr('lectures', 'محاضرات') : isFz ? tr('lessons', 'درسًا') : tr('units', 'وحدة')}
               </span>
             </div>
           </div>
@@ -126,7 +131,9 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
         </div>
       )}
 
-      {anyStage && (<>
+      {anyStage && isHub && <CourseHub cur={cur} book={books?.stages[0]} isAr={isAr} sequential={!access && myStage < 99} />}
+
+      {anyStage && !isHub && (<>
       {cur.stages.filter((_, i) => stageOk(i)).length > 1 && (
       <div className="p-1.5 rounded-2xl bg-[#EEF2F8] grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cur.stages.filter((_, i) => stageOk(i)).length}, minmax(0, 1fr))` }}>
         {cur.stages.map((s, i) => !stageOk(i) ? null : (

@@ -30,8 +30,15 @@ for n,(u,g,en,ar,goal,cz,hw) in enumerate(LS,1):
     if j==2: l['q4']=Q4[u]; 
     OUT.append(l)
 AR_U=[[u,data.L[u-1]['title'],{1:'التعريف بالنفس بثقة',2:'الحديث عن اليوم والعطلة والخطط',3:'في المطعم والمتجر والمطار',4:'الهاتف، والرأي، والمقابلة'}[u]] for u in(1,2,3,4)]
+WK=[]
+for u in(1,2,3,4):
+    ls=[l for l in OUT if l['u']==u]; X=data2.X[u]; go_,tk,wr=W2D[u]; w0=next(l for l in ls if LS[l['n']-1][1]==0); rl=[l['rule'] for l in ls if 'rule' in l and l['n'] not in(5,10)]
+    assert len(rl)==2,(u,len(rl)); so=ls[2].get('solo') or ls[1]['solo']
+    WK.append(dict(n=u,u=u,en=data.L[u-1]['title'],ar=AR_U[u-1][2],goal=go_,words=w0['words'],rules=rl,dlgs=[l['dlg'] for l in ls],solo=so,st=ls[2]['st'],x=ls[2]['x'],q4=ls[2]['q4'],can=[a for _,a in X['can']],
+      cz=sum((l['cz'] for l in ls),[]),gr=sum((l['gr'] for l in ls if l['n'] not in(5,10)),[]),tf=[],qas=[[l['qa'][:2],l['dlg']] for l in ls],sq=sum((l['sq'] for l in ls),[]),ord=sum((l['ord'] for l in ls),[]),
+      task=TSN[tk] if tk else 'ماذا أفعل كل يوم، وماذا فعلت أمس، وما خطتي للعطلة القادمة',wri=WRI[wr] if wr else ('خمس جمل: يومي، وأمس، وخطتي',"I usually … Yesterday, I … I'm going to …")))
 V=time.strftime('%m%d%H%M')
-open(D+'/data.js','w').write('window.CV='+json.dumps(dict(L=OUT,U=AR_U,T=[T1,T2]),ensure_ascii=False,separators=(',',':'))+';')
+open(D+'/data.js','w').write('window.CV='+json.dumps(dict(L=OUT,W=WK,U=AR_U,T=[T1,T2,T3]),ensure_ascii=False,separators=(',',':'))+';')
 open(D+'/index.html','w').write(open('/home/claude/cv/app.html').read().replace('@@V',V))
 ic=used|set('headphone trophy glowing_star clapping_hands hundred_points open_book ear puzzle_piece speech_balloon studio_microphone check_mark_button cross_mark light_bulb bullseye thinking_face memo'.split())
 IM={}
@@ -64,11 +71,21 @@ if 'audio' in ARG:
     for a_,b_ in (('My dream is to visit fifty countries!','d15_4'),("No, thank you. That's all.",'d31_5')): import shutil; shutil.copy(f'{D}/a/{b_}.mp3',f'{D}/a/{slug(a_)}.mp3')
     import scipy.signal as ss
     R24=lambda y,sr:ss.resample_poly(y,1,sr//24000); Z=lambda s:np.zeros(int(s*24000)); C='/home/claude/english-zone-academy/public/curriculum/cv-a1'; os.makedirs(C,exist_ok=True)
+    PT={}
     for l in OUT:
         a=[Z(.4)]
         for w in l['words']: a+=[S[w[0]],Z(1.3),S[w[3]],Z(2.4)]
         for r in l.get('rule',{}).get('ex',[]): a+=[S[r[0]+r[1]],Z(2)]
         for q in [l['dlg'],l.get('solo'),l.get('x')]:
             if q: a+=[Z(1),R24(*full[int(q['k'][0]),int(q['k'][1])]),Z(1.5)]
-        x=np.concatenate(a); mp(f'{C}/Lesson {l["n"]}.mp3',x,24000,'64k'); print(l['n'],round(len(x)/24000/60,1),'min')
+        PT[l['n']]=a; x=np.concatenate(a); mp(f'{C}/Lesson {l["n"]}.mp3',x,24000,'64k'); print(l['n'],round(len(x)/24000/60,1),'min')
+if 'audio' in ARG:
+    C=C.replace('cv-a1','cv-2w'); os.makedirs(C,exist_ok=True)
+    for l in WK:
+        a=[Z(.4)]
+        for w in l['words']: a+=[S[w[0]],Z(1.3),S[w[3]],Z(2.4)]
+        for r in l['rules']:
+            for e in r['ex']: a+=[S[e[0]+e[1]],Z(2)]
+        for q in l['dlgs']+[l['solo']]: a+=[Z(1),R24(*full[int(q['k'][0]),int(q['k'][1])]),Z(1.5)]
+        x=np.concatenate(a); mp(f'{C}/Lecture {l["n"]}.mp3',x,24000,'64k'); print('Lecture',l['n'],round(len(x)/24000/60,1),'min')
 print(subprocess.check_output(f'du -sh {D} {D}/*',shell=True).decode())

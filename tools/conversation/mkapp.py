@@ -23,8 +23,12 @@ open('parts.txt','w').write(head+'\n=====MID\n'+mid+'\n=====LINK\n'+link)
 app=open('core.js').read()
 # الإجابات والتسجيل من صفحة التأسيس كما هي
 link=link.replace("'ez_fz_'","'ez_cv_'").replace("head('الإنجليزية من الصفر','كتاب التأسيس للكبار')","head('المحادثة','Speak with Confidence')").replace('الكتاب يُفتح من حساب الطالب','الدروس تُفتح من حساب الطالب')
+head=head.replace("const L=CV.L,","const W2=QS.get('c')==='2w',L=W2?CV.W:CV.L,")
+link=link.replace("KEY='ez_cv_'","KEY=(W2?'ez_cw_':'ez_cv_')")
 head=re.sub(r"window\.V='\d+'","window.V='@@V'",head)
 
 out=css+'\n'+head+'\n'+mid+'\n'+app+'\n'+link
+assert "${im('headphone')}<span>" in out; out=out.replace("${im('headphone')}<span>","${ic('h','sm')}<span>")
 out=out.replace("IMG['cover']","'p/un1.jpg'").replace('</style></head>','.w54{width:54px;flex:none}.m .en{text-align:left!important}.tk img.ph1{width:74px;height:74px}</style></head>')
+i_=out.index('</style></head>'); out=out[:i_]+open('/home/claude/cv/menu.css').read()+out[i_:]
 open('app.html','w').write(out); print(len(out),'FZ' in out.replace('ez_fz',''))

@@ -39,8 +39,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 1,
-          "pdf": "/conversation/dl/Lesson_1.pdf?v=1"
+          "interactive": 1
         }
       ]
     },
@@ -58,8 +57,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 2,
-          "pdf": "/conversation/dl/Lesson_2.pdf?v=1"
+          "interactive": 2
         }
       ]
     },
@@ -77,8 +75,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 3,
-          "pdf": "/conversation/dl/Lesson_3.pdf?v=1"
+          "interactive": 3
         }
       ]
     },
@@ -96,8 +93,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 4,
-          "pdf": "/conversation/dl/Lesson_4.pdf?v=1"
+          "interactive": 4
         }
       ]
     },
@@ -115,8 +111,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 5,
-          "pdf": "/conversation/dl/Lesson_5.pdf?v=1"
+          "interactive": 5
         }
       ]
     },
@@ -134,8 +129,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 6,
-          "pdf": "/conversation/dl/Lesson_6.pdf?v=1"
+          "interactive": 6
         }
       ]
     },
@@ -153,8 +147,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 7,
-          "pdf": "/conversation/dl/Lesson_7.pdf?v=1"
+          "interactive": 7
         }
       ]
     },
@@ -172,8 +165,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 8,
-          "pdf": "/conversation/dl/Lesson_8.pdf?v=1"
+          "interactive": 8
         }
       ]
     },
@@ -191,8 +183,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 9,
-          "pdf": "/conversation/dl/Lesson_9.pdf?v=1"
+          "interactive": 9
         }
       ]
     },
@@ -210,8 +201,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 10,
-          "pdf": "/conversation/dl/Lesson_10.pdf?v=1"
+          "interactive": 10
         }
       ]
     },
@@ -229,8 +219,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 11,
-          "pdf": "/conversation/dl/Lesson_11.pdf?v=1"
+          "interactive": 11
         }
       ]
     },
@@ -248,8 +237,101 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 12,
-          "pdf": "/conversation/dl/Lesson_12.pdf?v=1"
+          "interactive": 12
+        }
+      ]
+    }
+  }
+};
+
+// دورة الأسبوعين: 4 محاضرات، وكل محاضرة بملزمتها
+export const TWO_WEEKS_SEED = {
+  "id": "cv-2w",
+  "titleAr": "المحادثة — دورة الأسبوعين (4 محاضرات)",
+  "titleEn": "Conversation — Two-week course (4 lectures)",
+  "stages": [
+    {
+      "key": "s1",
+      "titleAr": "الدورة كاملة",
+      "titleEn": "Full course",
+      "units": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "units": {
+    "1": {
+      "lessons": [
+        {
+          "key": "W1",
+          "code": "Lecture 1",
+          "codeAr": "التعريف بالنفس بثقة",
+          "title": "Nice to Meet You",
+          "tracks": [
+            [
+              "Lecture 1",
+              "local-1"
+            ]
+          ],
+          "videos": [],
+          "interactive": 1
+        }
+      ]
+    },
+    "2": {
+      "lessons": [
+        {
+          "key": "W2",
+          "code": "Lecture 2",
+          "codeAr": "اليوم والعطلة والخطط",
+          "title": "My Day, My Plans",
+          "tracks": [
+            [
+              "Lecture 2",
+              "local-2"
+            ]
+          ],
+          "videos": [],
+          "interactive": 2
+        }
+      ]
+    },
+    "3": {
+      "lessons": [
+        {
+          "key": "W3",
+          "code": "Lecture 3",
+          "codeAr": "المطعم والمتجر والمطار",
+          "title": "Out and About",
+          "tracks": [
+            [
+              "Lecture 3",
+              "local-3"
+            ]
+          ],
+          "videos": [],
+          "interactive": 3
+        }
+      ]
+    },
+    "4": {
+      "lessons": [
+        {
+          "key": "W4",
+          "code": "Lecture 4",
+          "codeAr": "الهاتف، والرأي، والمقابلة",
+          "title": "Speak with Confidence",
+          "tracks": [
+            [
+              "Lecture 4",
+              "local-4"
+            ]
+          ],
+          "videos": [],
+          "interactive": 4
         }
       ]
     }

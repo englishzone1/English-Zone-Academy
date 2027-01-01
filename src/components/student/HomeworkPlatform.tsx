@@ -31,7 +31,7 @@ const kindLabel = (k: string, isAr: boolean) =>
 export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, lesson, lessonPage = 'foundation', onBack }) => {
   // موقع الواجبات صار جزءًا من المنصة نفسها، ولا يُفتح إلا من هنا
   // رقم نسخة يتغيّر مع كل نشر حتى لا يعرض المتصفح نسخة قديمة محفوظة من الاختبارات
-  const homeworkUrl = lesson ? `/${lessonPage}/?lesson=${lesson}&v=${HW_VER}` : `/homework/?v=${HW_VER}`;
+  const homeworkUrl = lesson ? `/${lessonPage}${lessonPage.includes('?') ? '&' : '/?'}lesson=${lesson}&v=${HW_VER}` : `/homework/?v=${HW_VER}`;
   const [tall, setTall] = useState(false);
   const [results, setResults] = useState<HomeworkResult[]>([]);
   const [savedNote, setSavedNote] = useState('');

@@ -5,8 +5,19 @@ import { db } from './firebase';
 export const FOUNDATION_ID = 'fz-a0';
 // دورة المحادثة «Speak with Confidence»: 12 درسًا (دروسها التفاعلية في /conversation)
 export const CONVERSATION_ID = 'cv-a1';
+// دورة المحادثة لأسبوعين: 4 محاضرات
+export const TWO_WEEKS_ID = 'cv-2w';
 // مناهج دروسها صفحات تفاعلية داخل «المنهج»، وواجباتها داخل «الواجبات»
-export const LESSON_PAGES: Record<string, string> = { [FOUNDATION_ID]: 'foundation', [CONVERSATION_ID]: 'conversation' };
+export const LESSON_PAGES: Record<string, string> = { [FOUNDATION_ID]: 'foundation', [CONVERSATION_ID]: 'conversation', [TWO_WEEKS_ID]: 'conversation/?c=2w' };
+
+// الفتح بالتسلسل: مفتاح تقدّم الطالب في صفحة الدروس، وبداية معرّف الواجب، وعدد خطوات كل درس.
+// الدرس ينتهي عند إكمال كل خطواته أو تسليم واجبه، وعندها يُفتح الذي بعده.
+// (عدد الخطوات كما في steps داخل صفحة الدروس: يُحدَّث هنا إن تغيّر هناك)
+export const LESSON_FLOW: Record<string, { key: string; hw: string; steps: number[] }> = {
+  [FOUNDATION_ID]: { key: 'ez_fz_', hw: 'fz-hw-', steps: [8, 9, 9, 9, 9, 10, 10, 10] },
+  [CONVERSATION_ID]: { key: 'ez_cv_', hw: 'cv-hw-', steps: [6, 6, 7, 6, 6, 8, 6, 6, 7, 6, 7, 7] },
+  [TWO_WEEKS_ID]: { key: 'ez_cw_', hw: 'cw-hw-', steps: [10, 10, 10, 10] }
+};
 
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
@@ -14,6 +25,7 @@ export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
   { id: 'ef5-a2', titleAr: 'منهج أكسفورد — المستوى A2 (Elementary)', titleEn: 'Oxford — Level A2 (Elementary)' },
   { id: FOUNDATION_ID, titleAr: 'كتاب التأسيس — الإنجليزية من الصفر (Pre-A1)', titleEn: 'Foundation — English from Zero (Pre-A1)' },
   { id: CONVERSATION_ID, titleAr: 'المحادثة — Speak with Confidence (12 درسًا)', titleEn: 'Conversation — Speak with Confidence (12 lessons)' },
+  { id: TWO_WEEKS_ID, titleAr: 'المحادثة — دورة الأسبوعين (4 محاضرات)', titleEn: 'Conversation — Two-week course (4 lectures)' },
   { id: 'g4-t1', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 ];
 
@@ -62,6 +74,9 @@ export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; append
   },
   [CONVERSATION_ID]: {
     stages: [{ folder: '/curriculum/cv-a1/books/7d2f90ab41/stage1', count: 74, pdf: '/conversation/dl/Speak_with_Confidence.pdf?v=1' }]
+  },
+  [TWO_WEEKS_ID]: {
+    stages: [{ folder: '/curriculum/cv-2w/books/3b58c1de07/stage1', count: 69, pdf: '/conversation/dl/Two_Week_Course.pdf?v=1' }]
   }
 };
 
@@ -107,6 +122,9 @@ export const CURRICULUM_STAGES: Record<string, { ar: string; en: string }[]> = {
   ],
   [CONVERSATION_ID]: [
     { ar: 'الدورة كاملة (الدروس 1–12)', en: 'Full course (Lessons 1–12)' }
+  ],
+  [TWO_WEEKS_ID]: [
+    { ar: 'الدورة كاملة (المحاضرات 1–4)', en: 'Full course (Lectures 1–4)' }
   ],
   'ef5-a2': [
     { ar: 'المرحلة الأولى (الوحدات 1–4)', en: 'Stage 1 (Units 1–4)' },
