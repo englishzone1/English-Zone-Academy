@@ -156,6 +156,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   const myCurs: string[] = [myCurId, myCurId2].filter((x, i, a) => !!x && a.indexOf(x) === i);
   const isSchoolCourse = myCurs.length > 0 && myCurs.every((c) => !c.startsWith('ef5-') && !LESSON_PAGES[c]);
   const [curPick, setCurPick] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false);
   const shownCur: string = myCurs[curPick] || myCurId;
   const shownStage: number = Number(shownCur === myCurId2 && shownCur !== myCurId ? (user as any)?.curriculumStage2 : (user as any)?.curriculumStage) || 1;
 
@@ -471,9 +472,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
             setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
           };
           const items: TileItem[] = [
-            { id: 'overview', label: isAr ? 'نظرة عامة والدروس' : 'Overview & lessons', icon: LayoutDashboard, tone: 'navy' },
-            { id: 'curriculum', label: isAr ? 'المنهج والمراحل' : 'Curriculum', icon: MapIcon, tone: 'teal' },
-            ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات والاختبارات' : 'Homework & tests', icon: BookOpenCheck, tone: 'gold' as const }] : []),
+            { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview', icon: LayoutDashboard, tone: 'navy' },
+            { id: 'curriculum', label: isAr ? 'المنهج' : 'Curriculum', icon: MapIcon, tone: 'teal' },
+            ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات' : 'Homework', icon: BookOpenCheck, tone: 'gold' as const }] : []),
             { id: 'library', label: isAr ? 'المكتبة' : 'Library', icon: Library, tone: 'violet', badge: libNew > 0 ? (isAr ? `${libNew} جديد` : `${libNew} new`) : undefined },
             { id: 'messages', label: isAr ? 'الرسائل' : 'Messages', icon: MessageCircle, tone: 'coral', badge: unreadMsgs || undefined },
             ...(myGroupId
@@ -483,9 +484,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
                 ]
               : []),
             { id: 'rooms', label: isAr ? 'الغرف الصوتية' : 'Voice rooms', icon: Mic, tone: 'indigo' },
-            { id: 'community', label: isAr ? 'مجتمع English Zone' : 'Community', icon: Users, tone: 'green' },
+            { id: 'community', label: isAr ? 'المجتمع' : 'Community', icon: Users, tone: 'green' },
             { id: 'feedback', label: isAr ? 'رأيي' : 'My feedback', icon: Star, tone: 'gold' },
-            { id: 'subscription', label: isAr ? 'الاشتراك والفواتير' : 'Tuition & invoices', icon: Receipt, tone: 'slate' },
+            { id: 'subscription', label: isAr ? 'الاشتراك' : 'Tuition', icon: Receipt, tone: 'slate' },
             { id: 'avatar', label: isAr ? 'استوديو الأفاتار' : 'Avatar studio', icon: Sparkles, tone: 'violet' },
             { id: 'offers', label: isAr ? 'العروض: ادعُ واربح' : 'Offers: invite & earn', icon: Gift, tone: 'gold', shine: true }
           ].map((t: any) => ({
@@ -493,7 +494,28 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
             active: activeTab === t.id,
             onClick: () => (t.id === 'rooms' ? navigate('rooms') : t.id === 'avatar' ? navigate('avatar-studio') : go(t.id))
           }));
-          return <NavTiles items={items} size="lg" className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" />;
+          // الأهم يظهر دائمًا، والباقي تحت زر «المزيد»
+          const MAIN = ['overview', 'curriculum', 'homework', 'messages'];
+          const main = items.filter((t) => MAIN.includes(t.id));
+          const rest = items.filter((t) => !MAIN.includes(t.id));
+          const open = moreOpen || rest.some((t) => t.active);
+          const restBadge = rest.some((t) => t.badge);
+          return (
+            <div className="mt-6 space-y-2.5">
+              <NavTiles items={main} size="lg" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5" />
+              <button
+                type="button"
+                onClick={() => setMoreOpen(!open)}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-white border border-[#0A192F]/10 shadow-sm text-sm font-bold text-[#0A192F] hover:shadow-md transition"
+              >
+                <LayoutDashboard className="w-4 h-4 text-[#2F63C0]" />
+                {open ? (isAr ? 'إخفاء الأقسام الأخرى' : 'Hide other sections') : isAr ? 'المزيد من الأقسام' : 'More sections'}
+                {!open && restBadge && <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />}
+                <span className={`transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+              </button>
+              {open && <NavTiles items={rest} size="sm" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" />}
+            </div>
+          );
         })()}
       </div>
 
