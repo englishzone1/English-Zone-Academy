@@ -495,7 +495,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           };
           const items: TileItem[] = [
             { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview', icon: LayoutDashboard, tone: 'navy' },
-            { id: 'curriculum', label: isAr ? 'المنهج والمراحل' : 'Curriculum', icon: MapIcon, tone: 'teal' },
+            { id: 'curriculum', label: isAr ? 'دروس الدورة' : 'Course lessons', sub: isAr ? 'المنهج والمراحل' : 'Curriculum & stages', icon: MapIcon, tone: 'red', hl: true },
             ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات والاختبارات' : 'Homework & tests', icon: BookOpenCheck, tone: 'gold' as const }] : []),
             { id: 'library', label: isAr ? 'المكتبة' : 'Library', icon: Library, tone: 'violet', badge: libNew > 0 ? (isAr ? `${libNew} جديد` : `${libNew} new`) : undefined },
             { id: 'messages', label: isAr ? 'الرسائل' : 'Messages', icon: MessageCircle, tone: 'coral', badge: unreadMsgs || undefined },
