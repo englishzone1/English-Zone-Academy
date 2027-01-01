@@ -34,6 +34,8 @@ main{max-width:820px;margin:0 auto;padding:78px 14px 40px}
 .hello{color:#5b6a7c;margin:0 0 12px}
 .lesson{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:18px;margin-bottom:12px;font-size:1.1rem;font-weight:600;color:var(--ink)}
 .lesson:hover{border-left-color:var(--okb)}
+.lesson.lk{background:#f3f4f6;border:1px dashed #c9ced6;border-left:6px solid #c9ced6;color:#9aa3b0;cursor:not-allowed;box-shadow:none}
+.lesson.lk .ar,.lesson.lk span{color:#a9b1bd}.lesson.lk::before{content:"🔒";float:right;font-size:1.3rem;margin-left:8px}
 .lesson span{display:block;font-weight:400;font-size:.9rem;color:#5b6a7c}
 .lesson.u1,.lesson.u2,.lesson.u3,.lesson.u4,.lesson.rev{color:#fff;border-left-width:8px}
 .lesson.u1{background:#1b5faa;border-color:#12437a}
@@ -289,6 +291,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="lesson" id="cA1">A1 Beginners<span>Homework, reviews, unit tests and the final exam</span></button>
     <button class="lesson" id="cA2">A2 Elementary<b class="ar">المستوى الثاني</b><span>Unit tests, quick tests, progress tests and the final exam</span></button>
     <button class="lesson hidden" id="cFZ">Foundation<b class="ar">كتاب التأسيس – الإنجليزية من الصفر</b><span>Homework for every lesson and the tests</span></button>
+    <button class="lesson hidden" id="cCV">Conversation<b class="ar">المحادثة – Speak with Confidence</b><span>Homework with voice recording for every lesson, and the tests</span></button>
   </section>
   <section id="levelsE" class="hidden">
     <button class="back" id="backLvE">⬅ Back</button>
@@ -2119,7 +2122,8 @@ window.addEventListener(`message`,ev=>{
   }
   if(m.type===`reviews`&&m.data&&typeof m.data===`object`){ EZREV=m.data; }
   if(m.type===`done`&&Array.isArray(m.ids)){ EZDONE=new Set(m.ids.map(String)); try{ markCards(); }catch(e){} }
-  if(m.type===`student`) $(`cFZ`).classList.toggle(`hidden`,!m.foundation);
+  // المنهج المحدّد للطالب مفتوح، والبقية عليها قفل. من لم يُحدّد له منهج: أكسفورد مفتوح كما كان
+  if(m.type===`student`){ const mine=String(m.curriculum||``); Object.entries({cA1:`ef5-a1`,cA2:`ef5-a2`,cFZ:`fz-a0`,cCV:`cv-a1`}).forEach(([b,id])=>{ const e=$(b), lock=!m.staff&&(mine?mine!==id:!id.startsWith(`ef5-`)); e.classList.remove(`hidden`); e.classList.toggle(`lk`,lock); e.disabled=lock; }); }
   if(m.type===`student`&&m.name){
     student={name:String(m.name).slice(0,60)};
     $(`hello`).textContent=`Welcome, ${student.name} 🌟`;
@@ -2307,6 +2311,7 @@ $("back").onclick = ()=>{
 };
 $("cA1").onclick = ()=>show("levels");
 $("cFZ").onclick = ()=>{ location.href=`/foundation/?hw=1&v=`+Date.now().toString(36); };
+$("cCV").onclick = ()=>{ location.href=`/conversation/?hw=1&v=`+Date.now().toString(36); };
 $("cL1").onclick = ()=>show("lvl1");
 $("cL2").onclick = ()=>show("lvl2");
 $("backL2").onclick = ()=>show("hwLevels");

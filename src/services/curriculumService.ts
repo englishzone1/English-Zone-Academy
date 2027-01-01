@@ -3,14 +3,22 @@ import { db } from './firebase';
 
 // كتاب التأسيس «الإنجليزية من الصفر» من إعداد الأكاديمية (دروسه التفاعلية في /foundation)
 export const FOUNDATION_ID = 'fz-a0';
+// دورة المحادثة «Speak with Confidence»: 12 درسًا (دروسها التفاعلية في /conversation)
+export const CONVERSATION_ID = 'cv-a1';
+// مناهج دروسها صفحات تفاعلية داخل «المنهج»، وواجباتها داخل «الواجبات»
+export const LESSON_PAGES: Record<string, string> = { [FOUNDATION_ID]: 'foundation', [CONVERSATION_ID]: 'conversation' };
 
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
   { id: 'ef5-a1', titleAr: 'منهج أكسفورد — المستوى A1 (Beginner)', titleEn: 'Oxford — Level A1 (Beginner)' },
   { id: 'ef5-a2', titleAr: 'منهج أكسفورد — المستوى A2 (Elementary)', titleEn: 'Oxford — Level A2 (Elementary)' },
   { id: FOUNDATION_ID, titleAr: 'كتاب التأسيس — الإنجليزية من الصفر (Pre-A1)', titleEn: 'Foundation — English from Zero (Pre-A1)' },
+  { id: CONVERSATION_ID, titleAr: 'المحادثة — Speak with Confidence (12 درسًا)', titleEn: 'Conversation — Speak with Confidence (12 lessons)' },
   { id: 'g4-t1', titleAr: 'اللغة الإنجليزية — الصف الرابع (الترم الأول)', titleEn: 'English — Grade 4 (Term 1)' }
 ];
+
+// المناهج الأخرى التي تظهر مقفلة للطالب (بلا المناهج المدرسية)
+export const otherCurricula = (mine: string) => CURRICULA.filter((c) => c.id !== mine && !INTERACTIVE_COURSES[c.id]);
 
 // مقررات تفاعلية كاملة في صفحة مستقلة داخل المنصة (لا مراحل ولا كتب)
 export const INTERACTIVE_COURSES: Record<string, { src: string; titleAr: string; titleEn: string }> = {
@@ -51,6 +59,9 @@ export const CURRICULUM_BOOKS: Record<string, { stages: CurriculumBook[]; append
   },
   [FOUNDATION_ID]: {
     stages: [{ folder: '/curriculum/fz-a0/books/c41e7b90d2/stage1', count: 92, pdf: '/foundation/dl/English_from_Zero_Month_1.pdf?v=7' }]
+  },
+  [CONVERSATION_ID]: {
+    stages: [{ folder: '/curriculum/cv-a1/books/7d2f90ab41/stage1', count: 74, pdf: '/conversation/dl/Speak_with_Confidence.pdf?v=1' }]
   }
 };
 
@@ -94,6 +105,9 @@ export const CURRICULUM_STAGES: Record<string, { ar: string; en: string }[]> = {
   [FOUNDATION_ID]: [
     { ar: 'الكتاب كامل (الدروس 1–8)', en: 'Full book (Lessons 1–8)' }
   ],
+  [CONVERSATION_ID]: [
+    { ar: 'الدورة كاملة (الدروس 1–12)', en: 'Full course (Lessons 1–12)' }
+  ],
   'ef5-a2': [
     { ar: 'المرحلة الأولى (الوحدات 1–4)', en: 'Stage 1 (Units 1–4)' },
     { ar: 'المرحلة الثانية (الوحدات 5–8)', en: 'Stage 2 (Units 5–8)' },
@@ -120,7 +134,7 @@ export interface CurriculumLesson {
   title: string;
   tracks: [string, string][];
   videos: CurriculumVideo[];
-  // كتاب التأسيس: رقم الدرس التفاعلي وملف صفحاته
+  // التأسيس والمحادثة: رقم الدرس التفاعلي وملف صفحاته
   interactive?: number;
   pdf?: string;
 }

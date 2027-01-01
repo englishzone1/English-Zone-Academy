@@ -18,6 +18,8 @@ interface Props {
   full?: boolean;
   // درس من كتاب التأسيس: الربط نفسه (التقدّم باسم الطالب) بصفحة الدرس
   lesson?: number;
+  // صفحة الدرس: foundation أو conversation
+  lessonPage?: string;
   onBack?: () => void;
 }
 
@@ -26,10 +28,10 @@ const kindLabel = (k: string, isAr: boolean) =>
 
 // منصة الواجبات والاختبارات التفاعلية داخل لوحة الطالب.
 // الموقع المضمّن يرسل النتائج والتقدّم، فتُحفظ هنا باسم الطالب وتظهر للإدارة والمعلم.
-export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, lesson, onBack }) => {
+export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, teacherId, preview = false, full = false, lesson, lessonPage = 'foundation', onBack }) => {
   // موقع الواجبات صار جزءًا من المنصة نفسها، ولا يُفتح إلا من هنا
   // رقم نسخة يتغيّر مع كل نشر حتى لا يعرض المتصفح نسخة قديمة محفوظة من الاختبارات
-  const homeworkUrl = lesson ? `/foundation/?lesson=${lesson}&v=${HW_VER}` : `/homework/?v=${HW_VER}`;
+  const homeworkUrl = lesson ? `/${lessonPage}/?lesson=${lesson}&v=${HW_VER}` : `/homework/?v=${HW_VER}`;
   const [tall, setTall] = useState(false);
   const [results, setResults] = useState<HomeworkResult[]>([]);
   const [savedNote, setSavedNote] = useState('');
@@ -197,16 +199,18 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     } catch (err) {
       console.error('Error loading homework progress:', err);
     }
-    // واجبات كتاب التأسيس تظهر لمن حُدّد له هذا المنهج، وللإدارة والمعلمين
+    // المنهج المحدّد للطالب: واجباته مفتوحة وواجبات المناهج الأخرى عليها قفل. الإدارة والمعلمون يرون الكل
     let foundation = preview;
+    let curriculum = '';
     if (!preview) {
       try {
-        foundation = ((await getDoc(doc(db, 'users', uid))).data() as any)?.curriculumId === FOUNDATION_ID;
+        curriculum = String(((await getDoc(doc(db, 'users', uid))).data() as any)?.curriculumId || '');
+        foundation = curriculum === FOUNDATION_ID;
       } catch {
         foundation = false;
       }
     }
-    win.postMessage({ source: 'ez-platform', type: 'student', name, foundation }, '*');
+    win.postMessage({ source: 'ez-platform', type: 'student', name, foundation, curriculum, staff: preview }, '*');
     sendDone(win);
     sendReviews(win);
   };
@@ -309,7 +313,7 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
         <iframe
           ref={frameRef}
           src={homeworkUrl}
-          title={lesson ? (isAr ? 'كتاب التأسيس' : 'Foundation book') : isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
+          title={lesson ? (isAr ? 'الدرس التفاعلي' : 'Interactive lesson') : isAr ? 'الواجبات والاختبارات' : 'Homework and tests'}
           className="w-full flex-1 block border-0"
           allow="autoplay; fullscreen; clipboard-write; microphone"
           allowFullScreen

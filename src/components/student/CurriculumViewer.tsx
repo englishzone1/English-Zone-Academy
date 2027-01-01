@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, Headphones, Lock, PlayCircle, X } from 'lucide-react';
 import { BookReader } from './BookReader';
 import { FoundationLesson } from './FoundationLesson';
-import { FOUNDATION_ID, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
+import { FOUNDATION_ID, CONVERSATION_ID, LESSON_PAGES, curriculumService, CurriculumDoc, drivePreview, CURRICULA, CURRICULUM_BOOKS, CURRICULUM_EXTRAS, CurriculumExtra, TeacherAccess } from '../../services/curriculumService';
 
 interface Props {
   curriculumId: string;
@@ -28,7 +28,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
   const [audioFail, setAudioFail] = useState(false);
   const [reading, setReading] = useState<'stage' | 'appendix' | null>(null);
   const [lesson, setLesson] = useState<number | null>(null);
-  const isFz = curriculumId === FOUNDATION_ID;
+  const isFz = !!LESSON_PAGES[curriculumId];
   const [extra, setExtra] = useState<CurriculumExtra | null>(null);
   const setPlayer = (p: typeof player) => {
     setAudioFail(false);
@@ -46,6 +46,12 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
     if (curriculumId === FOUNDATION_ID) {
       import('../../data/curricula/foundationSeed')
         .then((m) => setCur(m.FOUNDATION_SEED as unknown as CurriculumDoc))
+        .catch(() => setErr('error'));
+      return;
+    }
+    if (curriculumId === CONVERSATION_ID) {
+      import('../../data/curricula/conversationSeed')
+        .then((m) => setCur(m.CONVERSATION_SEED as unknown as CurriculumDoc))
         .catch(() => setErr('error'));
       return;
     }
@@ -267,7 +273,7 @@ export const CurriculumViewer: React.FC<Props> = ({ curriculumId, stage: myStage
         ))}
       </div>
 
-      {lesson !== null && <FoundationLesson lesson={lesson} isAr={isAr} onClose={() => setLesson(null)} />}
+      {lesson !== null && <FoundationLesson lesson={lesson} page={LESSON_PAGES[curriculumId]} isAr={isAr} onClose={() => setLesson(null)} />}
 
       {u && (
         <div className="space-y-4">

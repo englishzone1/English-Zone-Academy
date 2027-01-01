@@ -12,7 +12,8 @@ import {
   GradeRecord,
   TimetableRecord
 } from '../../services/studentDataService';
-import { Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye } from 'lucide-react';
+import {
+  Lock, Sparkles, LogOut, Edit3, Phone, AlertCircle, MessageCircle, Gift, Mic, BookOpenCheck, Library, Map as MapIcon, Users, MessagesSquare, Eye } from 'lucide-react';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { groupThread } from '../../services/chatService';
 import { doc, getDoc } from 'firebase/firestore';
@@ -29,7 +30,7 @@ import { studentHubService as libSvc } from '../../services/studentHubService';
 import { StudentMonthlyReport } from '../../components/student/StudentMonthlyReport';
 import { StudentProgressChart } from '../../components/student/StudentProgressChart';
 import { InteractiveCourse } from '../../components/student/InteractiveCourse';
-import { INTERACTIVE_COURSES, FOUNDATION_ID } from '../../services/curriculumService';
+import { INTERACTIVE_COURSES, LESSON_PAGES, otherCurricula } from '../../services/curriculumService';
 import { CurriculumViewer } from '../../components/student/CurriculumViewer';
 import { StudentCourseMaterials, StudentLibrary, StudentMessages, StudentFeedback } from '../../components/student/StudentHubPanels';
 import { CommunityFeed } from '../../components/community/CommunityFeed';
@@ -148,7 +149,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   const myGroupId: string = String((user as any)?.groupId || '');
   // طالب منهج مدرسي (مثل منهج الصف الرابع): لا يرى واجبات واختبارات أكسفورد
   const myCurId: string = String((user as any)?.curriculumId || '');
-  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-') && myCurId !== FOUNDATION_ID;
+  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-') && !LESSON_PAGES[myCurId];
 
   useEffect(() => {
     if (!firebaseUser || !isActive || !myGroupId) return;
@@ -837,6 +838,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
             ) : (
               <CurriculumViewer curriculumId={(student as any).curriculumId} stage={Number((student as any).curriculumStage) || 1} isAr={isAr} />
             )}
+          </div>
+        )}
+        {/* المناهج الأخرى: تظهر مقفلة، ولا يُفتح منها شيء */}
+        {activeTab === 'curriculum' && !!myCurId && !isSchoolCourse && (
+          <div className="bg-white rounded-3xl p-4 sm:p-10 border border-gray-200 shadow-sm mb-6 space-y-3">
+            <h3 className="font-bold text-sm text-gray-500">{isAr ? 'مناهج أخرى' : 'Other courses'}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {otherCurricula(myCurId).map((c) => (
+                <div key={c.id} data-locked-cur={c.id} aria-disabled="true" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-gray-50 border border-dashed border-gray-300 text-gray-400 select-none">
+                  <Lock className="w-5 h-5 shrink-0" />
+                  <span className="text-xs font-bold">{isAr ? c.titleAr : c.titleEn}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {activeTab === 'curriculum' && (
