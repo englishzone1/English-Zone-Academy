@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { GoogleSignInButton, OrDivider, googleErrorMessage } from '../components/common/GoogleSignInButton';
 import { useAuth } from '../context/AuthContext';
+import { sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '../services/firebase';
 import { Logo } from '../components/common/Logo';
 import { 
   Lock, 
@@ -27,6 +29,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, targetRedirect }
   const [authMode, setAuthMode] = useState<'signin' | 'activate'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [fullName, setFullName] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -199,10 +202,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, targetRedirect }
                 {authMode === 'signin' && (
                   <button
                     type="button"
-                    onClick={() => {
-                      alert(language === 'ar' 
-                        ? 'يرجى التواصل مع إدارة الأكاديمية عبر واتساب لإعادة ضبط كلمة المرور.'
-                        : 'Please contact the academy administration to reset your account password.');
+                    onClick={async () => {
+                      const ar = language === 'ar';
+                      const em = email.trim();
+                      if (!em || !em.includes('@')) {
+                        setResetMsg({ ok: false, text: ar ? 'البريد الإلكتروني مطلوب أولًا في الخانة أعلاه، ثم اضغط «نسيت كلمة المرور» مرة أخرى.' : 'Type your email above first, then tap “Forgot Password?” again.' });
+                        return;
+                      }
+                      try {
+                        await sendPasswordResetEmail(auth, em);
+                        setResetMsg({
+                          ok: true,
+                          text: ar
+                            ? `أُرسل رابط تعيين كلمة مرور جديدة إلى ${em}. افتح الرابط من البريد (قد يكون في الرسائل غير المرغوب فيها Spam)، ثم ادخل بكلمة المرور الجديدة.`
+                            : `A link to set a new password was sent to ${em}. Open it (check Spam too), then sign in with the new password.`
+                        });
+                      } catch (err: any) {
+                        const c = err?.code || '';
+                        setResetMsg({
+                          ok: false,
+                          text:
+                            c === 'auth/invalid-email'
+                              ? ar ? 'البريد الإلكتروني غير صحيح.' : 'The email address is not valid.'
+                              : c === 'auth/too-many-requests'
+                              ? ar ? 'طلبات كثيرة، حاول بعد قليل.' : 'Too many requests, please try again later.'
+                              : ar ? 'تعذر إرسال الرابط الآن. تواصل معنا عبر واتساب.' : 'Could not send the link now. Please contact us on WhatsApp.'
+                        });
+                      }
                     }}
                     className="text-[11px] text-[#AA820A] font-semibold hover:underline"
                   >
@@ -210,6 +236,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, targetRedirect }
                   </button>
                 )}
               </div>
+              {resetMsg && authMode === 'signin' && (
+                <p className={`mb-2 text-[11px] leading-relaxed rounded-xl px-3 py-2 border ${resetMsg.ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+                  {resetMsg.text}
+                </p>
+              )}
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 rtl:left-auto rtl:right-3.5 top-1/2 -translate-y-1/2" />
                 <input
