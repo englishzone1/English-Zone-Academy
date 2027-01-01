@@ -333,7 +333,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           case 'auth/invalid-credential':
           case 'auth/user-not-found':
           case 'auth/wrong-password':
-            userMessage = 'Invalid email or password. Access to the student portal is restricted to authorized accounts.';
+            userMessage =
+              document.documentElement.lang === 'ar'
+                ? 'البريد أو كلمة المرور غير صحيحة. إذا أُنشئ الحساب بحساب Google فالدخول يكون بزر «المتابعة بحساب Google» في الأعلى، أو بالضغط على «نسيت كلمة المرور؟» لتعيين كلمة مرور للحساب.'
+                : 'Wrong email or password. If the account was created with Google, use “Continue with Google” above, or tap “Forgot Password?” to set a password.';
             break;
           case 'auth/invalid-email':
             userMessage = 'The email address format is invalid. Please check and try again.';
