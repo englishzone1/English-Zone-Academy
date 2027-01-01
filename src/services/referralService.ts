@@ -7,7 +7,7 @@ import { db } from './firebase';
 /*    (بعد أن تدفع الصديقة شهرها الأول)،                                */
 /*    والصديقة 30% على شهرها الأول.                                     */
 /*  • «سفيرة English Zone» (مجموعة أخرى): 15% من شهر الصديقة الأول ثم    */
-/*    5% شهريًا حتى تنهي الصديقة مستواها الأول فقط، ثم تتوقف المكافأة.     */
+/*    5% شهريًا حتى تنتهي أول دورة انضمت إليها الصديقة.     */
 /* ------------------------------------------------------------------ */
 
 export const REFERRER_GROUP_DISCOUNT = 30;
@@ -43,8 +43,9 @@ export interface ReferralStatus {
   id: string; // = معرّف طلب التسجيل
   friendDiscountApplied?: boolean;
   referrerDiscountApplied?: boolean;
-  payouts?: { month: string; amount: number; at: string; level?: string }[];
-  levelDone?: boolean; // أنهت الصديقة مستواها الأول: تتوقف المكافأة الشهرية
+  payouts?: { month: string; amount: number; at: string; level?: string; course?: string }[];
+  levelDone?: boolean; // قديم
+  courseDone?: boolean; // انتهت أول دورة للصديقة: ينتهي اتفاق السفيرة
   note?: string;
 }
 
@@ -58,9 +59,11 @@ export const referralStatusService = {
   }
 };
 
-// مكافأة السفيرة للمستوى الأول فقط: تتوقف بقرار الإدارة، أو تلقائيًا عند انتقال الصديقة إلى مستوى آخر
-export const ambassadorStopped = (st: ReferralStatus | undefined, friend: any): boolean => {
-  if (typeof st?.levelDone === 'boolean') return st.levelDone;
-  const first = (st?.payouts || [])[0]?.level;
-  return !!first && !!friend?.level && friend.level !== first;
+// مكافأة السفيرة لأول دورة فقط: تنتهي حين تؤشّر الإدارة على انتهاء الدورة
+export const ambassadorStopped = (st: ReferralStatus | undefined): boolean => st?.courseDone ?? st?.levelDone ?? false;
+
+// تغيّر منهج الصديقة بعد أول مكافأة: تنبيه للإدارة لتقرّر هل بدأت دورة ثانية
+export const courseChanged = (st: ReferralStatus | undefined, friend: any): boolean => {
+  const first = (st?.payouts || [])[0]?.course;
+  return !!first && !!friend?.curriculumId && friend.curriculumId !== first;
 };
