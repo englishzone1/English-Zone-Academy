@@ -9,6 +9,8 @@ import { useAuth } from '../../context/AuthContext';
 import { studentDataService } from '../../services/studentDataService';
 import { STAGE_PRICING_TABLE } from '../../data/academyData';
 import { EnglishZoneEmblem } from '../../components/common/Logo';
+import { NavTiles, TileStyles, Tone } from '../../components/common/NavTiles';
+import { BarChart3, ClipboardList, ClipboardCheck, Users as UsersIco, UserPlus, Eye as EyeIco, GraduationCap, Mail, MessagesSquare, Bot, Globe, Award, Gift, Mic, Sparkles as SparklesIco, School, Settings as SettingsIco, Coffee } from 'lucide-react';
 import { UserProfile, RegistrationRequest } from '../../types/auth';
 import { StagePricing } from '../../types';
 import {
@@ -808,10 +810,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   /* ------------------------------ Render ------------------------------ */
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] py-8">
+    <div className="min-h-screen py-8 bg-[radial-gradient(1200px_500px_at_100%_-10%,rgba(47,99,192,.10),transparent),radial-gradient(900px_400px_at_0%_0%,rgba(212,175,55,.12),transparent)] bg-[#F6F8FC]">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative overflow-hidden bg-gradient-to-br from-white via-white to-[#FFF6E0] rounded-3xl p-6 sm:p-8 border border-[#D4AF37]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#2F63C0]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 start-10 w-64 h-64 rounded-full bg-[#D4AF37]/15 blur-3xl" />
           <div className="flex items-center gap-4">
             <EnglishZoneEmblem sizeClass="w-14 h-14" glow={true} />
             <div className="min-w-0">
@@ -856,25 +860,59 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-6 pb-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === tab.id
-                  ? 'bg-[#0A192F] text-[#F3E5AB] shadow-md'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-              }`}
-            >
-              {isAr ? tab.labelAr : tab.labelEn}
-              {tab.id === 'messages' && unreadMsgs > 0 && (
-                <span className="ms-1.5 inline-flex min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold items-center justify-center animate-pulse">{unreadMsgs}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        {/* Tabs: الأهم أولًا بأيقونات ملوّنة، ثم باقي الأقسام مجمّعة */}
+        <TileStyles />
+        {(() => {
+          const META: Record<string, { icon: any; tone: Tone }> = {
+            overview: { icon: BarChart3, tone: 'navy' }, curricula: { icon: BookOpen, tone: 'teal' }, homework: { icon: ClipboardList, tone: 'gold' }, hwresults: { icon: ClipboardCheck, tone: 'violet' },
+            students: { icon: UsersIco, tone: 'sky' }, registrations: { icon: UserPlus, tone: 'green' }, messages: { icon: Mail, tone: 'coral' }, chats: { icon: MessagesSquare, tone: 'pink' },
+            visitors: { icon: EyeIco, tone: 'slate' }, teachers: { icon: GraduationCap, tone: 'indigo' }, community: { icon: UsersIco, tone: 'teal' }, feedback_reviews: { icon: Star, tone: 'gold' },
+            stars_audit: { icon: SparklesIco, tone: 'violet' }, referrals: { icon: Gift, tone: 'pink' }, assistant: { icon: Bot, tone: 'sky' }, workshops: { icon: Award, tone: 'gold' },
+            voicerooms: { icon: Mic, tone: 'coral' }, challenge: { icon: Calendar, tone: 'green' }, english_club: { icon: Coffee, tone: 'indigo' }, content_cms: { icon: Globe, tone: 'navy' },
+            blog: { icon: Newspaper, tone: 'slate' }, pricing: { icon: DollarSign, tone: 'green' }, school: { icon: School, tone: 'teal' }, settings: { icon: SettingsIco, tone: 'slate' }
+          };
+          const clean = (t: string) => t.replace(/^📚\s*/, '').replace(/\s*\((\d+)\)\s*$/, '');
+          const countOf = (t: string) => (t.match(/\((\d+)\)\s*$/) || [])[1];
+          const mk = (ids: string[]) =>
+            ids
+              .map((id) => tabs.find((t) => t.id === id))
+              .filter(Boolean)
+              .map((t) => {
+                const label = isAr ? t!.labelAr : t!.labelEn;
+                const n = countOf(label);
+                return {
+                  id: t!.id,
+                  label: clean(label),
+                  sub: n !== undefined ? (isAr ? `${n} مسجّل` : `${n} total`) : undefined,
+                  icon: META[t!.id]?.icon || FileText,
+                  tone: META[t!.id]?.tone || 'slate',
+                  badge: t!.id === 'messages' ? unreadMsgs : undefined,
+                  active: activeTab === t!.id,
+                  onClick: () => setActiveTab(t!.id)
+                };
+              });
+          const primary = ['overview', 'curricula', 'homework', 'hwresults', 'students', 'registrations', 'messages', 'chats'];
+          const groups: [string, string, string[]][] = [
+            ['Students & people', 'الطلاب والأشخاص', ['visitors', 'teachers', 'community', 'feedback_reviews', 'stars_audit', 'referrals']],
+            ['Activities', 'الأنشطة والورش', ['workshops', 'voicerooms', 'challenge', 'english_club', 'assistant']],
+            ['Website & settings', 'الموقع والإعدادات', ['content_cms', 'blog', 'pricing', 'school', 'settings']]
+          ];
+          const rest = tabs.map((t) => t.id).filter((id) => !primary.includes(id) && !groups.some((g) => g[2].includes(id)));
+          if (rest.length) groups[groups.length - 1][2].push(...rest);
+          return (
+            <div className="mt-6 space-y-4">
+              <NavTiles items={mk(primary)} size="lg" />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                {groups.map(([en, ar, ids], gi) => (
+                  <div key={en} className="p-3 rounded-3xl bg-white/60 border border-gray-100 shadow-sm">
+                    <p className="text-[11px] font-bold text-[#0A192F]/50 mb-2 px-1">{isAr ? ar : en}</p>
+                    <NavTiles items={mk(ids)} size="sm" className="grid grid-cols-2 gap-1.5" delay={300 + gi * 80} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
