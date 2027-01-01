@@ -100,7 +100,8 @@
 /* ===== تصميم عصري داخل أقسام لوحات الإدارة والطلاب ===== */
 @keyframes ezCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes ezIcoPop{0%{transform:scale(.6) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
-.ez-modern > *{animation:ezCardIn .45s cubic-bezier(.2,.8,.2,1) both}
+/* backwards وليس both: بقاء transform بعد انتهاء الحركة يحبس صفحات «ملء الشاشة» داخل البطاقة */
+.ez-modern > *{animation:ezCardIn .45s cubic-bezier(.2,.8,.2,1) backwards}
 .ez-modern .bg-white.rounded-3xl,.ez-modern .bg-white.rounded-2xl{box-shadow:0 8px 24px rgba(12,26,64,.07);border-color:rgba(12,26,64,.08);transition:box-shadow .25s,transform .25s,border-color .25s}
 .ez-modern .bg-white.rounded-3xl{background:linear-gradient(170deg,#fff 70%,#F6F3FF);position:relative}
 .ez-modern .bg-white.rounded-3xl:nth-of-type(3n+2){background:linear-gradient(170deg,#fff 70%,#FFF7E6)}
