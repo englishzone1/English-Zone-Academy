@@ -10,6 +10,8 @@ import { useAcademySettings } from '../../hooks/useAcademySettings';
 import { studentHubService } from '../../services/studentHubService';
 import { whatsappWithText } from '../../hooks/useAcademySettings';
 import { useSessionState } from '../../hooks/useSessionState';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '../../services/firebase';
 
 interface Props {
   isAr: boolean;
@@ -23,7 +25,34 @@ interface Props {
 // صفحة الحساب المجاني: الكتب والمجلة المفتوحة للمسجّلين، ودعوة للاشتراك
 export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, navigate, onLogout }) => {
   const { placementTestUrl } = useAcademySettings();
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, firebaseUser } = useAuth();
+  // إن لم يُحفظ ملف الحساب في users (فلا يظهر للإدارة) نحاول حفظه الآن، ونعرض السبب إن فشل
+  const [profileIssue, setProfileIssue] = useState('');
+  useEffect(() => {
+    const fu = firebaseUser;
+    if (!fu || !fu.email) return;
+    (async () => {
+      try {
+        const ref = doc(db, 'users', fu.uid);
+        if ((await getDoc(ref)).exists()) return;
+        await setDoc(ref, {
+          id: fu.uid,
+          email: fu.email,
+          fullName: String(name || fu.displayName || fu.email.split('@')[0]).trim().slice(0, 100),
+          role: 'student',
+          points: 0,
+          starOfTheWeekCount: 0,
+          starOfTheMonthCount: 0,
+          subscriptionStatus: 'pending',
+          accountType: 'visitor',
+          createdAt: new Date().toISOString()
+        });
+      } catch (err: any) {
+        console.error('Profile self-heal failed:', err);
+        setProfileIssue(String(err?.code || err?.message || 'unknown'));
+      }
+    })();
+  }, [firebaseUser?.uid]);
   const [ptLevel, setPtLevel] = useState<string>(((user as any)?.placementLevel as string) || '');
   const [ptSaved, setPtSaved] = useState('');
   const savePlacement = async (lvl: string) => {
@@ -79,6 +108,15 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
     <div className="min-h-screen bg-[#FAF8F5] py-10 px-4" dir={isAr ? 'rtl' : 'ltr'}>
       <CompleteProfile isAr={isAr} />
       <div className="max-w-4xl mx-auto space-y-6">
+        {profileIssue && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 text-red-800 text-xs p-4 leading-relaxed">
+            {tr(
+              'Your account was not saved with the academy yet, so the team cannot see it. Please send a screenshot of this message to the academy on WhatsApp.',
+              'حسابك لم يُحفظ عند الأكاديمية بعد، لذلك لا تراه الإدارة. أرسل صورة هذه الرسالة للأكاديمية على واتساب.'
+            )}
+            <span className="block mt-1 font-mono text-[10px] opacity-70">{profileIssue}</span>
+          </div>
+        )}
         <div className="bg-gradient-to-r from-[#0A192F] to-[#102445] text-white rounded-3xl p-6 sm:p-8 border border-[#D4AF37]/40 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D4AF37] text-[#0A192F] text-[11px] font-bold">
