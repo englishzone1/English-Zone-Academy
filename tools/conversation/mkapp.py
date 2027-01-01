@@ -29,4 +29,5 @@ head=re.sub(r"window\.V='\d+'","window.V='@@V'",head)
 
 out=css+'\n'+head+'\n'+mid+'\n'+app+'\n'+link
 out=out.replace("IMG['cover']","'p/un1.jpg'").replace('</style></head>','.w54{width:54px;flex:none}.m .en{text-align:left!important}.tk img.ph1{width:74px;height:74px}</style></head>')
+i_=out.index('</style></head>'); out=out[:i_]+open('/home/claude/cv/menu.css').read()+out[i_:]
 open('app.html','w').write(out); print(len(out),'FZ' in out.replace('ez_fz',''))
