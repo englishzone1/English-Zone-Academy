@@ -64,13 +64,22 @@ export const ReferralOffers: React.FC<{ uid: string; isAr: boolean; active: bool
               ? tr('Invite any friend to any other group:', 'ادعُ أي صديق إلى أي مجموعة أخرى في الأكاديمية:')
               : tr('No course subscription needed — invite any friend to the academy:', 'لا يلزم أن تكون مشتركًا في الكورس. ادعُ أي صديق إلى الأكاديمية:')}
           </p>
-          <ul className="space-y-2 text-sm">
-            <li>
-              • <b>{tr('You:', 'أنت:')}</b>{' '}
-              {tr(`a ${AMBASSADOR_FIRST}% reward of his first month’s fee, then ${AMBASSADOR_MONTHLY}% of his fee each month until he finishes his first level.`, `مكافأة ${AMBASSADOR_FIRST}% من رسوم شهره الأول، ثم ${AMBASSADOR_MONTHLY}% من رسومه كل شهر حتى ينهي مستواه الأول فقط.`)}
-            </li>
-            <li>• {tr('No limit on the number of friends.', 'بلا حد لعدد الأصدقاء.')}</li>
-          </ul>
+          <div className="rounded-2xl p-3 bg-[#D4AF37]/15 border border-[#D4AF37]/60 space-y-1">
+            <b className="block text-sm text-[#F3E5AB]">{tr('📌 Your reward covers your friend’s first course', '📌 مكافأتك عن أول دورة لصديقك')}</b>
+            <p className="text-xs text-gray-200 leading-relaxed">{tr('For every friend who joins through you, you receive your reward throughout their first course with us.', 'كل صديق ينضم عن طريقك، تستلم مكافأتك طوال دورته الأولى معنا.')}</p>
+          </div>
+          <div className="text-sm space-y-1.5">
+            <b>{tr('Your reward:', 'مكافأتك:')}</b>
+            <p>• {tr(`${AMBASSADOR_FIRST}% of their first month’s fee.`, `${AMBASSADOR_FIRST}% من رسوم شهره الأول.`)}</p>
+            <p>• {tr(`${AMBASSADOR_MONTHLY}% of the fee of each following month until the course ends.`, `${AMBASSADOR_MONTHLY}% من رسوم كل شهر بعده حتى نهاية الدورة.`)}</p>
+          </div>
+          <div className="text-sm space-y-1.5">
+            <b>{tr('For example:', 'مثلًا:')}</b>
+            <p>• {tr('They join the Foundation course: your reward runs throughout the Foundation course.', 'انضم إلى دورة التأسيس: مكافأتك طوال دورة التأسيس.')}</p>
+            <p>• {tr('They join the Oxford curriculum (6 months): your reward runs for all six months.', 'انضم إلى منهج أكسفورد (6 أشهر): مكافأتك طوال الأشهر الستة.')}</p>
+          </div>
+          <p className="text-xs text-gray-200 leading-relaxed">{tr('The agreement ends when this course ends. If your friend continues with us in another course, the new subscription is directly with the academy.', 'ينتهي الاتفاق بانتهاء هذه الدورة. وإذا أكمل صديقك معنا في دورة أخرى، فاشتراكه الجديد يكون مباشرة مع الأكاديمية.')}</p>
+          <p className="text-sm"><b>{tr('Invite as many as you like:', 'ادعُ من تشاء:')}</b> {tr('every new friend starts a new reward 🎁', 'مع كل صديق جديد تبدأ مكافأة جديدة 🎁')}</p>
           {ambassadorWa && (
             <a href={ambassadorWa} target="_blank" rel="noopener noreferrer" className="inline-flex px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold items-center gap-1.5">
               <MessageCircle className="w-4 h-4" />
@@ -132,8 +141,8 @@ export const ReferralOffers: React.FC<{ uid: string; isAr: boolean; active: bool
 
       <div className="rounded-2xl p-4 bg-[#FAF8F5] border border-gray-200 text-[11px] text-gray-600 space-y-1">
         <b className="text-[#0A192F]">{tr('Terms', 'الشروط')}</b>
+        <p className="font-bold text-[#0A192F]">• {tr('The ambassador reward covers your friend’s first course only, and the agreement ends when that course ends.', 'مكافأة السفير عن أول دورة ينضم إليها صديقك، وينتهي الاتفاق بانتهائها.')}</p>
         <p>• {tr('Rewards count after your friend’s subscription is activated and paid.', 'تُحتسب المكافأة بعد تفعيل اشتراك الصديق ودفعه.')}</p>
-        <p>• {tr(`The monthly ${AMBASSADOR_MONTHLY}% covers your friend’s first level only, while he is subscribed, then it stops.`, `مكافأة ${AMBASSADOR_MONTHLY}% الشهرية خلال المستوى الأول للصديق فقط وهو مشترك، ثم تتوقف حتى لو أكمل مستويات أخرى.`)}</p>
         <p>• {tr('The ambassador offer does not require a course subscription.', 'عرض السفير متاح حتى لمن لم يشترك في الكورس.')}</p>
         <p>• {tr('“My friend in my group” is for subscribed students.', 'عرض «صديقي في مجموعتي» للطلاب المشتركين.')}</p>
         <p>• {tr('The ambassador reward is paid by the academy directly.', 'تُسلَّم مكافأة السفير من الأكاديمية مباشرة.')}</p>

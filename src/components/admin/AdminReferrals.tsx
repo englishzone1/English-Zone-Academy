@@ -6,6 +6,7 @@ import {
   referralCodeFor,
   referralStatusService,
   ambassadorStopped,
+  courseChanged,
   ReferralStatus,
   isActiveSub,
   REFERRER_GROUP_DISCOUNT,
@@ -98,7 +99,7 @@ export const AdminReferrals: React.FC<{ isAr: boolean; onNotice: (m: string) => 
   const ambassadorsDue = useMemo(() => {
     const m = new Map<string, { name: string; total: number; cur: string }>();
     rows
-      .filter((r) => r.type === 'ambassador' && isActiveSub(r.friend) && fee(r.friend) !== undefined && !ambassadorStopped(status[r.regId], r.friend))
+      .filter((r) => r.type === 'ambassador' && isActiveSub(r.friend) && fee(r.friend) !== undefined && !ambassadorStopped(status[r.regId]))
       .forEach((r) => {
         const paidThisMonth = (status[r.regId]?.payouts || []).some((p) => p.month === thisMonth());
         if (paidThisMonth) return;
@@ -161,7 +162,7 @@ export const AdminReferrals: React.FC<{ isAr: boolean; onNotice: (m: string) => 
               const nextAmount = friendFee !== undefined ? (friendFee * (payouts.length ? AMBASSADOR_MONTHLY : AMBASSADOR_FIRST)) / 100 : undefined;
               const paidThisMonth = payouts.some((p) => p.month === thisMonth());
               const bothActive = isActiveSub(r.friend);
-              const stopped = ambassadorStopped(status[r.regId], r.friend);
+              const stopped = ambassadorStopped(status[r.regId]);
               return (
                 <div key={r.regId} className="p-4 rounded-2xl border border-gray-200 space-y-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
@@ -220,7 +221,7 @@ export const AdminReferrals: React.FC<{ isAr: boolean; onNotice: (m: string) => 
                           </div>
                           {payouts.length > 0 && <div className="text-[10px] text-gray-500" dir="ltr">{payouts.map((p) => p.month).join(' • ')}</div>}
                           {stopped ? (
-                            <div className="text-[11px] text-gray-600">{tr('First level finished: the ambassador reward has stopped.', 'انتهى المستوى الأول: توقفت مكافأة السفير.')}</div>
+                            <div className="text-[11px] text-gray-600">{tr('The first course has ended, and so has the ambassador agreement.', 'انتهت الدورة الأولى، وانتهى معها اتفاق السفير.')}</div>
                           ) : !bothActive ? (
                             <div className="text-[11px] text-gray-500">{tr('Monthly reward is paused while the friend is not subscribed.', 'المكافأة الشهرية متوقفة لأن الصديقة غير مشتركة.')}</div>
                           ) : paidThisMonth ? (
@@ -232,7 +233,7 @@ export const AdminReferrals: React.FC<{ isAr: boolean; onNotice: (m: string) => 
                             <button
                               disabled={busy === r.regId || nextAmount === undefined}
                               onClick={() =>
-                                update(r.regId, { payouts: [...payouts, { month: thisMonth(), amount: Math.round((nextAmount || 0) * 100) / 100, at: new Date().toISOString(), level: r.friend?.level || '' }] })
+                                update(r.regId, { payouts: [...payouts, { month: thisMonth(), amount: Math.round((nextAmount || 0) * 100) / 100, at: new Date().toISOString(), level: r.friend?.level || '', course: r.friend?.curriculumId || '' }] })
                               }
                               className="px-3 py-1.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] font-bold flex items-center gap-1 disabled:opacity-50"
                             >
@@ -240,9 +241,12 @@ export const AdminReferrals: React.FC<{ isAr: boolean; onNotice: (m: string) => 
                               {tr('Record this month’s reward', 'تسجيل تسليم مكافأة هذا الشهر')} ({payouts.length ? `${AMBASSADOR_MONTHLY}%` : `${AMBASSADOR_FIRST}%`}): {money(nextAmount, r.friend)}
                             </button>
                           )}
+                          {!stopped && courseChanged(status[r.regId], r.friend) && (
+                            <div className="text-[11px] font-bold text-amber-700">{tr('The friend’s curriculum has changed. If this is a second course, tick the box below.', 'تغيّر منهج الصديق. إذا بدأ دورة ثانية، ضعي العلامة في المربع التالي.')}</div>
+                          )}
                           <label className="flex items-center gap-2 pt-1 text-[11px]">
-                            <input type="checkbox" disabled={busy === r.regId} checked={stopped} onChange={(e) => update(r.regId, { levelDone: e.target.checked })} />
-                            {tr('Friend finished the first level (stops the monthly 5%)', 'أنهى الصديق مستواه الأول (تتوقف مكافأة 5% الشهرية)')}
+                            <input type="checkbox" disabled={busy === r.regId} checked={stopped} onChange={(e) => update(r.regId, { courseDone: e.target.checked })} />
+                            {tr('The friend’s first course has ended (ends the monthly 5%)', 'انتهت الدورة الأولى للصديق (تنتهي معها مكافأة 5% الشهرية)')}
                           </label>
                         </div>
                       )}
