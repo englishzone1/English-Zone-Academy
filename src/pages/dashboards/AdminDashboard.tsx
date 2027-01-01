@@ -303,7 +303,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   const isRegistrant = (u: any) => u.accountType === 'registrant' && String(u.subscriptionStatus || '') !== 'active';
   const students = usersList.filter((u) => u.role === 'student' && !isFreeVisitor(u) && !isRegistrant(u));
   const enrolledIds = registrations.filter((r: any) => r.studentId && r.status !== 'rejected').map((r: any) => r.studentId);
-  const visitorsCount = usersList.filter((u) => isPotential(u)).length;
+  const visitorsCount = (() => {
+    const shown = usersList.filter((u) => isPotential(u));
+    const ids = new Set(shown.map((u: any) => u.id));
+    const emails = new Set(shown.map((u: any) => String(u.email || '').trim().toLowerCase()));
+    return shown.length + registrations.filter((r: any) => r.status === 'pending' && !(r.studentId && ids.has(r.studentId)) && !emails.has(String(r.email || '').trim().toLowerCase())).length;
+  })();
 
   // حذف مسجّلة أو طالبة من المنصة
   const deleteMember = async (uid: string) => {
@@ -1243,6 +1248,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
             enrolledIds={registrations.filter((r: any) => r.studentId && r.status === 'pending').map((r: any) => r.studentId)}
             onActivate={activateMember}
             onDelete={deleteMember}
+            regsOnly={(() => {
+              const shown = usersList.filter(isPotential);
+              const ids = new Set(shown.map((u: any) => u.id));
+              const emails = new Set(shown.map((u: any) => String(u.email || '').trim().toLowerCase()));
+              return pendingRegistrations.filter(
+                (r: any) => !(r.studentId && ids.has(r.studentId)) && !emails.has(String(r.email || '').trim().toLowerCase())
+              );
+            })()}
+            onOpenRegs={() => setActiveTab('registrations')}
           />
         )}
 
