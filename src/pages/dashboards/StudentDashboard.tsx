@@ -443,6 +443,28 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('overview' as any);
+                setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+              }}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold shadow-md transition hover:-translate-y-0.5 ${activeTab === 'overview' ? 'bg-gradient-to-br from-[#2F63C0] to-[#5B8CE6] text-white' : 'bg-white text-[#0A192F] border border-[#2F63C0]/25'}`}
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              {isAr ? 'نظرة عامة' : 'Overview'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('offers' as any);
+                setTimeout(() => document.getElementById('ez-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+              }}
+              className="ez-float-glow inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold text-[#0A192F] bg-gradient-to-br from-[#F3D27A] to-[#D4AF37] shadow-md shadow-[#D4AF37]/40 transition hover:-translate-y-0.5"
+            >
+              <Gift className="w-4 h-4" />
+              {isAr ? 'ادعُ واربح' : 'Invite & earn'}
+            </button>
             <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#0A192F] to-[#1d4b85] border border-[#D4AF37]/40 text-[#F3E5AB] flex items-center gap-2 shadow-md">
               <Sparkles className="w-5 h-5 text-[#D4AF37] animate-pulse" />
               <div className="text-left rtl:text-right">
@@ -473,8 +495,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           };
           const items: TileItem[] = [
             { id: 'overview', label: isAr ? 'نظرة عامة' : 'Overview', icon: LayoutDashboard, tone: 'navy' },
-            { id: 'curriculum', label: isAr ? 'المنهج' : 'Curriculum', icon: MapIcon, tone: 'teal' },
-            ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات' : 'Homework', icon: BookOpenCheck, tone: 'gold' as const }] : []),
+            { id: 'curriculum', label: isAr ? 'المنهج والمراحل' : 'Curriculum', icon: MapIcon, tone: 'teal' },
+            ...(!isSchoolCourse ? [{ id: 'homework', label: isAr ? 'الواجبات والاختبارات' : 'Homework & tests', icon: BookOpenCheck, tone: 'gold' as const }] : []),
             { id: 'library', label: isAr ? 'المكتبة' : 'Library', icon: Library, tone: 'violet', badge: libNew > 0 ? (isAr ? `${libNew} جديد` : `${libNew} new`) : undefined },
             { id: 'messages', label: isAr ? 'الرسائل' : 'Messages', icon: MessageCircle, tone: 'coral', badge: unreadMsgs || undefined },
             ...(myGroupId
@@ -494,26 +516,43 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
             active: activeTab === t.id,
             onClick: () => (t.id === 'rooms' ? navigate('rooms') : t.id === 'avatar' ? navigate('avatar-studio') : go(t.id))
           }));
-          // الأهم يظهر دائمًا، والباقي تحت زر «المزيد»
-          const MAIN = ['overview', 'curriculum', 'homework', 'messages'];
+          // الأهم يظهر دائمًا (المنهج، الواجبات، مجموعتي)، والباقي خفيف تحت «المزيد». نظرة عامة وادعُ واربح في الأعلى
+          const MAIN = ['curriculum', 'homework', 'group'];
           const main = items.filter((t) => MAIN.includes(t.id));
-          const rest = items.filter((t) => !MAIN.includes(t.id));
+          const rest = items.filter((t) => !MAIN.includes(t.id) && t.id !== 'overview' && t.id !== 'offers');
           const open = moreOpen || rest.some((t) => t.active);
           const restBadge = rest.some((t) => t.badge);
           return (
             <div className="mt-6 space-y-2.5">
-              <NavTiles items={main} size="lg" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5" />
+              <NavTiles items={main} size="lg" className={`grid grid-cols-1 gap-2.5 ${main.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`} />
               <button
                 type="button"
                 onClick={() => setMoreOpen(!open)}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-white border border-[#0A192F]/10 shadow-sm text-sm font-bold text-[#0A192F] hover:shadow-md transition"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-white/70 border border-[#0A192F]/10 text-sm font-bold text-[#0A192F]/80 hover:bg-white transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-[#2F63C0]" />
-                {open ? (isAr ? 'إخفاء الأقسام الأخرى' : 'Hide other sections') : isAr ? 'المزيد من الأقسام' : 'More sections'}
+                {open ? (isAr ? 'إخفاء' : 'Hide') : isAr ? 'المزيد' : 'More'}
                 {!open && restBadge && <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />}
                 <span className={`transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
               </button>
-              {open && <NavTiles items={rest} size="sm" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" />}
+              {open && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 animate-[ezCardIn_.3s_ease-out]">
+                  {rest.map((t) => {
+                    const Ico = t.icon as any;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={t.onClick}
+                        className={`relative flex items-center gap-2 px-3 py-2.5 rounded-xl text-start text-xs font-bold transition ${t.active ? 'bg-[#EEF3FF] text-[#2F63C0] ring-1 ring-[#2F63C0]/30' : 'bg-white/60 text-gray-600 border border-gray-200/70 hover:bg-white hover:text-[#0A192F]'}`}
+                      >
+                        <Ico className="w-4 h-4 shrink-0 opacity-70" />
+                        <span className="truncate">{t.label}</span>
+                        {t.badge ? <span className="ms-auto min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] grid place-items-center">{t.badge}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })()}
