@@ -35,6 +35,8 @@ interface StudentRow {
   enrolledCourseName?: string;
   curriculumId?: string;
   curriculumStage?: number;
+  curriculumId2?: string;
+  curriculumStage2?: number;
   currentStage?: string;
   learningFormat?: string;
   assignedTeacherName?: string;
@@ -51,6 +53,8 @@ type FormState = {
   enrolledCourseName: string;
   curriculumId: string;
   curriculumStage: string;
+  curriculumId2: string;
+  curriculumStage2: string;
   currentStage: string;
   learningFormat: string;
   assignedTeacherName: string;
@@ -72,6 +76,8 @@ const EMPTY_FORM: FormState = {
   mainLevel: '',
   enrolledCourseName: '',
   curriculumId: '',
+  curriculumId2: '',
+  curriculumStage2: '',
   curriculumStage: '',
   currentStage: '',
   learningFormat: '',
@@ -105,6 +111,8 @@ const toForm = (s: StudentRow): FormState => ({
   enrolledCourseName: s.enrolledCourseName || '',
   curriculumId: s.curriculumId || '',
   curriculumStage: s.curriculumStage ? String(s.curriculumStage) : '',
+  curriculumId2: s.curriculumId2 || '',
+  curriculumStage2: s.curriculumStage2 ? String(s.curriculumStage2) : '',
   currentStage: s.currentStage || '',
   learningFormat: s.learningFormat || '',
   assignedTeacherName: s.assignedTeacherName || '',
@@ -246,6 +254,8 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
         enrolledCourseName: textOrDelete(form.enrolledCourseName),
         curriculumId: textOrDelete(form.curriculumId),
         curriculumStage: form.curriculumId ? numberOrDelete(form.curriculumStage || '1', 1, 3) : deleteField(),
+        curriculumId2: form.curriculumId2 && form.curriculumId2 !== form.curriculumId ? form.curriculumId2 : deleteField(),
+        curriculumStage2: form.curriculumId2 && form.curriculumId2 !== form.curriculumId ? numberOrDelete(form.curriculumStage2 || '1', 1, 3) : deleteField(),
         currentStage: textOrDelete(form.currentStage),
         learningFormat: textOrDelete(form.learningFormat),
         monthlyTuitionUSD: numberOrDelete(form.monthlyTuitionUSD, 0),
@@ -657,6 +667,29 @@ export const AdminStudentsManager: React.FC<AdminStudentsManagerProps> = ({ onNo
                   </select>
                 </div>
               )}
+
+              <div className="sm:col-span-2 rounded-2xl border border-dashed border-[#7B5CFF]/40 bg-[#F6F3FF] p-3 space-y-2">
+                <label className="block text-[11px] font-bold text-[#5B3FD6]">
+                  {isAr ? '➕ دورة ثانية (اختياري) — لمن يشترك في دورتين معًا' : '➕ Second course (optional) — for students in two courses'}
+                </label>
+                <select value={form.curriculumId2} onChange={(e) => setField('curriculumId2', e.target.value)} className={inputCls}>
+                  <option value="">{isAr ? '— بدون دورة ثانية —' : '— No second course —'}</option>
+                  {CURRICULA.filter((c) => c.id !== form.curriculumId).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {isAr ? c.titleAr : c.titleEn}
+                    </option>
+                  ))}
+                </select>
+                {form.curriculumId2 && CURRICULUM_STAGES[form.curriculumId2] && (
+                  <select value={form.curriculumStage2 || '1'} onChange={(e) => setField('curriculumStage2', e.target.value)} className={inputCls}>
+                    {CURRICULUM_STAGES[form.curriculumId2].map((st, i) => (
+                      <option key={i} value={String(i + 1)}>
+                        {isAr ? st.ar : st.en}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 mb-1">
