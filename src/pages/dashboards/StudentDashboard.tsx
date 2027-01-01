@@ -480,7 +480,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
             { id: 'feedback', label: isAr ? 'رأيي' : 'My feedback', icon: Star, tone: 'gold' },
             { id: 'subscription', label: isAr ? 'الاشتراك والفواتير' : 'Tuition & invoices', icon: Receipt, tone: 'slate' },
             { id: 'avatar', label: isAr ? 'استوديو الأفاتار' : 'Avatar studio', icon: Sparkles, tone: 'violet' },
-            { id: 'offers', label: isAr ? 'العروض: {ادعُ|ادعي} {واربح|واربحي}' : 'Offers: invite & earn', icon: Gift, tone: 'gold', shine: true }
+            { id: 'offers', label: isAr ? 'العروض: ادعُ واربح' : 'Offers: invite & earn', icon: Gift, tone: 'gold', shine: true }
           ].map((t: any) => ({
             ...t,
             active: activeTab === t.id,

@@ -157,7 +157,7 @@ export const VisitorDashboard: React.FC<Props> = ({ isAr, uid, name, whatsapp, n
             className="ez-float-glow p-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] border border-[#D4AF37] flex items-center gap-3 text-sm font-bold text-[#0A192F] text-start"
           >
             <BadgePercent className="w-6 h-6 text-[#0A192F]" />
-            {tr('🎁 Offers — invite & earn', '🎁 العروض: {ادعُ|ادعي} {واربح|واربحي}')}
+            {tr('🎁 Offers — invite & earn', '🎁 العروض: ادعُ واربح')}
           </button>
         </div>
 

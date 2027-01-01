@@ -68,11 +68,11 @@ export const OffersPage: React.FC<OffersPageProps> = ({ navigate }) => {
                 {isAr ? (
                   <>
                     <span className="font-bold text-base sm:text-lg leading-snug">
-                      🎁 سجّلي معنا حسابًا مجانيًا واستمتعي بعرض خصم <span className="text-[#8a5a00] text-xl sm:text-2xl">30%</span>
+                      🎁 سجّل معنا حسابًا مجانيًا واستمتع بعرض خصم <span className="text-[#8a5a00] text-xl sm:text-2xl">30%</span>
                     </span>
                     <span className="w-24 h-px bg-[#0A192F]/25" />
                     <span className="font-bold text-sm sm:text-base">
-                      👑 كوني سفيرة لنا واربحي <span className="text-[#8a5a00] text-lg sm:text-xl">15%</span>
+                      👑 كن سفيرًا لنا واربح <span className="text-[#8a5a00] text-lg sm:text-xl">15%</span>
                     </span>
                   </>
                 ) : (

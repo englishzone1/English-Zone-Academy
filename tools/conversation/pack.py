@@ -29,6 +29,10 @@ for n,(u,g,en,ar,goal,cz,hw) in enumerate(LS,1):
     for q in l['cz']+l['gr']+l['qa']: assert len(set(q[1:4]))==3,q
     if j==2: l['q4']=Q4[u]; 
     OUT.append(l)
+# خطوات الوحدة الأولى هي قصة سارة نفسها: نصها وصوتها من التسجيل الحقيقي
+for l in OUT:
+    if l['u']==1 and l.get('st') and l.get('solo'):
+        for i,q in enumerate(l['st']): q[2]=re.sub('<[^>]+>','',l['solo']['l'][i][0]); q.append(f"d{l['solo']['k']}_{i}")
 AR_U=[[u,data.L[u-1]['title'],{1:'التعريف بالنفس بثقة',2:'الحديث عن اليوم والعطلة والخطط',3:'في المطعم والمتجر والمطار',4:'الهاتف، والرأي، والمقابلة'}[u]] for u in(1,2,3,4)]
 WK=[]
 for u in(1,2,3,4):
