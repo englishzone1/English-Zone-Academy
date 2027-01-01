@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { NavTiles, TileStyles } from '../common/NavTiles';
+import { GraduationCap, Award } from 'lucide-react';
 import { copyText } from '../../utils/copyText';
 import { makeZip } from '../../utils/zipStore';
 import { RegPageStrip } from './WorkshopRegPage';
@@ -164,21 +166,20 @@ const AdminWorkshopsInner: React.FC<{ isAr: boolean; onNotice: (m: string) => vo
   }
 
   const tiles = [
-    { k: 'w' as const, icon: '🎓', t: tr('Workshops', 'الورش'), d: tr('Workshops, registration links and pre-registrations', 'الورش وروابط التسجيل والمسجّلات قبل الورشة') },
-    { k: 'c' as const, icon: '📜', t: tr('Certificates', 'الشهادات'), d: tr('Certificate designs, issued certificates and downloads', 'تصاميم الشهادات والشهادات الصادرة وتحميلها') },
-    { k: 'r' as const, icon: '⭐', t: tr('Reviews', 'التقييمات'), d: tr('Ratings, feedback and publishing reviews', 'تقييمات المتدربات وآراؤهن ونشرها') }
+    { k: 'w' as const, icon: '🎓', ico: GraduationCap, tone: 'navy' as const, t: tr('Workshops', 'الورش'), d: tr('Workshops, registration links and pre-registrations', 'الورش وروابط التسجيل والمسجّلات قبل الورشة') },
+    { k: 'c' as const, icon: '📜', ico: Award, tone: 'gold' as const, t: tr('Certificates', 'الشهادات'), d: tr('Certificate designs, issued certificates and downloads', 'تصاميم الشهادات والشهادات الصادرة وتحميلها') },
+    { k: 'r' as const, icon: '⭐', ico: Star, tone: 'violet' as const, t: tr('Reviews', 'التقييمات'), d: tr('Ratings, feedback and publishing reviews', 'تقييمات المتدربات وآراؤهن ونشرها') }
   ];
   if (!tab)
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {tiles.map((x) => (
-          <button key={x.k} onClick={() => setTab(x.k)} className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm hover:border-[#D4AF37] text-center space-y-2">
-            <div className="text-4xl">{x.icon}</div>
-            <div className="font-bold text-lg text-[#0A192F]">{x.t}</div>
-            <div className="text-xs text-gray-500">{x.d}</div>
-          </button>
-        ))}
-      </div>
+      <>
+        <TileStyles />
+        <NavTiles
+          size="lg"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+          items={tiles.map((x) => ({ id: x.k, label: x.t, sub: x.d, icon: x.ico, tone: x.tone, onClick: () => setTab(x.k) }))}
+        />
+      </>
     );
   const cur = tiles.find((x) => x.k === tab)!;
 

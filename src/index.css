@@ -96,3 +96,24 @@
 @media (prefers-reduced-motion: reduce) {
   .ez-float-glow { animation: none; }
 }
+
+/* ===== تصميم عصري داخل أقسام لوحات الإدارة والطلاب ===== */
+@keyframes ezCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ezIcoPop{0%{transform:scale(.6) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+.ez-modern > *{animation:ezCardIn .45s cubic-bezier(.2,.8,.2,1) both}
+.ez-modern .bg-white.rounded-3xl,.ez-modern .bg-white.rounded-2xl{box-shadow:0 8px 24px rgba(12,26,64,.07);border-color:rgba(12,26,64,.08);transition:box-shadow .25s,transform .25s,border-color .25s}
+.ez-modern .bg-white.rounded-3xl{background:linear-gradient(170deg,#fff 70%,#F6F3FF);position:relative}
+.ez-modern .bg-white.rounded-3xl:nth-of-type(3n+2){background:linear-gradient(170deg,#fff 70%,#FFF7E6)}
+.ez-modern .bg-white.rounded-3xl:nth-of-type(3n){background:linear-gradient(170deg,#fff 70%,#ECF4FF)}
+@media(hover:hover){.ez-modern .bg-white.rounded-2xl:hover,.ez-modern button.bg-white:hover{box-shadow:0 14px 30px rgba(12,26,64,.12)}}
+.ez-modern h2>svg.lucide,.ez-modern h3>svg.lucide,.ez-modern h4>svg.lucide{box-sizing:content-box;width:18px;height:18px;padding:7px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#2F63C0,#7B5CFF);box-shadow:0 6px 14px rgba(47,99,192,.3);animation:ezIcoPop .5s both}
+.ez-modern h2:nth-of-type(even)>svg.lucide,.ez-modern h3:nth-of-type(even)>svg.lucide{background:linear-gradient(135deg,#D9A94A,#F4B04C);box-shadow:0 6px 14px rgba(217,169,74,.35)}
+.ez-modern button{transition:transform .15s,box-shadow .2s,background-color .2s,color .2s}.ez-modern button:active:not(:disabled){transform:scale(.96)}
+.ez-modern .bg-\[\#0A192F\]{background-image:linear-gradient(135deg,#0A192F,#2F4FA0);box-shadow:0 6px 16px rgba(10,25,47,.22)}
+.ez-modern .rounded-full.bg-\[\#0A192F\],.ez-modern .rounded-xl.bg-\[\#0A192F\]{box-shadow:0 6px 16px rgba(47,79,160,.3)}
+.ez-modern table{border-collapse:separate;border-spacing:0}.ez-modern thead tr{background:linear-gradient(90deg,#0A192F,#2F4FA0)}.ez-modern thead th{color:#F3E5AB!important;background:transparent!important}
+.ez-modern tbody tr{transition:background .2s}.ez-modern tbody tr:nth-child(even){background:#F8FAFF}.ez-modern tbody tr:hover{background:#FFF6E0}
+.ez-modern input:not([type=checkbox]):not([type=radio]):not([type=range]),.ez-modern select,.ez-modern textarea{border-radius:12px;transition:box-shadow .2s,border-color .2s}
+.ez-modern input:focus,.ez-modern select:focus,.ez-modern textarea:focus{outline:none;border-color:#7B5CFF!important;box-shadow:0 0 0 4px rgba(123,92,255,.15)}
+.ez-modern img.rounded-full{box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(217,169,74,.55)}
+@media(prefers-reduced-motion:reduce){.ez-modern *,.ez-modern > *{animation:none!important;transition:none!important}}

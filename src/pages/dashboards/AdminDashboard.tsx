@@ -915,7 +915,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
         })()}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="ez-modern max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {actionNotice && (
           <div
             className={`p-4 rounded-2xl bg-[#FAF8F5] border text-xs font-bold flex items-center gap-2 shadow-sm ${
