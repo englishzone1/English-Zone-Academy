@@ -10,6 +10,15 @@ export const TWO_WEEKS_ID = 'cv-2w';
 // مناهج دروسها صفحات تفاعلية داخل «المنهج»، وواجباتها داخل «الواجبات»
 export const LESSON_PAGES: Record<string, string> = { [FOUNDATION_ID]: 'foundation', [CONVERSATION_ID]: 'conversation', [TWO_WEEKS_ID]: 'conversation/?c=2w' };
 
+// الفتح بالتسلسل: مفتاح تقدّم الطالب في صفحة الدروس، وبداية معرّف الواجب، وعدد خطوات كل درس.
+// الدرس ينتهي عند إكمال كل خطواته أو تسليم واجبه، وعندها يُفتح الذي بعده.
+// (عدد الخطوات كما في steps داخل صفحة الدروس: يُحدَّث هنا إن تغيّر هناك)
+export const LESSON_FLOW: Record<string, { key: string; hw: string; steps: number[] }> = {
+  [FOUNDATION_ID]: { key: 'ez_fz_', hw: 'fz-hw-', steps: [8, 9, 9, 9, 9, 10, 10, 10] },
+  [CONVERSATION_ID]: { key: 'ez_cv_', hw: 'cv-hw-', steps: [6, 6, 7, 6, 6, 8, 6, 6, 7, 6, 7, 7] },
+  [TWO_WEEKS_ID]: { key: 'ez_cw_', hw: 'cw-hw-', steps: [10, 10, 10, 10] }
+};
+
 // المناهج الثابتة التي تختارها الإدارة للطالب (الأسماء فقط؛ الملفات في قاعدة البيانات)
 export const CURRICULA: { id: string; titleAr: string; titleEn: string }[] = [
   { id: 'ef5-a1', titleAr: 'منهج أكسفورد — المستوى A1 (Beginner)', titleEn: 'Oxford — Level A1 (Beginner)' },

@@ -39,8 +39,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 1,
-          "pdf": "/conversation/dl/Lesson_1.pdf?v=1"
+          "interactive": 1
         }
       ]
     },
@@ -58,8 +57,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 2,
-          "pdf": "/conversation/dl/Lesson_2.pdf?v=1"
+          "interactive": 2
         }
       ]
     },
@@ -77,8 +75,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 3,
-          "pdf": "/conversation/dl/Lesson_3.pdf?v=1"
+          "interactive": 3
         }
       ]
     },
@@ -96,8 +93,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 4,
-          "pdf": "/conversation/dl/Lesson_4.pdf?v=1"
+          "interactive": 4
         }
       ]
     },
@@ -115,8 +111,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 5,
-          "pdf": "/conversation/dl/Lesson_5.pdf?v=1"
+          "interactive": 5
         }
       ]
     },
@@ -134,8 +129,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 6,
-          "pdf": "/conversation/dl/Lesson_6.pdf?v=1"
+          "interactive": 6
         }
       ]
     },
@@ -153,8 +147,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 7,
-          "pdf": "/conversation/dl/Lesson_7.pdf?v=1"
+          "interactive": 7
         }
       ]
     },
@@ -172,8 +165,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 8,
-          "pdf": "/conversation/dl/Lesson_8.pdf?v=1"
+          "interactive": 8
         }
       ]
     },
@@ -191,8 +183,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 9,
-          "pdf": "/conversation/dl/Lesson_9.pdf?v=1"
+          "interactive": 9
         }
       ]
     },
@@ -210,8 +201,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 10,
-          "pdf": "/conversation/dl/Lesson_10.pdf?v=1"
+          "interactive": 10
         }
       ]
     },
@@ -229,8 +219,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 11,
-          "pdf": "/conversation/dl/Lesson_11.pdf?v=1"
+          "interactive": 11
         }
       ]
     },
@@ -248,8 +237,7 @@ export const CONVERSATION_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 12,
-          "pdf": "/conversation/dl/Lesson_12.pdf?v=1"
+          "interactive": 12
         }
       ]
     }
@@ -289,8 +277,7 @@ export const TWO_WEEKS_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 1,
-          "pdf": "/conversation/dl/Lecture_1.pdf?v=1"
+          "interactive": 1
         }
       ]
     },
@@ -308,8 +295,7 @@ export const TWO_WEEKS_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 2,
-          "pdf": "/conversation/dl/Lecture_2.pdf?v=1"
+          "interactive": 2
         }
       ]
     },
@@ -327,8 +313,7 @@ export const TWO_WEEKS_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 3,
-          "pdf": "/conversation/dl/Lecture_3.pdf?v=1"
+          "interactive": 3
         }
       ]
     },
@@ -346,8 +331,7 @@ export const TWO_WEEKS_SEED = {
             ]
           ],
           "videos": [],
-          "interactive": 4,
-          "pdf": "/conversation/dl/Lecture_4.pdf?v=1"
+          "interactive": 4
         }
       ]
     }
