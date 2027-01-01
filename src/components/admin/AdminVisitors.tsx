@@ -10,10 +10,13 @@ interface Props {
   enrolledIds?: string[];
   onActivate?: (uid: string) => Promise<void>;
   onDelete?: (uid: string) => Promise<void>;
+  // طلبات اشتراك ليس لها حساب ظاهر في القائمة: تظهر هنا أيضًا
+  regsOnly?: any[];
+  onOpenRegs?: () => void;
 }
 
 // الزوار الذين أنشؤوا حسابًا مجانيًا (ليسوا مشتركين بعد): للتواصل معهم بالعروض
-export const AdminVisitors: React.FC<Props> = ({ users, isAr, enrolledIds = [], onActivate, onDelete }) => {
+export const AdminVisitors: React.FC<Props> = ({ users, isAr, enrolledIds = [], onActivate, onDelete, regsOnly = [], onOpenRegs }) => {
   const [busy, setBusy] = useState('');
   const [profileOf, setProfileOf] = useState<any>(null);
   const tr = (en: string, ar: string) => (isAr ? ar : en);
@@ -93,9 +96,45 @@ export const AdminVisitors: React.FC<Props> = ({ users, isAr, enrolledIds = [], 
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Search name, email or number', 'ابحثي بالاسم أو البريد أو الرقم')} className="w-full ps-9 pe-3 py-2 rounded-xl border border-gray-300 text-xs" />
       </div>
 
-      <p className="text-xs font-bold text-gray-700">{tr(`Total: ${visitors.length}`, `العدد: ${visitors.length}`)}</p>
+      <p className="text-xs font-bold text-gray-700">{tr(`Total: ${visitors.length + regsOnly.length}`, `العدد: ${visitors.length + regsOnly.length}`)}</p>
 
-      {visitors.length === 0 ? (
+      {regsOnly.filter((r) => !q.trim() || `${r.fullName} ${r.email} ${r.whatsappNumber || ''}`.toLowerCase().includes(q.trim().toLowerCase())).length > 0 && (
+        <div className="space-y-2">
+          {regsOnly
+            .filter((r) => !q.trim() || `${r.fullName} ${r.email} ${r.whatsappNumber || ''}`.toLowerCase().includes(q.trim().toLowerCase()))
+            .map((r) => (
+              <div key={r.id} className="p-3 rounded-xl bg-[#FFF8E6] border border-[#D4AF37]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span className="font-bold text-[#0A192F]">{r.fullName}</span>
+                  <span className="ms-1.5 px-1.5 py-0.5 rounded bg-[#F3E5AB] text-[#0A192F] text-[10px] font-bold">{tr('Asked to subscribe', 'طلبت الاشتراك')}</span>
+                  <span className="text-gray-400">
+                    {r.mainLevel ? ` • ${tr('Level', 'المستوى')} ${r.mainLevel}` : ''}
+                    {r.country ? ` • ${r.country}` : ''}
+                    {r.submittedAt ? ` • ${new Date(r.submittedAt).toLocaleDateString(isAr ? 'ar' : 'en')}` : ''}
+                  </span>
+                  <div className="text-gray-600" dir="ltr">
+                    {r.email}
+                    {r.whatsappNumber ? ` • ${r.whatsappNumber}` : ''}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {waLink(r.whatsappNumber) && (
+                    <a href={waLink(r.whatsappNumber)} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg bg-[#25D366] text-white font-bold">
+                      {tr('WhatsApp', 'واتساب')}
+                    </a>
+                  )}
+                  {onOpenRegs && (
+                    <button onClick={onOpenRegs} className="px-2.5 py-1.5 rounded-lg bg-[#0A192F] text-[#F3E5AB] font-bold">
+                      {tr('Open request to activate', 'فتح الطلب للتفعيل')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
+
+      {visitors.length === 0 && regsOnly.length === 0 ? (
         <div className="p-8 text-center text-xs text-gray-500 bg-[#FAF8F5] rounded-2xl">{tr('No sign-ups yet.', 'لا توجد مسجّلات بعد.')}</div>
       ) : (
         <div className="space-y-2">
