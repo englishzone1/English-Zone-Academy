@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpenCheck, CalendarDays, Clock, Users, GraduationCap, Layers } from 'lucide-react';
+import { BookOpenCheck, CalendarDays, Clock, Users, GraduationCap, Layers, Gift } from 'lucide-react';
 import { groupService } from '../../services/groupService';
 import { CURRICULA } from '../../services/curriculumService';
 
@@ -27,6 +27,7 @@ export const SecondCourseCard: React.FC<{ c: any; curriculumId?: string; isAr: b
   if (teacher) items.push({ icon: GraduationCap, label: isAr ? 'المعلم' : 'Instructor', value: teacher });
   if (groupName) items.push({ icon: Users, label: isAr ? 'المجموعة' : 'Group', value: groupName });
   if (fmt || min) items.push({ icon: Layers, label: isAr ? 'نظام الحصة' : 'Lesson format', value: [fmt, min ? `${min} ${isAr ? 'دقيقة' : 'min'}` : ''].filter(Boolean).join(' • ') });
+  if (x.tuitionGift) items.push({ icon: Gift, label: isAr ? 'الرسوم' : 'Fee', value: isAr ? '🎁 هدية من English Zone للغاليين' : '🎁 A gift from English Zone' });
   if (typeof x.lessonsAttended === 'number' && typeof x.lessonsTotal === 'number')
     items.push({ icon: BookOpenCheck, label: isAr ? 'الحصص المنجزة' : 'Lessons attended', value: `${x.lessonsAttended} / ${x.lessonsTotal}` });
   return (
