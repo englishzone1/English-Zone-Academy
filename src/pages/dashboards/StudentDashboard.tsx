@@ -491,7 +491,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
       </div>
 
       {!preview && <CompleteProfile isAr={isAr} />}
-      <div id="ez-tab-content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 scroll-mt-4">
+      <div id="ez-tab-content" className="ez-modern max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 scroll-mt-4">
 
         {activeTab === 'overview' && firebaseUser && <DailyChallenge uid={firebaseUser.uid} isAr={isAr} />}
 
