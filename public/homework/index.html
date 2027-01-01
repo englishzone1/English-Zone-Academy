@@ -2525,7 +2525,7 @@ window.addEventListener(`message`,ev=>{
   if(m.type===`reviews`&&m.data&&typeof m.data===`object`){ EZREV=m.data; }
   if(m.type===`done`&&Array.isArray(m.ids)){ EZDONE=new Set(m.ids.map(String)); try{ markCards(); }catch(e){} }
   // المنهج المحدّد للطالب مفتوح، والبقية عليها قفل. من لم يُحدّد له منهج: أكسفورد مفتوح كما كان
-  if(m.type===`student`){ const mine=String(m.curriculum||``); Object.entries({cA1:`ef5-a1`,cA2:`ef5-a2`,cFZ:`fz-a0`,cCV:`cv-a1`,cCW:`cv-2w`}).forEach(([b,id])=>{ const e=$(b), lock=!m.staff&&(mine?mine!==id:!id.startsWith(`ef5-`)); e.classList.remove(`hidden`); e.classList.toggle(`lk`,lock); e.disabled=lock; if(mine===id) e.parentNode.insertBefore(e,e.parentNode.querySelector(`button.lesson`)); }); }
+  if(m.type===`student`){ const mine=String(m.curriculum||``).split(`,`).filter(Boolean); Object.entries({cA1:`ef5-a1`,cA2:`ef5-a2`,cFZ:`fz-a0`,cCV:`cv-a1`,cCW:`cv-2w`}).forEach(([b,id])=>{ const e=$(b), lock=!m.staff&&(mine.length?!mine.includes(id):!id.startsWith(`ef5-`)); e.classList.remove(`hidden`); e.classList.toggle(`lk`,lock); e.disabled=lock; }); mine.slice().reverse().forEach(id=>{ const b=Object.entries({cA1:`ef5-a1`,cA2:`ef5-a2`,cFZ:`fz-a0`,cCV:`cv-a1`,cCW:`cv-2w`}).find(([k,v])=>v===id); if(b){ const e=$(b[0]); e.parentNode.insertBefore(e,e.parentNode.querySelector(`button.lesson`)); } }); }
   if(m.type===`student`&&m.name){
     student={name:String(m.name).slice(0,60)};
     $(`hello`).textContent=`Welcome, ${student.name} 🌟`;

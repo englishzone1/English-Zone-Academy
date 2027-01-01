@@ -31,7 +31,7 @@ import { studentHubService as libSvc } from '../../services/studentHubService';
 import { StudentMonthlyReport } from '../../components/student/StudentMonthlyReport';
 import { StudentProgressChart } from '../../components/student/StudentProgressChart';
 import { InteractiveCourse } from '../../components/student/InteractiveCourse';
-import { INTERACTIVE_COURSES, LESSON_PAGES, otherCurricula } from '../../services/curriculumService';
+import { INTERACTIVE_COURSES, LESSON_PAGES, otherCurricula, CURRICULA } from '../../services/curriculumService';
 import { CurriculumViewer } from '../../components/student/CurriculumViewer';
 import { StudentCourseMaterials, StudentLibrary, StudentMessages, StudentFeedback } from '../../components/student/StudentHubPanels';
 import { CommunityFeed } from '../../components/community/CommunityFeed';
@@ -150,7 +150,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
   const myGroupId: string = String((user as any)?.groupId || '');
   // طالب منهج مدرسي (مثل منهج الصف الرابع): لا يرى واجبات واختبارات أكسفورد
   const myCurId: string = String((user as any)?.curriculumId || '');
-  const isSchoolCourse = !!myCurId && !myCurId.startsWith('ef5-') && !LESSON_PAGES[myCurId];
+  const myCurId2: string = String((user as any)?.curriculumId2 || '');
+  // من يشترك في دورتين: تظهر له الدورتان ويختار بينهما
+  const myCurs: string[] = [myCurId, myCurId2].filter((x, i, a) => !!x && a.indexOf(x) === i);
+  const isSchoolCourse = myCurs.length > 0 && myCurs.every((c) => !c.startsWith('ef5-') && !LESSON_PAGES[c]);
+  const [curPick, setCurPick] = useState(0);
+  const shownCur: string = myCurs[curPick] || myCurId;
+  const shownStage: number = Number(shownCur === myCurId2 && shownCur !== myCurId ? (user as any)?.curriculumStage2 : (user as any)?.curriculumStage) || 1;
 
   useEffect(() => {
     if (!firebaseUser || !isActive || !myGroupId) return;
@@ -736,19 +742,41 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
         {activeTab === 'feedback' && <StudentFeedback uid={firebaseUser.uid} name={student.fullName || ''} level={level} isAr={isAr} />}
 
         {/* TAB 3: CURRICULUM */}
-        {activeTab === 'curriculum' && (student as any).curriculumId && (
-          <div className={`bg-white rounded-3xl border border-gray-200 shadow-sm mb-6 ${INTERACTIVE_COURSES[(student as any).curriculumId] ? 'p-2 sm:p-6' : 'p-4 sm:p-10'}`}>
-            {INTERACTIVE_COURSES[(student as any).curriculumId] ? (
+        {activeTab === 'curriculum' && myCurs.length > 1 && (
+          <div className="mb-4">
+            <p className="text-xs font-bold text-[#0A192F]/70 mb-2">{isAr ? 'دوراتك' : 'Your courses'}</p>
+            <NavTiles
+              size="lg"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              items={myCurs.map((c, i) => {
+                const meta = CURRICULA.find((x) => x.id === c);
+                return {
+                  id: c,
+                  label: meta ? (isAr ? meta.titleAr : meta.titleEn) : c,
+                  sub: isAr ? (i === 0 ? 'الدورة الأولى' : 'الدورة الثانية') : i === 0 ? 'Course 1' : 'Course 2',
+                  icon: i === 0 ? BookOpenCheck : Sparkles,
+                  tone: i === 0 ? ('navy' as const) : ('violet' as const),
+                  active: curPick === i,
+                  onClick: () => setCurPick(i)
+                };
+              })}
+            />
+          </div>
+        )}
+        {activeTab === 'curriculum' && !!shownCur && (
+          <div className={`bg-white rounded-3xl border border-gray-200 shadow-sm mb-6 ${INTERACTIVE_COURSES[shownCur] ? 'p-2 sm:p-6' : 'p-4 sm:p-10'}`}>
+            {INTERACTIVE_COURSES[shownCur] ? (
               <InteractiveCourse
-                courseId={(student as any).curriculumId}
-                src={INTERACTIVE_COURSES[(student as any).curriculumId].src}
+                key={shownCur}
+                courseId={shownCur}
+                src={INTERACTIVE_COURSES[shownCur].src}
                 uid={firebaseUser?.uid}
                 name={student.fullName || ''}
                 isAr={isAr}
-                title={isAr ? INTERACTIVE_COURSES[(student as any).curriculumId].titleAr : INTERACTIVE_COURSES[(student as any).curriculumId].titleEn}
+                title={isAr ? INTERACTIVE_COURSES[shownCur].titleAr : INTERACTIVE_COURSES[shownCur].titleEn}
               />
             ) : (
-              <CurriculumViewer curriculumId={(student as any).curriculumId} stage={Number((student as any).curriculumStage) || 1} isAr={isAr} />
+              <CurriculumViewer key={shownCur} curriculumId={shownCur} stage={shownStage} isAr={isAr} />
             )}
           </div>
         )}
@@ -757,7 +785,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({ navigate, pr
           <div className="bg-white rounded-3xl p-4 sm:p-10 border border-gray-200 shadow-sm mb-6 space-y-3">
             <h3 className="font-bold text-sm text-gray-500">{isAr ? 'مناهج أخرى' : 'Other courses'}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {otherCurricula(myCurId).map((c) => (
+              {otherCurricula(myCurId).filter((c) => !myCurs.includes(c.id)).map((c) => (
                 <div key={c.id} data-locked-cur={c.id} aria-disabled="true" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-gray-50 border border-dashed border-gray-300 text-gray-400 select-none">
                   <Lock className="w-5 h-5 shrink-0" />
                   <span className="text-xs font-bold">{isAr ? c.titleAr : c.titleEn}</span>

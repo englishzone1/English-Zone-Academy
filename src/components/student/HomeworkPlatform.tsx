@@ -204,8 +204,10 @@ export const HomeworkPlatform: React.FC<Props> = ({ isAr, uid, name, groupId, te
     let curriculum = '';
     if (!preview) {
       try {
-        curriculum = String(((await getDoc(doc(db, 'users', uid))).data() as any)?.curriculumId || '');
-        foundation = curriculum === FOUNDATION_ID;
+        const ud = ((await getDoc(doc(db, 'users', uid))).data() as any) || {};
+        const list = [ud.curriculumId, ud.curriculumId2].map((x) => String(x || '')).filter(Boolean);
+        curriculum = list.join(',');
+        foundation = list.includes(FOUNDATION_ID);
       } catch {
         foundation = false;
       }
